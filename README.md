@@ -1,5 +1,7 @@
 # AI แนะนำสถานที่ท่องเที่ยวจังหวัดอุทัยธานี
 
+โครงงาน AiSlop
+
 Production-ready starter for an Uthai Thani AI travel assistant with a React/Vite frontend and Express/Prisma backend.
 
 ## 1. Folder Structure
