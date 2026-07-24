@@ -53,7 +53,7 @@ async function askOpenAi(messages: AiMessage[]) {
       Authorization: `Bearer ${env.OPENAI_API_KEY}`
     },
     body: JSON.stringify({
-      model: "gpt-4o-mini",
+      model: "GPT-5 nano",
       temperature: 0.7,
       messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages]
     })
