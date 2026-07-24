@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "dev:demo": "tsx watch src/demo-server.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/server.js",
     "lint": "eslint \"src/**/*.ts\"",
