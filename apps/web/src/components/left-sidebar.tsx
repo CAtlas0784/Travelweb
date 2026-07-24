@@ -35,8 +35,8 @@ export function LeftSidebar({
   onDeleteConversation
 }: LeftSidebarProps) {
   return (
-    <aside className="glass flex h-full min-h-0 flex-col rounded-2xl p-4 shadow-soft lg:rounded-l-none">
-      <div className="flex items-center gap-3 rounded-xl bg-white/70 p-3 dark:bg-white/5">
+    <aside className="glass flex h-full min-h-0 flex-col overflow-hidden rounded-2xl p-4 shadow-soft lg:rounded-l-none">
+      <div className="flex shrink-0 items-center gap-3 rounded-xl bg-white/70 p-3 dark:bg-white/5">
         <div className="grid h-11 w-11 place-items-center rounded-xl bg-primary text-sm font-bold text-white">
           {user.username.slice(0, 2).toUpperCase()}
         </div>
@@ -49,9 +49,9 @@ export function LeftSidebar({
         </div>
       </div>
 
-      <Button className="mt-4 w-full" onClick={onNewChat}>บทสนทนาใหม่</Button>
+      <Button className="mt-4 w-full shrink-0" onClick={onNewChat}>บทสนทนาใหม่</Button>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-4 min-h-0 shrink-[2] space-y-2 overflow-y-auto pr-1">
         <div className="flex items-center gap-2 text-xs font-bold uppercase text-slate-500">
           <Flame size={15} className="text-gold" />
           Trending Tourist Attractions
@@ -78,8 +78,8 @@ export function LeftSidebar({
         </div>
       </div>
 
-      <div className="mt-4 flex min-h-0 flex-1 flex-col">
-        <div className="relative">
+      <div className="mt-4 flex min-h-[220px] flex-1 flex-col overflow-hidden">
+        <div className="relative shrink-0">
           <Search size={15} className="absolute left-3 top-3 text-slate-400" />
           <Input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Search chat" className="pl-9" />
         </div>

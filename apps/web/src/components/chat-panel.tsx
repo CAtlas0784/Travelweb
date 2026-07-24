@@ -31,8 +31,8 @@ export function ChatPanel({ messages, streaming, onSend, onStop, onRegenerate }:
   }
 
   return (
-    <main className="glass flex h-full min-h-0 flex-col rounded-2xl shadow-soft">
-      <header className="border-b border-slate-200/70 px-5 py-4 dark:border-white/10">
+    <main className="glass flex h-full min-h-0 flex-col overflow-hidden rounded-2xl shadow-soft">
+      <header className="shrink-0 border-b border-slate-200/70 px-5 py-4 dark:border-white/10">
         <p className="text-xs font-bold uppercase text-primary">AI Travel Guide</p>
         <h2 className="text-xl font-extrabold text-ink dark:text-white">เที่ยวอุทัยธานีแบบรู้จริง</h2>
       </header>
@@ -72,7 +72,7 @@ export function ChatPanel({ messages, streaming, onSend, onStop, onRegenerate }:
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={submit} className="border-t border-slate-200/70 p-4 dark:border-white/10">
+      <form onSubmit={submit} className="shrink-0 border-t border-slate-200/70 p-4 dark:border-white/10">
         <div className="rounded-2xl border border-slate-200 bg-white/85 p-3 shadow-sm dark:border-white/10 dark:bg-white/5">
           <textarea
             value={input}

@@ -22,6 +22,13 @@ export function RegisterPage() {
     if (/\d/.test(form.password)) score += 1;
     return score;
   }, [form.password]);
+  const passwordRequirements = [
+    { label: "อย่างน้อย 8 ตัวอักษร", valid: form.password.length >= 8 },
+    { label: "มีตัวพิมพ์ใหญ่ A-Z", valid: /[A-Z]/.test(form.password) },
+    { label: "มีตัวพิมพ์เล็ก a-z", valid: /[a-z]/.test(form.password) },
+    { label: "มีตัวเลข 0-9", valid: /\d/.test(form.password) }
+  ];
+  const isPasswordStrong = passwordRequirements.every((requirement) => requirement.valid);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -60,13 +67,26 @@ export function RegisterPage() {
               <span key={index} className={`h-1 rounded-full ${index < strength ? "bg-primary" : "bg-slate-200"}`} />
             ))}
           </div>
+          {form.password && !isPasswordStrong && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+              <p className="font-semibold">ยังสมัครไม่ได้ เพราะรหัสผ่านต้องมี:</p>
+              <ul className="mt-1 list-inside list-disc">
+                {passwordRequirements
+                  .filter((requirement) => !requirement.valid)
+                  .map((requirement) => (
+                    <li key={requirement.label}>{requirement.label}</li>
+                  ))}
+              </ul>
+              <p className="mt-1">ตัวอย่างที่ใช้ได้: Test1234</p>
+            </div>
+          )}
         </div>
         <div className="space-y-2">
           <Label>Confirm Password</Label>
           <Input type="password" value={form.confirmPassword} onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })} required />
         </div>
         {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-        <Button className="w-full" disabled={loading || strength < 4}>
+        <Button className="w-full" disabled={loading || !isPasswordStrong}>
           <UserPlus size={18} />
           {loading ? "กำลังสร้างบัญชี..." : "Register"}
         </Button>

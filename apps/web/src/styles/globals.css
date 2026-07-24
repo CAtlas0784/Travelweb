@@ -7,6 +7,13 @@
   background: #f7faf8;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
 .dark {
   color-scheme: dark;
 }

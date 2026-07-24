@@ -264,8 +264,8 @@ export function AppLayout() {
   if (!user) return null;
 
   return (
-    <div className="grid h-screen grid-cols-1 gap-3 overflow-hidden p-3 lg:grid-cols-[320px_minmax(0,1fr)_280px]">
-      <div className={`${leftOpen ? "fixed inset-y-3 left-3 z-30 w-[min(320px,calc(100vw-24px))]" : "hidden"} lg:block`}>
+    <div className="grid h-dvh max-h-dvh grid-cols-1 gap-3 overflow-hidden p-3 lg:grid-cols-[320px_minmax(0,1fr)_280px]">
+      <div className={`${leftOpen ? "fixed inset-y-3 left-3 z-30 w-[min(320px,calc(100vw-24px))]" : "hidden"} min-h-0 lg:block`}>
         <LeftSidebar
           user={user}
           places={places}
@@ -282,7 +282,7 @@ export function AppLayout() {
         />
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative min-h-0">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="relative min-h-0 overflow-hidden">
         <div className="absolute left-4 top-4 z-10 flex gap-2 lg:hidden">
           <Button size="icon" variant="secondary" onClick={() => setLeftOpen(true)}><Menu size={17} /></Button>
           <Button size="icon" variant="secondary" onClick={() => setRightOpen(true)}><PanelRightOpen size={17} /></Button>
@@ -290,7 +290,7 @@ export function AppLayout() {
         <ChatPanel messages={messages} streaming={streaming} onSend={sendMessage} onStop={stopGenerating} onRegenerate={regenerate} />
       </motion.div>
 
-      <div className={`${rightOpen ? "fixed inset-y-3 right-3 z-30 w-[min(280px,calc(100vw-24px))]" : "hidden"} lg:block`}>
+      <div className={`${rightOpen ? "fixed inset-y-3 right-3 z-30 w-[min(280px,calc(100vw-24px))]" : "hidden"} min-h-0 lg:block`}>
         <RightSidebar settings={settings} onSettingsChange={updateSettings} onLogout={logout} />
       </div>
 

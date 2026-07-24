@@ -69,3 +69,5 @@ npm run db:migrate
 npm run db:seed
 npm run build
 ```
+
+For local testing and public deployment steps, read `DEPLOYMENT.md`.
