@@ -12,18 +12,33 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+const DEMO_TOKEN = "demo-preview-token";
+const DEMO_USER = {
+  id: "demo-user",
+  username: "Uthai Explorer",
+  email: "preview@uthai.local",
+  avatarUrl: null
+};
 
 function readStoredToken() {
+  if (import.meta.env.VITE_DEMO_MODE !== "false") {
+    return readStoredTokenFromBrowser() ?? DEMO_TOKEN;
+  }
+  return readStoredTokenFromBrowser();
+}
+
+function readStoredTokenFromBrowser() {
   return localStorage.getItem("uthai_token") ?? sessionStorage.getItem("uthai_token");
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(() => readStoredToken());
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => (token === DEMO_TOKEN ? DEMO_USER : null));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!token) {
+    if (!token || token === DEMO_TOKEN) {
+      if (token === DEMO_TOKEN) setUser(DEMO_USER);
       setLoading(false);
       return;
     }

@@ -9,6 +9,39 @@ import { api, streamChat } from "../lib/api";
 import { useAuth } from "../providers/auth-provider";
 import type { Conversation, Message, Place, Settings } from "../types";
 
+const DEMO_TOKEN = "demo-preview-token";
+const demoPlaces: Place[] = [
+  {
+    id: "hup-pa-tat",
+    name: "หุบป่าตาด",
+    description: "ป่าดึกดำบรรพ์ในถ้ำหินปูน บรรยากาศลึกลับ เหมาะกับสายธรรมชาติและถ่ายภาพ",
+    imageUrl: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+    rating: 4.8,
+    openHours: "08:30 - 16:30",
+    category: "ธรรมชาติ"
+  },
+  {
+    id: "khao-sakae-krang",
+    name: "เขาสะแกกรัง",
+    description: "จุดชมวิวเมืองอุทัยธานี เหมาะกับช่วงเช้าและเย็น เห็นแม่น้ำและเมืองแบบกว้าง",
+    imageUrl: "https://images.unsplash.com/photo-1470770903676-69b98201ea1c?auto=format&fit=crop&w=1200&q=80",
+    rating: 4.7,
+    openHours: "เปิดตลอดวัน",
+    category: "จุดชมวิว"
+  },
+  {
+    id: "wat-tha-sung",
+    name: "วัดท่าซุง",
+    description: "วัดสำคัญของอุทัยธานี โดดเด่นด้วยวิหารแก้วและสถาปัตยกรรมที่งดงาม",
+    imageUrl: "https://images.unsplash.com/photo-1528181304800-259b08848526?auto=format&fit=crop&w=1200&q=80",
+    rating: 4.9,
+    openHours: "09:00 - 16:00",
+    category: "วัด"
+  }
+];
+
+const demoSettings: Settings = { theme: "light", language: "th", aiModel: "AUTO" };
+
 export function AppLayout() {
   const { user, token, logout } = useAuth();
   const [places, setPlaces] = useState<Place[]>([]);
@@ -29,6 +62,12 @@ export function AppLayout() {
 
   useEffect(() => {
     if (!token) return;
+    if (token === DEMO_TOKEN) {
+      setPlaces(demoPlaces);
+      setSettings(demoSettings);
+      document.documentElement.classList.remove("dark");
+      return;
+    }
     void refreshConversations();
     void api.trendingPlaces().then(({ places }) => setPlaces(places));
     void api.settings(token).then(({ settings }) => {
@@ -45,12 +84,18 @@ export function AppLayout() {
 
   async function refreshConversations(nextSearch = search) {
     if (!token) return;
+    if (token === DEMO_TOKEN) return;
     const { conversations } = await api.conversations(token, nextSearch);
     setConversations(conversations);
   }
 
   async function selectConversation(id: string) {
     if (!token) return;
+    if (token === DEMO_TOKEN) {
+      setActiveConversationId(id);
+      setLeftOpen(false);
+      return;
+    }
     setActiveConversationId(id);
     const { messages } = await api.messages(token, id);
     setMessages(messages);
@@ -59,6 +104,20 @@ export function AppLayout() {
 
   async function newChat() {
     if (!token) return;
+    if (token === DEMO_TOKEN) {
+      const conversation: Conversation = {
+        id: crypto.randomUUID(),
+        title: "บทสนทนาใหม่",
+        pinned: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      setConversations((current) => [conversation, ...current]);
+      setActiveConversationId(conversation.id);
+      setMessages([]);
+      setLeftOpen(false);
+      return;
+    }
     const { conversation } = await api.createConversation(token);
     setConversations((current) => [conversation, ...current]);
     setActiveConversationId(conversation.id);
@@ -82,6 +141,19 @@ export function AppLayout() {
     };
     setMessages((current) => [...current, optimisticUserMessage, streamingMessage]);
     setStreaming(true);
+    if (token === DEMO_TOKEN) {
+      window.setTimeout(() => {
+        const answer =
+          `ได้เลยครับ นี่คือโหมดพรีวิวหน้าเว็บแบบไม่ต่อ API\n\n` +
+          `สำหรับคำถาม: **${content}**\n\n` +
+          `ถ้าเป็นระบบจริง AI จะตอบเป็นภาษาไทยเกี่ยวกับสถานที่ท่องเที่ยว ร้านอาหาร คาเฟ่ โรงแรม และเส้นทางในจังหวัดอุทัยธานี พร้อมข้อมูลเวลาเปิด ค่าเข้า และคำแนะนำการเดินทาง`;
+        setMessages((current) =>
+          current.map((message) => (message.id === streamingMessage.id ? { ...message, content: answer } : message))
+        );
+        setStreaming(false);
+      }, 450);
+      return;
+    }
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -132,13 +204,25 @@ export function AppLayout() {
 
   async function updateSettings(payload: Partial<Settings>) {
     if (!token) return;
-    const { settings } = await api.updateSettings(token, payload);
-    setSettings(settings);
-    document.documentElement.classList.toggle("dark", settings.theme === "dark");
+    if (token === DEMO_TOKEN) {
+      const nextSettings = { ...(settings ?? demoSettings), ...payload };
+      setSettings(nextSettings);
+      document.documentElement.classList.toggle("dark", nextSettings.theme === "dark");
+      return;
+    }
+    const { settings: updatedSettings } = await api.updateSettings(token, payload);
+    setSettings(updatedSettings);
+    document.documentElement.classList.toggle("dark", updatedSettings.theme === "dark");
   }
 
   async function togglePin(conversation: Conversation) {
     if (!token) return;
+    if (token === DEMO_TOKEN) {
+      setConversations((current) =>
+        current.map((item) => (item.id === conversation.id ? { ...item, pinned: !item.pinned } : item))
+      );
+      return;
+    }
     const { conversation: updated } = await api.updateConversation(token, conversation.id, { pinned: !conversation.pinned });
     setConversations((current) => current.map((item) => (item.id === updated.id ? updated : item)));
   }
@@ -147,12 +231,24 @@ export function AppLayout() {
     if (!token) return;
     const title = window.prompt("ตั้งชื่อบทสนทนา", conversation.title)?.trim();
     if (!title) return;
+    if (token === DEMO_TOKEN) {
+      setConversations((current) => current.map((item) => (item.id === conversation.id ? { ...item, title } : item)));
+      return;
+    }
     const { conversation: updated } = await api.updateConversation(token, conversation.id, { title });
     setConversations((current) => current.map((item) => (item.id === updated.id ? updated : item)));
   }
 
   async function deleteConversation(id: string) {
     if (!token) return;
+    if (token === DEMO_TOKEN) {
+      setConversations((current) => current.filter((item) => item.id !== id));
+      if (activeConversationId === id) {
+        setActiveConversationId(undefined);
+        setMessages([]);
+      }
+      return;
+    }
     await api.deleteConversation(token, id);
     setConversations((current) => current.filter((item) => item.id !== id));
     if (activeConversationId === id) {
