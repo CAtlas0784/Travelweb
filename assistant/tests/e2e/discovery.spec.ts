@@ -58,9 +58,9 @@ test.describe('place detail', () => {
 
     await page.goto(`/places/${slug}`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByText('Practical information')).toBeVisible();
-    await expect(page.getByText('Source attribution')).toBeVisible();
-    await expect(page.getByText(/License: Open Data Common/)).toBeVisible();
+    await expect(page.getByText('ข้อมูลใช้งานจริง')).toBeVisible();
+    await expect(page.getByText('แหล่งที่มาของข้อมูล')).toBeVisible();
+    await expect(page.getByText(/สิทธิ์ใช้งาน: Open Data Common/)).toBeVisible();
   });
 
   test('unknown slug renders the not-found page', async ({ page }) => {

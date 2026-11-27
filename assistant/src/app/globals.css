@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'highlight.js/styles/github-dark.css';
 
+
 /*
  * SiamAtlas — Chart of Siam world.
  * The page IS a nautical-style chart of Thailand: deep ocean indigo, wave
@@ -128,6 +129,76 @@ textarea {
 
 .font-display {
   font-family: var(--font-display);
+}
+
+/* ---------- Motion system (2.5D) ----------
+ * Everything animates transform/opacity only (GPU-composited). Depth is
+ * built from perspective + rotateX/rotateY, never from animated shadows. */
+.route-enter {
+  animation: route-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateY(14px) rotateX(1.2deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1200px) translateY(0) rotateX(0deg);
+  }
+}
+
+.reveal-out {
+  opacity: 0;
+  transform: perspective(1000px) translateY(18px) rotateX(1.6deg);
+}
+.reveal-in {
+  animation: reveal-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translateY(18px) rotateX(1.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotateX(0deg);
+  }
+}
+
+/* 3D press: buttons and cards sink slightly when activated. */
+.press {
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease;
+}
+.press:active {
+  transform: translateY(1.5px) scale(0.985);
+}
+
+/* Tilt targets need their own transform space; the hook writes the transform. */
+.tilt {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt > * {
+  transform: translateZ(0);
+}
+
+/* Floating depth layers inside the chart (sea drifts, land glides, markers
+   rise) — written by hero-map's pointer parallax as CSS variables. */
+.chart-layers {
+  transform-style: preserve-3d;
+  perspective: 1100px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Chart plate: the sea-and-graticule surface the landmass sits on. */

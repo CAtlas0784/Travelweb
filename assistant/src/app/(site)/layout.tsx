@@ -1,4 +1,5 @@
 import { SiteFooter, SiteHeader } from '@/components/layout/site-header';
+import { RouteTransition } from '@/components/motion/motion';
 
 /**
  * Public site layout: navbar + footer around every discovery page.
@@ -9,7 +10,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="flex min-h-full flex-col">
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <RouteTransition>
+        <main className="flex-1">{children}</main>
+      </RouteTransition>
       <SiteFooter />
     </div>
   );

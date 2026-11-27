@@ -8,6 +8,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { formatDMS, THAILAND_CENTER } from '@/lib/geo/thailand';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
@@ -57,10 +58,10 @@ export function SiteHeader() {
         </nav>
 
         <span
-          className="ml-auto hidden font-mono text-[11.5px] tracking-[0.08em] text-fg-subtle lg:block"
           aria-hidden
+          className="ml-auto hidden font-mono text-[11.5px] tracking-[0.08em] text-fg-subtle lg:block"
         >
-          100°31′E 15°15′N · WGS84 · TH
+          {`${formatDMS(THAILAND_CENTER.lng, 'lng')} ${formatDMS(THAILAND_CENTER.lat, 'lat')} · WGS84 · TH`}
         </span>
 
         <button

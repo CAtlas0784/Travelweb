@@ -70,3 +70,34 @@ export const THAILAND_VIEWBOX = `0 0 ${VIEW_W} ${VIEW_H}`;
 
 /** Rough bounds for graticule lines (kept subtle). */
 export const THAILAND_BOUNDS = { minLng, maxLng, minLat, maxLat };
+
+/** Geographic center of the chart's bounds — drives the header readout. */
+export const THAILAND_CENTER = {
+  lng: (minLng + maxLng) / 2,
+  lat: (minLat + maxLat) / 2,
+};
+
+const KM_PER_DEGREE_LAT = 111.32;
+
+/** Formats a decimal degree as degrees/minutes with hemisphere letter. */
+export function formatDMS(deg: number, axis: 'lat' | 'lng'): string {
+  const hemisphere = axis === 'lat' ? (deg >= 0 ? 'N' : 'S') : deg >= 0 ? 'E' : 'W';
+  const abs = Math.abs(deg);
+  const degrees = Math.floor(abs);
+  const minutes = Math.round((abs - degrees) * 60);
+  const carry = minutes === 60;
+  return `${carry ? degrees + 1 : degrees}°${carry ? '00' : String(minutes).padStart(2, '0')}′${hemisphere}`;
+}
+
+/**
+ * True ground kilometers represented by `pixels` on the chart, measured
+ * horizontally at the chart's center latitude (equirectangular projection).
+ * Rounded to one significant step so the scale bar reads like a chart's.
+ */
+export function pixelsToKm(pixels: number): number {
+  const kmPerPx =
+    (1 / scale) * KM_PER_DEGREE_LAT * Math.cos((THAILAND_CENTER.lat * Math.PI) / 180);
+  const raw = pixels * kmPerPx;
+  const steps = [5, 10, 20, 25, 50, 100, 200, 500];
+  return steps.find((s) => s >= raw) ?? Math.round(raw);
+}

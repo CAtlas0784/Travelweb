@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { TiltShell } from '@/components/motion/tilt-shell';
 import { MapPin } from 'lucide-react';
 import {
   THAILAND_ATTRIBUTION,
@@ -32,6 +33,7 @@ export function PlaceCard({
     : null;
 
   return (
+    <TiltShell className="h-full">
     <Link
       href={`/places/${place.slug}`}
       className="group chart-frame flex h-full flex-col overflow-hidden rounded-md bg-surface transition-colors hover:border-border-strong"
@@ -82,6 +84,7 @@ export function PlaceCard({
         </div>
       </div>
     </Link>
+    </TiltShell>
   );
 }
 

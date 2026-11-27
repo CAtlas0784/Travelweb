@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
+import { haversineKm } from '@/lib/geo/distance';
 import geoSnapshotJson from '@/data/geo.json';
 import type {
   CategoryRecord,
@@ -410,6 +411,54 @@ export function getTopProvinces(limit: number): TopProvince[] {
     });
   }
   return rows.sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
+export interface NearbyPlace extends PlaceRecord {
+  /** Straight-line distance in km — always labeled as approximate. */
+  distanceKm: number;
+}
+
+/**
+ * Verified places nearest to a given record, by straight-line distance
+ * (haversine over real coordinates). Among near candidates, same-province
+ * records rank first so trip planning stays geographically coherent.
+ */
+export function getNearbyPlaces(place: PlaceRecord, limit = 6): NearbyPlace[] {
+  if (place.latitude === null || place.longitude === null) return [];
+  const snapshot = loadPlacesSnapshot();
+
+  const scored = snapshot.places
+    .filter(
+      (candidate) =>
+        candidate.id !== place.id &&
+        candidate.latitude !== null &&
+        candidate.longitude !== null,
+    )
+    .map((candidate) => ({
+      place: candidate,
+      distanceKm: haversineKm(
+        place.latitude!,
+        place.longitude!,
+        candidate.latitude!,
+        candidate.longitude!,
+      ),
+    }))
+    .sort((a, b) => a.distanceKm - b.distanceKm);
+
+  const nearest = scored[0];
+  if (!nearest) return [];
+  const cutoff = Math.max(nearest.distanceKm * 1.5, 20);
+
+  return scored
+    .filter((s) => s.distanceKm <= cutoff)
+    .sort(
+      (a, b) =>
+        Number(b.place.provinceSlug === place.provinceSlug) -
+          Number(a.place.provinceSlug === place.provinceSlug) ||
+        a.distanceKm - b.distanceKm,
+    )
+    .slice(0, limit)
+    .map((s) => ({ ...s.place, distanceKm: Math.round(s.distanceKm * 10) / 10 }));
 }
 
 export interface PlatformCounts {
