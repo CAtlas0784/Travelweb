@@ -28,7 +28,11 @@ export function stripHtml(html: string | null | undefined): string | null {
     text = text.replaceAll(entity, char);
   }
   text = text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)));
-  text = text.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  text = text
+    .replace(/[ \t]+/g, ' ')
+    .replace(/[ \t]*\n[ \t]*/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
   return text.length > 0 ? text : null;
 }
 

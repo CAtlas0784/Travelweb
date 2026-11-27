@@ -349,12 +349,18 @@ export function getCategoryTree(): CategoryWithChildren[] {
   const indexes = getIndexes();
   const snapshot = loadPlacesSnapshot();
   const roots = snapshot.categories.filter((c) => !c.parentSlug);
+  // A place carries both its root and child category, so counts must be
+  // deduplicated by place id (listPlaces does the same when filtering).
   const count = (slug: string): number => {
-    let total = (indexes.byCategory.get(slug) ?? []).length;
+    const ids = new Set<string>();
+    const collect = (categorySlug: string) => {
+      for (const place of indexes.byCategory.get(categorySlug) ?? []) ids.add(place.id);
+    };
+    collect(slug);
     for (const child of snapshot.categories) {
-      if (child.parentSlug === slug) total += (indexes.byCategory.get(child.slug) ?? []).length;
+      if (child.parentSlug === slug) collect(child.slug);
     }
-    return total;
+    return ids.size;
   };
   return roots.map((root) => ({
     ...root,

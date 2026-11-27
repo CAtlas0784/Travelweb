@@ -28,7 +28,7 @@ const CKAN_BASE = 'https://datacatalog.tat.or.th';
 const DATASET_ID = 'tourist-attraction';
 export const TAT_DATASET_URL = `${CKAN_BASE}/dataset/${DATASET_ID}`;
 
-interface TatAttractionRecord {
+export interface TatAttractionRecord {
   ATT_ID: string;
   ATT_NAME_TH: string | null;
   ATT_NAME_EN: string | null;

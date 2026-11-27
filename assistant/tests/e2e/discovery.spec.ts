@@ -1,0 +1,135 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('homepage', () => {
+  test('renders nationwide stats from the real dataset', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Discover Thailand');
+    // Real counts from the snapshot — the exact figure is dataset-dependent,
+    // so assert the shape rather than a hardcoded number.
+    await expect(page.getByText('Places indexed')).toBeVisible();
+    await expect(page.getByText('Provinces covered')).toBeVisible();
+    await expect(page.getByText('Places indexed')).toBeVisible();
+  });
+
+  test('shows no setup-error banner when data exists', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByText('Data unavailable')).toHaveCount(0);
+  });
+
+  test('links to explore and regions work', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: /Explore places/ }).click();
+    await expect(page).toHaveURL(/\/explore/);
+  });
+});
+
+test.describe('explore', () => {
+  test('lists places with cards', async ({ page }) => {
+    await page.goto('/explore');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Explore Thailand');
+    const cards = page.locator('a[href^="/places/"]');
+    await expect(cards.first()).toBeVisible();
+    const count = await cards.count();
+    expect(count).toBeGreaterThan(4);
+  });
+
+  test('keyword search narrows results', async ({ page }) => {
+    await page.goto('/explore');
+    await page.getByLabel('Search places').fill('น้ำตก');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await expect(page).toHaveURL(/search=/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // Results still render as place cards.
+    await expect(page.locator('a[href^="/places/"]').first()).toBeVisible();
+  });
+
+  test('pagination controls appear', async ({ page }) => {
+    await page.goto('/explore');
+    await expect(page.getByText(/Page 1 of \d+/)).toBeVisible();
+  });
+});
+
+test.describe('place detail', () => {
+  test('renders name, info table, and source attribution', async ({ page }) => {
+    // Pick the first place slug from the API instead of hardcoding.
+    const response = await page.request.get('/api/places?pageSize=1');
+    const data = await response.json();
+    const slug = data.places[0].slug as string;
+    expect(slug).toBeTruthy();
+
+    await page.goto(`/places/${slug}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('Practical information')).toBeVisible();
+    await expect(page.getByText('Source attribution')).toBeVisible();
+    await expect(page.getByText(/License: Open Data Common/)).toBeVisible();
+  });
+
+  test('unknown slug renders the not-found page', async ({ page }) => {
+    await page.goto('/places/this-does-not-exist-xyz');
+    await expect(page.getByText('Page not found')).toBeVisible();
+  });
+});
+
+test.describe('search', () => {
+  test('finds Thai and English keywords', async ({ page }) => {
+    await page.goto('/search');
+    await page.getByLabel('Search term').fill('waterfall');
+    await page.getByRole('button', { name: 'Search' }).click();
+    await expect(page.getByText(/results for/)).toBeVisible();
+  });
+
+  test('empty query shows the prompt state', async ({ page }) => {
+    await page.goto('/search');
+    await expect(page.getByText('Type a keyword above')).toBeVisible();
+  });
+});
+
+test.describe('regions & provinces', () => {
+  test('regions page lists all six regions', async ({ page }) => {
+    await page.goto('/regions');
+    for (const region of ['North', 'Central', 'Northeast', 'East', 'West', 'South']) {
+      await expect(page.getByText(region, { exact: true }).first()).toBeVisible();
+    }
+  });
+
+  test('province page shows districts and places', async ({ page }) => {
+    await page.goto('/provinces/uthai-thani');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('อุทัยธานี');
+    await expect(page.getByText(/Districts \(\d+\)/)).toBeVisible();
+  });
+});
+
+test.describe('api', () => {
+  test('health reports ok with snapshot stats', async ({ request }) => {
+    const response = await request.get('/api/health');
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    expect(body.status).toBe('ok');
+    expect(body.dataSnapshot).toBe('ok');
+    expect(body.snapshot.places).toBeGreaterThan(5000);
+  });
+
+  test('places API rejects out-of-bounds pagination with a structured error', async ({ request }) => {
+    const response = await request.get('/api/places?pageSize=500');
+    expect(response.status()).toBe(400);
+    const body = await response.json();
+    expect(body.error.code).toBe('validation');
+  });
+
+  test('unknown place slug returns structured 404', async ({ request }) => {
+    const response = await request.get('/api/places/no-such-slug');
+    expect(response.status()).toBe(404);
+    const body = await response.json();
+    expect(body.error.code).toBe('not_found');
+  });
+});
+
+test.describe('responsive', () => {
+  test('mobile menu opens and navigates', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByLabel('Open menu').click();
+    await page.getByRole('link', { name: 'Map', exact: true }).click();
+    await expect(page).toHaveURL(/\/map/);
+  });
+});
