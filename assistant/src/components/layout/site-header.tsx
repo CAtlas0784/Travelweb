@@ -139,7 +139,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border px-4 py-4 text-center text-[11px] leading-relaxed text-fg-subtle sm:px-6">
-        แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ขอบเขตประเทศจาก Natural Earth 50m (public domain)
+        แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ภาพดาวเทียม Imagery © Esri, Maxar · ขอบเขตประเทศจาก Natural Earth 50m (public domain)
         <br />
         ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่มีฐานข้อมูล ไม่มีบัญชีผู้ใช้ ไม่มี AI
       </div>

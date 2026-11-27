@@ -1,8 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+async function waitForHydration(page: import('@playwright/test').Page): Promise<void> {
+  await page.waitForFunction(
+    () => document.documentElement.getAttribute('data-hydrated') === '1',
+    null,
+    { timeout: 15000 },
+  );
+}
+
 test.describe('homepage', () => {
   test('renders nationwide stats from the real dataset', async ({ page }) => {
     await page.goto('/');
+    await waitForHydration(page);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('แผนที่เดินทาง');
     // Real counts from the snapshot — the exact figure is dataset-dependent,
     // so assert the shape rather than a hardcoded number.
@@ -17,6 +26,7 @@ test.describe('homepage', () => {
 
   test('links to explore and regions work', async ({ page }) => {
     await page.goto('/');
+    await waitForHydration(page);
         const desktopNav = page.getByRole('navigation', { name: 'นำทางหลัก' }).getByRole('link', { name: 'สำรวจ' });
     if (await desktopNav.isVisible()) {
       await desktopNav.click();
@@ -133,6 +143,7 @@ test.describe('responsive', () => {
   test('mobile menu opens and navigates', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
+    await waitForHydration(page);
     await page.getByLabel('เปิดเมนู').click();
     await page.getByRole('navigation', { name: 'นำทางบนมือถือ' }).getByRole('link', { name: 'แผนที่' }).click();
     await expect(page).toHaveURL(/\/map/);

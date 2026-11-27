@@ -46,6 +46,7 @@ committed normalizers.
 | TAT Data API (`tatdataapi.io`) | paused | Requires developer registration (tourismthailand.org/developer); no key in repo | Register, add key via env var, implement a `SourceProvider` with request-time fetch + `revalidate` caching (small responses; snapshot pipeline not needed) |
 | data.go.th (DGA national portal) | paused | 651 tourism datasets but heterogeneous per-province schemas; needs per-dataset normalizers | CKAN `package_search` verified working 2026-11-27; treat as enrichment provider (fill gaps for provinces/categories TAT covers thinly) |
 | OpenStreetMap Overpass | paused | ODbL attribution + fair-use policies; TAT already covers coordinates | Overpass query for tourism POIs in provinces with sparse TAT coverage; attribute © OpenStreetMap contributors |
+| Esri World Imagery tiles | active (map basemap) | Free with attribution for non-commercial apps, no API key; verified 2026-11-28 | Satellite basemap on /map and the homepage wheel-zoom; attributed in-viewport and in the footer. Not stored, streamed per view. |
 | Wikidata SPARQL | paused | CC0 (restriction-free) but sparse Thai tourism coverage | Enrichment: images + external ids; CC0 means no attribution obligation (still attributed for transparency) |
 
 ## Compliance rules (enforced by design)

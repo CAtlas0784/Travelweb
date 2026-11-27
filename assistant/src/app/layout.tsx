@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Kanit } from 'next/font/google';
 import { CloudProvider } from '@/components/motion/cloud-transition';
+import { HydrationMarker } from '@/components/motion/hydration-marker';
 import './globals.css';
 
 const kanit = Kanit({
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="th" className={`${kanit.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <CloudProvider>{children}</CloudProvider>
+        <HydrationMarker />
       </body>
     </html>
   );
