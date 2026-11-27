@@ -3,22 +3,21 @@ import { expect, test } from '@playwright/test';
 test.describe('homepage', () => {
   test('renders nationwide stats from the real dataset', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Discover Thailand');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('ทุกแหล่งท่องเที่ยว');
     // Real counts from the snapshot — the exact figure is dataset-dependent,
     // so assert the shape rather than a hardcoded number.
-    await expect(page.getByText('Places indexed')).toBeVisible();
-    await expect(page.getByText('Provinces covered')).toBeVisible();
-    await expect(page.getByText('Places indexed')).toBeVisible();
+    await expect(page.getByText(/แห่ง/).first()).toBeVisible();
+    await expect(page.getByText(/จังหวัด/).first()).toBeVisible();
   });
 
   test('shows no setup-error banner when data exists', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText('Data unavailable')).toHaveCount(0);
+    await expect(page.getByText('ยังไม่มีข้อมูลในระบบ')).toHaveCount(0);
   });
 
   test('links to explore and regions work', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: /Explore places/ }).click();
+    await page.getByRole('link', { name: 'ดูทั้งหมด' }).click();
     await expect(page).toHaveURL(/\/explore/);
   });
 });
@@ -66,7 +65,7 @@ test.describe('place detail', () => {
 
   test('unknown slug renders the not-found page', async ({ page }) => {
     await page.goto('/places/this-does-not-exist-xyz');
-    await expect(page.getByText('Page not found')).toBeVisible();
+    await expect(page.getByText('ไม่พบหน้านี้บนแผนที่')).toBeVisible();
   });
 });
 
@@ -128,8 +127,8 @@ test.describe('responsive', () => {
   test('mobile menu opens and navigates', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    await page.getByLabel('Open menu').click();
-    await page.getByRole('link', { name: 'Map', exact: true }).click();
+    await page.getByLabel('เปิดเมนู').click();
+    await page.getByRole('navigation', { name: 'นำทางบนมือถือ' }).getByRole('link', { name: 'แผนที่' }).click();
     await expect(page).toHaveURL(/\/map/);
   });
 });

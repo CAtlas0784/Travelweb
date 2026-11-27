@@ -5,20 +5,20 @@ import { Card } from '@/components/ui/primitives';
 
 export default function NotFound() {
   return (
-    <main className="hero-glow flex flex-1 items-center justify-center px-6 py-20">
-      <Card className="max-w-md p-10 text-center">
-        <Compass className="mx-auto h-10 w-10 text-accent" />
-        <h1 className="mt-4 text-2xl font-semibold">Page not found</h1>
-        <p className="mt-2 text-sm text-fg-muted">
-          This page or place does not exist — it may have been renamed, archived, or removed by a
-          content review.
+    <main className="flex flex-1 items-center justify-center px-6 py-24">
+      <Card className="gold-frame max-w-md p-10 text-center">
+        <Compass className="mx-auto h-10 w-10 text-accent" aria-hidden />
+        <h1 className="font-display mt-5 text-2xl font-semibold text-fg">ไม่พบหน้านี้บนแผนที่</h1>
+        <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+          หน้านี้หรือสถานที่นี้ไม่มีอยู่ — อาจถูกเปลี่ยนชื่อ จัดเก็บ หรือลบออกจากการตรวจทานแล้ว
+          รายการที่ยังอยู่ทั้งหมดอยู่ในหน้าสำรวจ
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-7 flex justify-center gap-3">
           <Button asChild>
-            <Link href="/">Homepage</Link>
+            <Link href="/explore">ไปหน้าสำรวจ</Link>
           </Button>
           <Button variant="outline" asChild>
-            <Link href="/explore">Explore places</Link>
+            <Link href="/">หน้าแรก</Link>
           </Button>
         </div>
       </Card>

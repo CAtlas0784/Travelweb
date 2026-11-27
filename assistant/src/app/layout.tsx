@@ -1,33 +1,35 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Bai_Jamjuree, Sarabun } from 'next/font/google';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+const baiJamjuree = Bai_Jamjuree({
+  variable: '--font-bai-jamjuree',
+  subsets: ['latin', 'thai'],
+  weight: ['400', '500', '600', '700'],
 });
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+const sarabun = Sarabun({
+  variable: '--font-sarabun',
+  subsets: ['latin', 'thai'],
+  weight: ['400', '500', '600', '700'],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: 'SiamAtlas — Discover Thailand from verified data',
+    default: 'SiamAtlas — แผนที่ทอง แหล่งท่องเที่ยวไทยที่ตรวจสอบแล้ว',
     template: '%s · SiamAtlas',
   },
   description:
-    'Nationwide Thailand discovery platform: places, food, events, and guides from official open data with full attribution. No database, no accounts, no AI.',
+    'แหล่งท่องเที่ยวทั่วประเทศไทยจากข้อมูลเปิดที่ตรวจสอบแล้ว — ทุกรายการมีแหล่งที่มา วันที่ตรวจสอบ และสิทธิ์การใช้งานกำกับ',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#060a13',
+  themeColor: '#171310',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="th" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="th" className={`${baiJamjuree.variable} ${sarabun.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

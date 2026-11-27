@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "world": "gold-manuscript-atlas",
+  "seed": "020d3904b0698eac",
+  "replacedSeed": null,
+  "tokens": {
+    "colors": {
+      "lacquer-ground": "#171310",
+      "lacquer-surface": "#201a15",
+      "lacquer-surface-2": "#282017",
+      "lacquer-surface-3": "#322820",
+      "gold": "#c9a227",
+      "gold-strong": "#e0b754",
+      "gold-hairline": "rgba(201,162,39,0.22)",
+      "gold-hairline-strong": "rgba(201,162,39,0.4)",
+      "gold-wash": "rgba(201,162,39,0.12)",
+      "crimson": "#8f2b22",
+      "cream": "#ede3cf",
+      "cream-muted": "#b3a385",
+      "cream-subtle": "#8d8069"
+    },
+    "typography": {
+      "display": "Bai Jamjuree",
+      "body": "Sarabun",
+      "numeric": "tabular-nums"
+    },
+    "radii": { "xs": 4, "sm": 6, "md": 8, "lg": 12 },
+    "spacing": { "section": 48, "plate": 20 }
+  },
+  "rules": [
+    "gold is functional only: routes, numerals, primary action, active states",
+    "one radial light per page — the map plate",
+    "one vertical-Thai-title moment per page, homepage only",
+    "no photography: imagery is real geography (Natural Earth outline + true coordinates)",
+    "unknown data renders as explicit unknown states, never invented",
+    "browser chrome (selection/scrollbar/caret/focus) themed from gold",
+    "kickers, gradient text, one-sided bars, hard offset shadows: refused"
+  ],
+  "provenance": {
+    "mapOutline": "Natural Earth 50m admin-0 boundaries (public domain), src/data/thailand-outline.json",
+    "markers": "record coordinates from the committed open-data snapshot",
+    "buildPath": "code-led (no image generation available this session)"
+  }
+}

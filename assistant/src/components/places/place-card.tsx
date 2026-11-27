@@ -1,8 +1,19 @@
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
-import { Card, Badge } from '@/components/ui/primitives';
+import {
+  THAILAND_ATTRIBUTION,
+  THAILAND_PATH,
+  THAILAND_VIEWBOX,
+  projectPoint,
+} from '@/lib/geo/thailand';
 import type { PlaceRecord } from '@/lib/data-sources/types';
 
+/**
+ * Place card in the Gold Manuscript Atlas world. The dataset carries no
+ * photographs, so the card's visual identity is the place's REAL location:
+ * a gold locator on the self-drawn Thailand outline at the record's own
+ * coordinates — real geography, never stock imagery.
+ */
 export function PlaceCard({
   place,
   provinceName,
@@ -15,58 +26,74 @@ export function PlaceCard({
 }) {
   const name = locale === 'th' ? place.nameTh : (place.nameEn ?? place.nameTh);
   const description = locale === 'th' ? place.descriptionTh : (place.descriptionEn ?? place.descriptionTh);
-  const cover = place.images[0] ?? null;
+  const hasCoords = place.latitude !== null && place.longitude !== null;
+  const marker = hasCoords
+    ? projectPoint(place.longitude as number, place.latitude as number)
+    : null;
 
   return (
-    <Card className="group h-full overflow-hidden transition-colors hover:border-accent/40">
-      <Link href={`/places/${place.slug}`} className="flex h-full flex-col">
-        <div className="relative h-40 w-full overflow-hidden bg-surface-2">
-          {cover ? (
-            <img
-              src={cover.url}
-              alt={cover.alt ?? name}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+    <Link
+      href={`/places/${place.slug}`}
+      className="group gold-frame flex h-full flex-col overflow-hidden rounded-md bg-surface transition-colors hover:border-border-strong"
+    >
+      <div className="map-plate relative h-36 w-full bg-[#12100d]">
+        {marker && (
+          <svg
+            viewBox={THAILAND_VIEWBOX}
+            className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
+            aria-hidden
+          >
+            <path
+              d={THAILAND_PATH}
+              fill="rgba(143,43,34,.14)"
+              stroke="rgba(201,162,39,.75)"
+              strokeWidth="1.6"
             />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-fg-subtle">
-              <MapPin className="h-8 w-8 opacity-40" />
-            </div>
-          )}
-          {provinceName && (
-            <Badge variant="accent" className="absolute left-2.5 top-2.5 backdrop-blur">
-              {provinceName}
-            </Badge>
-          )}
-        </div>
-        <div className="flex flex-1 flex-col p-4">
-          <h3 className="font-medium leading-snug">{name}</h3>
-          {description && (
-            <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
-              {description.length > 150 ? `${description.slice(0, 150)}…` : description}
-            </p>
-          )}
-          <div className="mt-auto flex items-center gap-2 pt-3 text-xs text-fg-subtle">
-            {place.districtNameTh && <span>{place.districtNameTh}</span>}
-            {place.admissionRaw && (
-              <span className="rounded-full bg-surface-3 px-2 py-0.5">{place.admissionRaw.slice(0, 24)}</span>
-            )}
+            <circle cx={marker.x} cy={marker.y} r="7" fill="#c9a227" stroke="#171310" strokeWidth="2" />
+            <circle cx={marker.x} cy={marker.y} r="16" fill="rgba(201,162,39,.14)" />
+          </svg>
+        )}
+        {!marker && (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2">
+            <MapPin className="h-6 w-6 text-fg-subtle opacity-50" aria-hidden />
+            <span className="text-[11px] text-fg-subtle">ไม่มีพิกัดจากแหล่งข้อมูล</span>
           </div>
+        )}
+        {provinceName && (
+          <span className="absolute left-2.5 top-2.5 rounded-full border border-border bg-background/85 px-2.5 py-0.5 text-[11px] text-accent-strong">
+            {provinceName}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="font-display text-[17px] font-semibold leading-snug text-fg">{name}</h3>
+        {description && (
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-fg-muted">
+            {description.length > 140 ? `${description.slice(0, 140)}…` : description}
+          </p>
+        )}
+        <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[12px] text-fg-subtle">
+          <span className="sr-only">ขอบเขต: {THAILAND_ATTRIBUTION}</span>
+          {place.districtNameTh && <span>{place.districtNameTh}</span>}
+          {place.admissionRaw && (
+            <span className="rounded-full bg-surface-2 px-2 py-0.5">{place.admissionRaw.slice(0, 26)}</span>
+          )}
         </div>
-      </Link>
-    </Card>
+      </div>
+    </Link>
   );
 }
 
 export function PlaceCardSkeleton() {
   return (
-    <Card className="h-full overflow-hidden">
-      <div className="h-40 w-full animate-pulse bg-surface-3" />
+    <div className="gold-frame h-full overflow-hidden rounded-md bg-surface">
+      <div className="h-36 w-full animate-pulse bg-surface-2" />
       <div className="p-4">
-        <div className="h-5 w-3/4 animate-pulse rounded bg-surface-3" />
-        <div className="mt-2 h-4 w-full animate-pulse rounded bg-surface-3" />
-        <div className="mt-1 h-4 w-2/3 animate-pulse rounded bg-surface-3" />
+        <div className="h-5 w-3/4 animate-pulse rounded bg-surface-2" />
+        <div className="mt-2 h-4 w-full animate-pulse rounded bg-surface-2" />
+        <div className="mt-1 h-4 w-2/3 animate-pulse rounded bg-surface-2" />
       </div>
-    </Card>
+    </div>
   );
 }

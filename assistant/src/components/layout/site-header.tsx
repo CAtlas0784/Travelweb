@@ -1,22 +1,22 @@
 'use client';
 
 /**
- * Site header: top navigation for the discovery platform with responsive
- * mobile menu. No accounts in this version — every control works.
+ * Site header — lacquer surface, gold wordmark, cream navigation with a
+ * gold underline on the active route. No glass, no blur: solid surface.
  */
 
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Compass, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
-  { href: '/explore', label: 'Explore' },
-  { href: '/regions', label: 'Regions' },
-  { href: '/categories', label: 'Categories' },
-  { href: '/map', label: 'Map' },
-  { href: '/about', label: 'About' },
+  { href: '/explore', label: 'สำรวจ' },
+  { href: '/regions', label: 'ภูมิภาค' },
+  { href: '/categories', label: 'หมวดหมู่' },
+  { href: '/map', label: 'แผนที่' },
+  { href: '/about', label: 'เกี่ยวกับ' },
 ] as const;
 
 export function SiteHeader() {
@@ -28,36 +28,46 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold" aria-label="SiamAtlas home">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent/30 bg-accent-soft text-accent">
-            <Compass className="h-4.5 w-4.5" />
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-baseline gap-2" aria-label="SiamAtlas หน้าแรก">
+          <span className="font-display text-[19px] font-bold tracking-[0.22em] text-fg">
+            SIAM<span className="text-accent">ATLAS</span>
           </span>
-          <span className="hidden text-[15px] sm:block">SiamAtlas</span>
+          <span className="hidden text-[11px] uppercase tracking-[0.3em] text-fg-subtle sm:block">
+            ฉบับตรวจแล้ว
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
-          {NAV_ITEMS.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={isActive(href) ? 'page' : undefined}
-              className={cn(
-                'rounded-md px-3 py-1.5 text-sm transition-colors',
-                isActive(href) ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-surface-3 hover:text-fg',
-              )}
-            >
-              {label}
-            </Link>
-          ))}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="นำทางหลัก">
+          {NAV_ITEMS.map(({ href, label }) => {
+            const active = isActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'rounded-sm px-3 py-2 text-[15px] transition-colors',
+                  active
+                    ? 'bg-accent-soft text-accent-strong'
+                    : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
+                )}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-3">
+          <span className="hidden rounded-full border border-border px-3 py-1 text-[12px] tracking-[0.14em] text-fg-subtle lg:block">
+            ข้อมูลเปิด · ททท.
+          </span>
           <button
-            className="rounded-md p-2 text-fg-muted hover:bg-surface-3 hover:text-fg md:hidden"
+            className="rounded-sm p-2 text-fg-muted hover:bg-surface-2 hover:text-fg md:hidden"
             onClick={() => setMobileOpen((open) => !open)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-label={mobileOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -66,7 +76,7 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <nav className="border-t border-border bg-surface px-4 py-3 md:hidden" aria-label="Mobile navigation">
+        <nav className="border-t border-border bg-surface px-4 py-3 md:hidden" aria-label="นำทางบนมือถือ">
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ href, label }) => (
               <li key={href}>
@@ -75,8 +85,10 @@ export function SiteHeader() {
                   onClick={() => setMobileOpen(false)}
                   aria-current={isActive(href) ? 'page' : undefined}
                   className={cn(
-                    'block rounded-md px-3 py-2.5 text-sm',
-                    isActive(href) ? 'bg-accent-soft text-accent' : 'text-fg-muted hover:bg-surface-3 hover:text-fg',
+                    'block rounded-sm px-3 py-2.5 text-[15px]',
+                    isActive(href)
+                      ? 'bg-accent-soft text-accent-strong'
+                      : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
                   )}
                 >
                   {label}
@@ -93,46 +105,45 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
         <div>
-          <p className="flex items-center gap-2 font-semibold">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-accent/30 bg-accent-soft text-accent">
-              <Compass className="h-4 w-4" />
-            </span>
-            SiamAtlas
+          <p className="font-display text-[17px] font-bold tracking-[0.22em] text-fg">
+            SIAM<span className="text-accent">ATLAS</span>
           </p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-fg-muted">
-            Discovering Thailand&apos;s places, food, events, and guides from verified open data
-            sources — with attribution, always.
+            แหล่งท่องเที่ยวทั่วไทยจากข้อมูลเปิดที่ตรวจสอบแล้ว — ทุกรายการมีแหล่งที่มาและสิทธิ์การใช้งานกำกับเสมอ
           </p>
         </div>
         <div>
-          <p className="text-sm font-medium">Data sources</p>
+          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-accent">
+            แหล่งข้อมูล
+          </p>
           <ul className="mt-3 space-y-2 text-sm text-fg-muted">
-            <li>Tourism Authority of Thailand — Open Data Catalog (Open Data Commons)</li>
+            <li>การท่องเที่ยวแห่งประเทศไทย — Open Data Catalog (Open Data Commons)</li>
             <li>Thailand Geography JSON (MIT)</li>
             <li>
-              <Link href="/about" className="hover:text-accent">
-                Full attribution & limitations
+              <Link href="/about" className="text-accent-strong hover:underline">
+                แหล่งที่มาและข้อจำกัดฉบับเต็ม
               </Link>
             </li>
           </ul>
         </div>
         <div>
-          <p className="text-sm font-medium">Project</p>
+          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-accent">โครงการ</p>
           <ul className="mt-3 space-y-2 text-sm text-fg-muted">
             <li>
-              <Link href="/api/health" className="hover:text-accent">
-                Service status
+              <Link href="/api/health" className="hover:text-accent-strong">
+                สถานะระบบ
               </Link>
             </li>
-            <li>Estimated or missing facts stay unknown; nothing is invented.</li>
+            <li>ข้อความประเมินหรือไม่รู้ ระบุไว้เสมอ — ไม่มีการเดาค่า</li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-border py-4 text-center text-xs text-fg-subtle">
-        Working title &ldquo;SiamAtlas&rdquo; · Built with Next.js and open data · No database, no
-        accounts, no AI.
+      <div className="border-t border-border px-4 py-4 text-center text-[11px] leading-relaxed text-fg-subtle sm:px-6">
+        แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ขอบเขตประเทศจาก Natural Earth (public domain) — ตามเงื่อนไขการอ้างอิงของผู้ให้บริการ
+        <br />
+        ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่มีฐานข้อมูล ไม่มีบัญชีผู้ใช้ ไม่มี AI
       </div>
     </footer>
   );

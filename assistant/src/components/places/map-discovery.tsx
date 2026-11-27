@@ -106,11 +106,12 @@ export function MapDiscovery() {
             center={THAILAND_CENTER}
             zoom={DEFAULT_ZOOM}
             scrollWheelZoom
+            className="map-night"
             style={{ height: 420, width: '100%' }}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             <FlyToBounds bounds={bounds} />
             {places.map((place) =>
@@ -144,8 +145,8 @@ export function MapDiscovery() {
       )}
 
       <p className="text-xs text-fg-subtle">
-        Tiles © OpenStreetMap contributors. Coordinates come only from verified source records;
-        places without coordinates are listed in Explore but not pinned here.
+        แผนที่พื้นฐาน © OpenStreetMap contributors (เรียงโทนให้เข้ากับโลกของหน้า) · ตำแหน่งทุกจุดมาจากบันทึกต้นทางที่ตรวจแล้ว
+        — สถานที่ที่ไม่มีพิกัดค้นได้ในหน้าสำรวจ แต่ไม่ปักบนแผนที่นี้
       </p>
     </div>
   );
