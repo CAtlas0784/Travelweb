@@ -1,0 +1,152 @@
+'use client';
+
+/**
+ * Map discovery: Leaflet + OpenStreetMap tiles (attribution required and
+ * shown). Markers come from the public /api/places endpoint — the same
+ * dataset the explore page uses, no separate data path.
+ */
+
+import * as React from 'react';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import Link from 'next/link';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { Card, Badge, Skeleton } from '@/components/ui/primitives';
+
+interface MapPlace {
+  id: string;
+  slug: string;
+  nameTh: string;
+  nameEn: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  provinceSlug: string | null;
+}
+
+// Default view: center of Thailand.
+const THAILAND_CENTER: [number, number] = [15.1, 101.0];
+const DEFAULT_ZOOM = 6;
+
+function FlyToBounds({ bounds }: { bounds: [[number, number], [number, number]] | null }) {
+  const map = useMap();
+  React.useEffect(() => {
+    if (bounds) map.fitBounds(bounds, { padding: [40, 40] });
+  }, [bounds, map]);
+  return null;
+}
+
+export function MapDiscovery() {
+  const [places, setPlaces] = React.useState<MapPlace[] | null>(null);
+  const [error, setError] = React.useState<string | null>(null);
+  const [bounds, setBounds] = React.useState<[[number, number], [number, number]] | null>(null);
+  const [query, setQuery] = React.useState('');
+
+  const load = React.useCallback(async (search: string) => {
+    setPlaces(null);
+    setError(null);
+    try {
+      const params = new URLSearchParams({ pageSize: '48', sort: 'newest' });
+      if (search.trim()) params.set('search', search.trim());
+      const response = await fetch(`/api/places?${params.toString()}`);
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as
+          | { error?: { message?: string } }
+          | null;
+        throw new Error(body?.error?.message ?? `Request failed (${response.status})`);
+      }
+      const data = (await response.json()) as { places: MapPlace[] };
+      const geo = data.places.filter((p) => p.latitude !== null && p.longitude !== null);
+      setPlaces(geo);
+      if (geo.length > 0) {
+        const lats = geo.map((p) => p.latitude!);
+        const lngs = geo.map((p) => p.longitude!);
+        setBounds([
+          [Math.min(...lats), Math.min(...lngs)],
+          [Math.max(...lats), Math.max(...lngs)],
+        ]);
+      } else {
+        setBounds(null);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load map data.');
+    }
+  }, []);
+
+  React.useEffect(() => {
+    // Debounced so typing filters without hammering the API.
+    const timer = setTimeout(() => {
+      void load(query);
+    }, query.length > 0 ? 350 : 0);
+    return () => clearTimeout(timer);
+  }, [query, load]);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-3">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Filter markers by name…"
+          className="h-9 w-full max-w-xs rounded-md border border-border bg-surface-2 px-3 text-sm text-fg placeholder:text-fg-subtle focus:outline-none focus:ring-1 focus:ring-accent"
+          aria-label="Filter map markers"
+        />
+        {places && <Badge>{places.length} places with coordinates</Badge>}
+      </div>
+
+      {error ? (
+        <Card className="border-warning/40 bg-warning-soft p-4 text-sm text-warning">
+          <p className="font-medium">Map data unavailable</p>
+          <p className="mt-1 text-fg-muted">{error}</p>
+        </Card>
+      ) : places === null ? (
+        <Skeleton className="h-[420px] w-full" />
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-border">
+          <MapContainer
+            center={THAILAND_CENTER}
+            zoom={DEFAULT_ZOOM}
+            scrollWheelZoom
+            style={{ height: 420, width: '100%' }}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            <FlyToBounds bounds={bounds} />
+            {places.map((place) =>
+              place.latitude !== null && place.longitude !== null ? (
+                <Marker
+                  key={place.id}
+                  position={[place.latitude, place.longitude]}
+                  icon={L.divIcon({
+                    className: 'siamatlas-marker',
+                    html: '<span style="display:block;width:12px;height:12px;border-radius:50%;background:#22d3ee;border:2px solid #060a13;box-shadow:0 0 6px rgba(34,211,238,.8)"></span>',
+                    iconSize: [12, 12],
+                    iconAnchor: [6, 6],
+                  })}
+                >
+                  <Popup>
+                    <div style={{ minWidth: 160 }}>
+                      <strong>{place.nameTh}</strong>
+                      {place.nameEn && <div style={{ fontSize: 12, opacity: 0.75 }}>{place.nameEn}</div>}
+                      <div style={{ marginTop: 6 }}>
+                        <Link href={`/places/${place.slug}`} style={{ color: '#0891b2' }}>
+                          Open place page →
+                        </Link>
+                      </div>
+                    </div>
+                  </Popup>
+                </Marker>
+              ) : null,
+            )}
+          </MapContainer>
+        </div>
+      )}
+
+      <p className="text-xs text-fg-subtle">
+        Tiles © OpenStreetMap contributors. Coordinates come only from verified source records;
+        places without coordinates are listed in Explore but not pinned here.
+      </p>
+    </div>
+  );
+}

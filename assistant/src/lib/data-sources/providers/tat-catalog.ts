@@ -5,22 +5,24 @@
  * licensed "Open Data Common". Verified live on 2026-11-27: 8,634 records,
  * all 77 provinces, bilingual names/descriptions, free-text coordinates in
  * ATT_LOCATION ("lat, lng"), categories via ATT_CATEGORY/ATT_TYPE labels.
+ * No image fields exist in this dataset — images stay empty rather than
+ * being invented.
  *
  * The resource URL is resolved dynamically through package_show (never
- * hardcoded) so dataset updates are picked up. Descriptions arrive as HTML
- * and are stripped to plain text. Unknown fields stay null — nothing is
- * inferred or fabricated.
+ * hardcoded) so dataset updates are picked up. Province names are matched
+ * against the geo snapshot through an injected resolver so the provider
+ * stays decoupled from the geography source. Descriptions arrive as HTML
+ * and are stripped to plain text.
  */
 
 import type {
-  ImportAdapter,
-  NormalizedBatch,
-  NormalizedCategory,
-  NormalizedPlace,
-  SyncContext,
+  CategoryRecord,
+  PlaceRecord,
+  ProviderResult,
+  SourceProvider,
 } from '../types';
 import { packageShow, pickResource, downloadResource, type CkanPackage } from '../adapters/ckan';
-import { parseLatLng, sanitizeUrl, stripHtml } from '../normalizers/text';
+import { parseLatLng, sanitizeUrl, slugifyLatin, stripHtml } from '../normalizers/text';
 
 const CKAN_BASE = 'https://datacatalog.tat.or.th';
 const DATASET_ID = 'tourist-attraction';
@@ -33,7 +35,6 @@ interface TatAttractionRecord {
   ATT_DETAIL_TH: string | null;
   ATT_DETAIL_EN: string | null;
   ATT_ADDRESS: string | null;
-  ATT_PROVINCE_ID: string | null;
   ATT_TEL: string | null;
   ATT_WEBSITE: string | null;
   ATT_START_END: string | null;
@@ -42,7 +43,7 @@ interface TatAttractionRecord {
   ATT_LOCATION: string | null;
   ATT_CATEGORY: number | null;
   ATT_TYPE: number | null;
-  REGION_NAME_TH: string | null;
+  ATT_UPDATED_DATE: string | null;
   PROVINCE_NAME_TH: string | null;
   DISTRICT_NAME_TH: string | null;
   SUBDISTRICT_NAME_TH: string | null;
@@ -67,9 +68,22 @@ export function rootCategoryForLabel(label: string | null): { slug: string; name
   return { slug: mapped.slug, nameTh: label, nameEn: mapped.nameEn };
 }
 
-/** Builds the category taxonomy (roots + TAT subtype children) from the records. */
-function buildCategories(records: TatAttractionRecord[]): NormalizedCategory[] {
-  const categories: NormalizedCategory[] = [];
+/**
+ * Defensive text coercion: the TAT export contains non-string values in
+ * fields that are usually strings (e.g. numeric or null ATT_FEE_*).
+ * Numbers are stringified; anything else becomes null.
+ */
+function textOrNull(value: unknown, maxLength = 4000): string | null {
+  if (value === null || value === undefined) return null;
+  const text = typeof value === 'number' ? String(value) : typeof value === 'string' ? value : null;
+  if (text === null) return null;
+  const trimmed = text.trim();
+  if (trimmed.length === 0) return null;
+  return trimmed.slice(0, maxLength);
+}
+
+export function buildCategories(records: TatAttractionRecord[]): CategoryRecord[] {
+  const categories: CategoryRecord[] = [];
   const seenRoots = new Set<string>();
   const seenChildren = new Set<string>();
 
@@ -77,7 +91,13 @@ function buildCategories(records: TatAttractionRecord[]): NormalizedCategory[] {
     const root = rootCategoryForLabel(record.ATT_CATEGORY_LABEL);
     if (root && !seenRoots.has(root.slug)) {
       seenRoots.add(root.slug);
-      categories.push({ slug: root.slug, nameTh: root.nameTh, nameEn: root.nameEn, parentSlug: null, sortOrder: categories.length });
+      categories.push({
+        slug: root.slug,
+        nameTh: root.nameTh,
+        nameEn: root.nameEn,
+        parentSlug: null,
+        sortOrder: categories.length,
+      });
     }
     if (root && record.ATT_TYPE_LABEL && record.ATT_TYPE !== null) {
       const childSlug = `tat-type-${record.ATT_TYPE}`;
@@ -96,73 +116,93 @@ function buildCategories(records: TatAttractionRecord[]): NormalizedCategory[] {
   return categories;
 }
 
-function normalizeRecord(record: TatAttractionRecord): NormalizedPlace | null {
-  const nameTh = record.ATT_NAME_TH?.trim();
-  if (!record.ATT_ID || !nameTh) return null;
-
-  const coordinates = parseLatLng(record.ATT_LOCATION);
-  const root = rootCategoryForLabel(record.ATT_CATEGORY_LABEL);
-  const categorySlugs: string[] = [];
-  if (root) categorySlugs.push(root.slug);
-  if (root && record.ATT_TYPE !== null) categorySlugs.push(`tat-type-${record.ATT_TYPE}`);
-
-  return {
-    externalId: record.ATT_ID,
-    nameTh,
-    nameEn: record.ATT_NAME_EN?.trim() || null,
-    descriptionTh: stripHtml(record.ATT_DETAIL_TH),
-    descriptionEn: stripHtml(record.ATT_DETAIL_EN),
-    lat: coordinates?.lat ?? null,
-    lng: coordinates?.lng ?? null,
-    addressTh: record.ATT_ADDRESS?.trim() || null,
-    websiteUrl: sanitizeUrl(record.ATT_WEBSITE),
-    phone: record.ATT_TEL?.trim().slice(0, 120) || null,
-    openingHoursRaw: record.ATT_START_END?.trim() || null,
-    admissionRaw: record.ATT_FEE_TH?.trim() || record.ATT_FEE_EN?.trim() || null,
-    categorySlugs,
-    provinceNameTh: record.PROVINCE_NAME_TH?.trim() || null,
-    districtNameTh: record.DISTRICT_NAME_TH?.trim() || null,
-    subdistrictNameTh: record.SUBDISTRICT_NAME_TH?.trim() || null,
-    originalUrl: TAT_DATASET_URL,
-    raw: record,
-  };
+export interface TatProviderOptions {
+  /** Maps the source's Thai province name to a geo snapshot slug; null = unmatched. */
+  resolveProvinceSlug?: (provinceNameTh: string) => string | null;
 }
 
-export class TatCatalogAdapter implements ImportAdapter {
-  readonly sourceSlug = 'tat-open-catalog';
-  readonly kind = 'places' as const;
-  readonly label = 'TAT Open Data Catalog — tourist attractions';
+export function createTatCatalogProvider(options: TatProviderOptions): SourceProvider {
+  const { resolveProvinceSlug } = options;
 
-  async fetchNormalized(context: SyncContext): Promise<NormalizedBatch> {
-    context.logger.info('Resolving TAT tourist-attraction resource via CKAN package_show');
-    const pkg: CkanPackage = await packageShow(CKAN_BASE, DATASET_ID);
-    const resource = pickResource(pkg, 'json');
-    if (!resource?.url) {
-      throw new Error(`TAT dataset ${DATASET_ID} has no JSON resource`);
-    }
-    context.logger.info('Downloading TAT attraction JSON', {
-      url: resource.url,
-      sizeBytes: resource.size ?? null,
-    });
+  return {
+    slug: 'tat-open-catalog',
+    label: 'TAT Open Data Catalog — tourist attractions',
+    kind: 'places',
 
-    const text = await downloadResource(resource.url);
-    const parsed = JSON.parse(text) as Record<string, unknown>;
-    const recordsKey = Object.keys(parsed)[0];
-    const records = parsed[recordsKey];
-    if (!Array.isArray(records)) {
-      throw new Error('TAT attraction JSON has an unexpected top-level structure');
-    }
+    async load(): Promise<ProviderResult> {
+      const pkg: CkanPackage = await packageShow(CKAN_BASE, DATASET_ID);
+      const resource = pickResource(pkg, 'json');
+      if (!resource?.url) {
+        throw new Error(`TAT dataset ${DATASET_ID} has no JSON resource`);
+      }
 
-    const places: NormalizedPlace[] = [];
-    let skipped = 0;
-    for (const record of records as TatAttractionRecord[]) {
-      const normalized = normalizeRecord(record);
-      if (normalized) places.push(normalized);
-      else skipped += 1;
-    }
+      const text = await downloadResource(resource.url);
+      const parsed = JSON.parse(text) as Record<string, unknown>;
+      const recordsKey = Object.keys(parsed)[0];
+      const records = parsed[recordsKey];
+      if (!Array.isArray(records)) {
+        throw new Error('TAT attraction JSON has an unexpected top-level structure');
+      }
 
-    context.logger.info('Normalized TAT records', { fetched: records.length, normalized: places.length, skipped });
+      const places: PlaceRecord[] = [];
+      const usedSlugs = new Set<string>();
+      let unmatchedProvince = 0;
 
-    return { kind: 'places', categories: buildCategories(records as TatAttractionRecord[]), places };
-  }
+      for (const raw of records as TatAttractionRecord[]) {
+        const nameTh = textOrNull(raw.ATT_NAME_TH, 300);
+        const externalId = textOrNull(raw.ATT_ID, 60);
+        if (!externalId || !nameTh) continue;
+
+        const coordinates = parseLatLng(textOrNull(raw.ATT_LOCATION, 60));
+        const root = rootCategoryForLabel(textOrNull(raw.ATT_CATEGORY_LABEL, 200));
+        const categorySlugs: string[] = [];
+        if (root) categorySlugs.push(root.slug);
+        if (root && typeof raw.ATT_TYPE === 'number') categorySlugs.push(`tat-type-${raw.ATT_TYPE}`);
+
+        const provinceName = textOrNull(raw.PROVINCE_NAME_TH, 120);
+        let provinceSlug: string | null = null;
+        if (provinceName && resolveProvinceSlug) {
+          provinceSlug = resolveProvinceSlug(provinceName);
+          if (!provinceSlug) unmatchedProvince += 1;
+        }
+
+        // Deterministic slug: English name when available, otherwise the
+        // source record id (never a made-up transliteration).
+        const base = slugifyLatin(textOrNull(raw.ATT_NAME_EN, 300)) ?? `tat-${externalId}`;
+        let slug = base;
+        let counter = 2;
+        while (usedSlugs.has(slug)) {
+          slug = `${base}-${counter}`;
+          counter += 1;
+        }
+        usedSlugs.add(slug);
+
+        places.push({
+          id: `tat-open-catalog:${externalId}`,
+          slug,
+          nameTh,
+          nameEn: textOrNull(raw.ATT_NAME_EN, 300),
+          descriptionTh: stripHtml(textOrNull(raw.ATT_DETAIL_TH, 6000)),
+          descriptionEn: stripHtml(textOrNull(raw.ATT_DETAIL_EN, 6000)),
+          categorySlugs,
+          provinceSlug,
+          districtNameTh: textOrNull(raw.DISTRICT_NAME_TH, 120),
+          subdistrictNameTh: textOrNull(raw.SUBDISTRICT_NAME_TH, 120),
+          latitude: coordinates?.lat ?? null,
+          longitude: coordinates?.lng ?? null,
+          addressTh: textOrNull(raw.ATT_ADDRESS, 400),
+          websiteUrl: sanitizeUrl(textOrNull(raw.ATT_WEBSITE, 500)),
+          phone: textOrNull(raw.ATT_TEL, 120),
+          openingHoursRaw: textOrNull(raw.ATT_START_END, 300),
+          admissionRaw: textOrNull(raw.ATT_FEE_TH, 300) ?? textOrNull(raw.ATT_FEE_EN, 300),
+          images: [],
+          sourceSlug: 'tat-open-catalog',
+          lastUpdated: textOrNull(raw.ATT_UPDATED_DATE, 40),
+          dataStatus: 'official',
+        });
+      }
+
+      return { kind: 'places', categories: buildCategories(records as TatAttractionRecord[]), places, unmatchedProvince };
+    },
+  };
 }

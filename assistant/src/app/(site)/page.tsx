@@ -1,64 +1,80 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ArrowRight, Compass, Database, MapPin, ShieldCheck } from 'lucide-react';
 import {
-  ArrowRight,
-  Compass,
-  Database,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
+  getActiveSources,
+  getCategoryTree,
+  getPlatformCounts,
+  getRegionsWithProvinces,
+  listPlaces,
+} from '@/lib/data-sources/store';
+import { PlaceCard } from '@/components/places/place-card';
 import { Card, Badge } from '@/components/ui/primitives';
+import { Button } from '@/components/ui/button';
 
-/**
- * Homepage — Phase 2 interim. The final data-driven homepage (featured
- * places, categories, regions, recent additions) lands with the dynamic
- * core; this version makes an honest statement of what the platform is
- * and contains no fabricated content.
- */
+export const metadata: Metadata = {
+  title: 'SiamAtlas — discover Thailand from verified data',
+  description:
+    'Attractions, food, stays, events, and guides across Thailand, aggregated from official open data with full attribution.',
+};
 
-const PILLARS = [
-  {
-    icon: Database,
-    title: 'Structured open data',
-    body: 'Places, events, and guides are stored in a normalized Supabase PostgreSQL schema with a full geo hierarchy — country, regions, provinces, districts, subdistricts — ready for nationwide coverage.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Provenance by default',
-    body: 'Every imported record keeps its source, original URL, retrieval time, and license. Unverified facts stay unknown instead of becoming invented opening hours or prices.',
-  },
-  {
-    icon: MapPin,
-    title: 'Built for maps',
-    body: 'Coordinates, province/district links, and a PostGIS-ready data model prepare the platform for map-based discovery and distance filtering across all 77 provinces.',
-  },
-  {
-    icon: Sparkles,
-    title: 'AI-ready, AI-free',
-    body: 'Clean service boundaries and normalized data leave room for a future AI layer — but the current platform runs fully, and deliberately, without any AI keys.',
-  },
-] as const;
+function StatCard({ value, label, icon: Icon }: { value: number; label: string; icon: typeof MapPin }) {
+  return (
+    <Card className="flex items-center gap-3 p-4">
+      <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-accent/25 bg-accent-soft text-accent">
+        <Icon className="h-4.5 w-4.5" />
+      </span>
+      <div>
+        <p className="text-xl font-semibold leading-none">{value.toLocaleString('en-US')}</p>
+        <p className="mt-1 text-xs text-fg-subtle">{label}</p>
+      </div>
+    </Card>
+  );
+}
 
-export default function HomePage() {
+export default async function HomePage() {
+  let counts: ReturnType<typeof getPlatformCounts> | null = null;
+  let featured: ReturnType<typeof listPlaces> | null = null;
+  let recent: ReturnType<typeof listPlaces> | null = null;
+  let categories: ReturnType<typeof getCategoryTree> = [];
+  let regions: ReturnType<typeof getRegionsWithProvinces> = [];
+  let sources: ReturnType<typeof getActiveSources> = [];
+  let setupError: string | null = null;
+  const provinceNames = new Map<string, string>();
+
+  try {
+    counts = getPlatformCounts();
+    featured = listPlaces({ featured: true, pageSize: 8 });
+    recent = listPlaces({ sort: 'newest', pageSize: 8 });
+    categories = getCategoryTree();
+    regions = getRegionsWithProvinces();
+    sources = getActiveSources();
+    for (const region of regions) {
+      for (const province of region.provinces) {
+        provinceNames.set(province.slug, province.nameTh);
+      }
+    }
+  } catch (error) {
+    setupError = error instanceof Error ? error.message : 'Could not load platform data.';
+  }
+
   return (
     <div className="hero-glow">
-      <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-16 pt-20 text-center sm:pt-24">
+      <section className="mx-auto flex w-full max-w-6xl flex-col items-center px-6 pb-12 pt-16 text-center sm:pt-20">
         <Badge variant="accent" className="mb-6">
-          Nationwide discovery platform · in active development
+          Nationwide discovery · open data · full attribution
         </Badge>
-        <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+        <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
           Discover Thailand from{' '}
           <span className="bg-gradient-to-r from-accent to-accent-strong bg-clip-text text-transparent">
             verified data
           </span>
         </h1>
         <p className="mt-6 max-w-2xl text-balance text-base text-fg-muted sm:text-lg">
-          Attractions, food, stays, events, and local guides across every Thai province —
-          aggregated from official open data sources with full attribution, then curated by
-          administrators.
+          Attractions, food, stays, and activities across every Thai province — aggregated from
+          official open data sources with full attribution.
         </p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button size="lg" asChild>
             <Link href="/explore">
               Explore places <ArrowRight className="h-4 w-4" />
@@ -70,33 +86,136 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 pb-24 sm:grid-cols-2">
-        {PILLARS.map(({ icon: Icon, title, body }) => (
-          <Card key={title} className="transition-colors hover:border-accent/40">
-            <div className="p-6">
-              <span className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-accent/25 bg-accent-soft text-accent">
-                <Icon className="h-5 w-5" />
-              </span>
-              <h2 className="font-semibold">{title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-fg-muted">{body}</p>
-            </div>
-          </Card>
-        ))}
-      </section>
-
-      <section className="border-t border-border">
-        <div className="mx-auto w-full max-w-6xl px-6 py-10">
-          <div className="flex items-start gap-3 rounded-lg border border-accent/25 bg-accent-soft/50 p-4 text-sm text-fg-muted">
-            <Compass className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-            <p>
-              <span className="font-medium text-fg">Content status:</span> the discovery dataset
-              is being assembled from the Tourism Authority of Thailand Open Data Catalog and
-              data.go.th. Pages fill with real records as each source is connected and verified —
-              there is no placeholder content by design.
+      {setupError ? (
+        <section className="mx-auto w-full max-w-6xl px-6 pb-20">
+          <Card className="border-warning/40 bg-warning-soft p-5 text-sm text-warning">
+            <p className="font-medium">Data unavailable</p>
+            <p className="mt-1 text-fg-muted">{setupError}</p>
+            <p className="mt-2 text-xs text-fg-subtle">
+              Run `npm run data:refresh` to build the verified dataset snapshot (docs/deployment.md).
             </p>
-          </div>
-        </div>
-      </section>
+          </Card>
+        </section>
+      ) : (
+        counts && (
+          <>
+            <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 pb-8 sm:grid-cols-3">
+              <StatCard value={counts.places} label="Places indexed" icon={MapPin} />
+              <StatCard value={counts.provinces} label="Provinces covered" icon={Compass} />
+              <StatCard value={counts.sources} label="Active data sources" icon={Database} />
+            </section>
+
+            <section className="mx-auto w-full max-w-6xl px-6 py-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold">Most complete records</h2>
+                <Link href="/explore" className="text-sm text-accent hover:underline">
+                  View all
+                </Link>
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {featured?.places.map((place) => (
+                  <PlaceCard
+                    key={place.id}
+                    place={place}
+                    provinceName={place.provinceSlug ? (provinceNames.get(place.provinceSlug) ?? null) : null}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <section className="mx-auto w-full max-w-6xl px-6 py-6">
+              <div className="flex items-center justify-between">
+                <h2 className="text-lg font-semibold">Recently updated</h2>
+                <Link href="/explore?sort=newest" className="text-sm text-accent hover:underline">
+                  Explore everything
+                </Link>
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {recent?.places.map((place) => (
+                  <PlaceCard
+                    key={place.id}
+                    place={place}
+                    provinceName={place.provinceSlug ? (provinceNames.get(place.provinceSlug) ?? null) : null}
+                  />
+                ))}
+              </div>
+            </section>
+
+            <section className="mx-auto w-full max-w-6xl px-6 py-6">
+              <h2 className="text-lg font-semibold">Browse by category</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {categories.map((category) => (
+                  <Link
+                    key={category.slug}
+                    href={`/explore?category=${category.slug}`}
+                    className="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent/40"
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="font-medium group-hover:text-accent">{category.nameTh}</p>
+                      <Badge>{category.placeCount.toLocaleString('en-US')}</Badge>
+                    </div>
+                    <p className="mt-1 text-xs text-fg-subtle">{category.nameEn}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+
+            <section className="mx-auto w-full max-w-6xl px-6 py-6">
+              <h2 className="text-lg font-semibold">Browse by region</h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {regions.map((region) => (
+                  <Link
+                    key={region.slug}
+                    href={`/explore?region=${region.slug}`}
+                    className="group rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent/40"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium group-hover:text-accent">{region.nameTh}</p>
+                        <p className="text-xs text-fg-subtle">{region.nameEn}</p>
+                      </div>
+                      <Badge>{region.placeCount.toLocaleString('en-US')} places</Badge>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+
+            <section className="mx-auto w-full max-w-6xl px-6 py-6 pb-16">
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <ShieldCheck className="h-5 w-5 text-success" /> Where our data comes from
+              </h2>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {sources.map((source) => (
+                  <Card key={source.slug} className="p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <a
+                        href={source.homepageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-fg hover:text-accent"
+                      >
+                        {source.name}
+                      </a>
+                      <Badge variant="success">{source.status}</Badge>
+                    </div>
+                    <p className="mt-1.5 text-xs text-fg-muted">{source.notes}</p>
+                    <p className="mt-1.5 text-xs text-fg-subtle">
+                      License: {source.license} · Updated {source.updateFrequency}
+                    </p>
+                  </Card>
+                ))}
+                <p className="text-xs text-fg-subtle sm:col-span-2">
+                  Full provenance, refresh process, and known limitations:{' '}
+                  <Link href="/about" className="text-accent hover:underline">
+                    About & data sources
+                  </Link>
+                </p>
+              </div>
+            </section>
+          </>
+        )
+      )}
     </div>
   );
 }

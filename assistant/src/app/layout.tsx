@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { AuthProvider } from '@/providers/auth-provider';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -15,11 +14,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: 'AI Smart Assistant',
-    template: '%s · AI Smart Assistant',
+    default: 'SiamAtlas — Discover Thailand from verified data',
+    template: '%s · SiamAtlas',
   },
   description:
-    'A production-grade AI chat assistant with provider fallback, usage tracking, and budget controls.',
+    'Nationwide Thailand discovery platform: places, food, events, and guides from official open data with full attribution. No database, no accounts, no AI.',
 };
 
 export const viewport: Viewport = {
@@ -28,10 +27,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        <AuthProvider>{children}</AuthProvider>
-      </body>
+    <html lang="th" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

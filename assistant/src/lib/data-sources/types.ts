@@ -1,19 +1,65 @@
 /**
- * Data-source layer types.
+ * Normalized data contracts for the database-free architecture.
  *
- * External providers NEVER have their response formats leak past the
- * adapters: providers fetch + normalize into the shapes below, and the
- * sync runner persists only normalized data with provenance.
+ * External providers NEVER leak their response formats past their adapter:
+ * each adapter normalizes into these shapes. `store.ts` serves them to the
+ * app from the committed snapshot; a future database-backed store would
+ * implement the same read contract (see docs/PROJECT_RESTRUCTURE.md).
+ *
+ * Field policy: only populate fields the source actually provides.
+ * Unknown data stays null — never inferred, never fabricated.
  */
 
-export interface NormalizedRegion {
+export type DataStatus = 'official' | 'admin' | 'unverified';
+
+export interface PlaceImage {
+  url: string;
+  alt: string | null;
+  credit: string | null;
+}
+
+/** The single shared record shape every provider must produce. */
+export interface PlaceRecord {
+  /** Stable id: `${sourceSlug}:${externalId}`. */
+  id: string;
+  slug: string;
+  nameTh: string;
+  nameEn: string | null;
+  descriptionTh: string | null;
+  descriptionEn: string | null;
+  /** Category slugs; first entry is the primary category. */
+  categorySlugs: string[];
+  /** Province slug (joins into the geo snapshot); null when unmatched. */
+  provinceSlug: string | null;
+  /** Display-only locality names (no separate district table in this version). */
+  districtNameTh: string | null;
+  subdistrictNameTh: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  addressTh: string | null;
+  websiteUrl: string | null;
+  phone: string | null;
+  /** Raw free-text opening hours; null = unknown. */
+  openingHoursRaw: string | null;
+  /** Raw free-text admission/fee info; null = unknown. */
+  admissionRaw: string | null;
+  images: PlaceImage[];
+  // ----- Provenance (always present) -----
+  /** Joins into the snapshot's `sources` array for name/license/attribution. */
+  sourceSlug: string;
+  /** Source-provided record update time if available. */
+  lastUpdated: string | null;
+  dataStatus: DataStatus;
+}
+
+export interface RegionRecord {
   slug: string;
   nameTh: string;
   nameEn: string;
 }
 
-export interface NormalizedProvince {
-  /** Standard Thai province code (10..96). */
+export interface ProvinceRecord {
+  /** Standard Thai province code. */
   code: number;
   slug: string;
   nameTh: string;
@@ -21,8 +67,7 @@ export interface NormalizedProvince {
   regionSlug: string;
 }
 
-export interface NormalizedDistrict {
-  /** DOPA-style code 'ppdd'. */
+export interface DistrictRecord {
   code: number;
   provinceCode: number;
   slug: string;
@@ -30,77 +75,78 @@ export interface NormalizedDistrict {
   nameEn: string | null;
 }
 
-export interface NormalizedSubdistrict {
-  /** DOPA-style code 'ppddtt'. */
-  code: number;
-  districtCode: number;
-  nameTh: string;
-  nameEn: string | null;
-  zipCode: string | null;
-}
-
-export interface NormalizedPlace {
-  externalId: string;
-  nameTh: string;
-  nameEn: string | null;
-  descriptionTh: string | null;
-  descriptionEn: string | null;
-  lat: number | null;
-  lng: number | null;
-  addressTh: string | null;
-  websiteUrl: string | null;
-  phone: string | null;
-  /** Raw free-text opening hours; never parsed into fabricated structured hours. */
-  openingHoursRaw: string | null;
-  /** Raw free-text admission/fee info; null = unknown. */
-  admissionRaw: string | null;
-  /** Category slugs (roots like 'nature' or source-typed children like 'tat-type-43'). */
-  categorySlugs: string[];
-  provinceNameTh: string | null;
-  districtNameTh: string | null;
-  subdistrictNameTh: string | null;
-  /** Where this record can be viewed at the source (dataset page if no per-record URL). */
-  originalUrl: string | null;
-  /** Untouched original payload, stored on external_records for review. */
-  raw: unknown;
-}
-
-export interface NormalizedCategory {
+export interface CategoryRecord {
   slug: string;
   nameTh: string;
   nameEn: string | null;
-  /** Parent category slug for child categories; null = root. */
   parentSlug: string | null;
   sortOrder: number;
 }
 
-export type NormalizedBatch =
-  | {
-      kind: 'geo';
-      regions: NormalizedRegion[];
-      provinces: NormalizedProvince[];
-      districts: NormalizedDistrict[];
-      subdistricts: NormalizedSubdistrict[];
-    }
-  | { kind: 'places'; categories: NormalizedCategory[]; places: NormalizedPlace[] };
-
-export interface SyncLogger {
-  info(message: string, context?: Record<string, unknown>): void;
-  warn(message: string, context?: Record<string, unknown>): void;
-  error(message: string, context?: Record<string, unknown>): void;
+export interface SourceInfo {
+  slug: string;
+  name: string;
+  homepageUrl: string;
+  docsUrl: string | null;
+  license: string;
+  attribution: string;
+  /** Landing page for the specific dataset behind this source, if any. */
+  datasetUrl: string | null;
+  updateFrequency: string;
+  status: 'active' | 'paused';
+  notes: string;
 }
 
-export interface SyncContext {
-  logger: SyncLogger;
+// ---------------------------------------------------------------------------
+// Snapshot file shapes (data/*.json, generated by scripts/build-dataset.ts)
+// ---------------------------------------------------------------------------
+
+export interface GeoSnapshot {
+  generatedAt: string;
+  source: { slug: string; name: string; homepageUrl: string; license: string; attribution: string };
+  regions: RegionRecord[];
+  provinces: ProvinceRecord[];
+  districts: DistrictRecord[];
+}
+
+export interface PlacesSnapshot {
+  generatedAt: string;
+  sources: SourceInfo[];
+  categories: CategoryRecord[];
+  places: PlaceRecord[];
+  stats: { fetched: number; normalized: number; unmatchedProvince: number; providerError?: string };
+}
+
+// ---------------------------------------------------------------------------
+// Provider contract
+// ---------------------------------------------------------------------------
+
+export interface ProviderContext {
+  /** Reserved for future request-time providers (timeouts, rate limits). */
   signal?: AbortSignal;
 }
 
-export interface ImportAdapter {
-  /** Must match a data_sources.slug in the registry. */
-  sourceSlug: string;
-  /** What this adapter produces. */
-  kind: 'geo' | 'places';
-  /** Human label used in job logs. */
-  label: string;
-  fetchNormalized(context: SyncContext): Promise<NormalizedBatch>;
+export interface ProviderResultGeo {
+  kind: 'geo';
+  regions: RegionRecord[];
+  provinces: ProvinceRecord[];
+  districts: DistrictRecord[];
+}
+
+export interface ProviderResultPlaces {
+  kind: 'places';
+  categories: CategoryRecord[];
+  places: PlaceRecord[];
+  /** Count of records whose province could not be matched to the geo snapshot. */
+  unmatchedProvince?: number;
+}
+
+export type ProviderResult = ProviderResultGeo | ProviderResultPlaces;
+
+export interface SourceProvider {
+  readonly slug: string;
+  readonly label: string;
+  /** What the provider contributes. */
+  readonly kind: 'geo' | 'places';
+  load(context?: ProviderContext): Promise<ProviderResult>;
 }

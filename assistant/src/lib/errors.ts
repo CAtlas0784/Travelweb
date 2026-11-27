@@ -1,29 +1,23 @@
 /**
  * Application error type shared by API routes and the client.
  * `code` is stable and machine-readable; `message` is safe to show to the
- * user (never contains stack traces, provider internals, or secrets).
+ * user (never contains stack traces or internals).
  */
 
 export type AppErrorCode =
-  | 'setup_required' // server lacks required configuration
-  | 'unauthorized' // no/invalid session
-  | 'validation' // request payload failed Zod validation
+  | 'setup_required' // data snapshot missing (dataset not built yet)
+  | 'validation' // request input failed Zod validation
   | 'rate_limited' // too many requests
   | 'not_found'
   | 'forbidden'
-  | 'admin_required' // signed in but not an admin
-  | 'source_unavailable' // external data source failed (platform keeps running)
   | 'internal';
 
 const STATUS_BY_CODE: Record<AppErrorCode, number> = {
   setup_required: 503,
-  unauthorized: 401,
   validation: 400,
   rate_limited: 429,
   not_found: 404,
   forbidden: 403,
-  admin_required: 403,
-  source_unavailable: 502,
   internal: 500,
 };
 

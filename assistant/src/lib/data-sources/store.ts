@@ -1,0 +1,395 @@
+/**
+ * Snapshot store: the read layer for the database-free architecture.
+ *
+ * Loads the committed snapshots once per process (geo.json statically,
+ * places.json.gz via fs+zlib so the 18 MB dataset ships as ~4 MB) and
+ * answers every query in memory. All functions are pure given the
+ * snapshot — unit-testable without network or environment.
+ *
+ * Future storage integration boundary: a database-backed store would
+ * implement the same exported functions (see docs/FUTURE_FEATURES.md).
+ */
+
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { join } from 'node:path';
+import geoSnapshotJson from '@/data/geo.json';
+import type {
+  CategoryRecord,
+  DistrictRecord,
+  GeoSnapshot,
+  PlaceRecord,
+  PlacesSnapshot,
+  ProvinceRecord,
+  RegionRecord,
+  SourceInfo,
+} from './types';
+import { DATA_SOURCE_REGISTRY } from './registry';
+
+const geoSnapshot = geoSnapshotJson as unknown as GeoSnapshot;
+
+let placesSnapshotCache: PlacesSnapshot | null = null;
+
+function loadPlacesSnapshot(): PlacesSnapshot {
+  if (!placesSnapshotCache) {
+    const path = join(process.cwd(), 'src', 'data', 'places.json.gz');
+    const compressed = readFileSync(path);
+    placesSnapshotCache = JSON.parse(gunzipSync(compressed).toString('utf8')) as PlacesSnapshot;
+  }
+  return placesSnapshotCache;
+}
+
+/** True when a meaningful places snapshot exists (build ran successfully). */
+export function hasPlacesData(): boolean {
+  return loadPlacesSnapshot().places.length > 0;
+}
+
+export function getSnapshotMeta(): { generatedAt: string | null; places: number; provinces: number } {
+  const places = loadPlacesSnapshot();
+  return {
+    generatedAt: places.places.length > 0 ? places.generatedAt : null,
+    places: places.places.length,
+    provinces: new Set(places.places.map((p) => p.provinceSlug).filter(Boolean)).size,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Indexes (built lazily on first query)
+// ---------------------------------------------------------------------------
+
+interface SnapshotIndexes {
+  bySlug: Map<string, PlaceRecord>;
+  byProvince: Map<string, PlaceRecord[]>;
+  byCategory: Map<string, PlaceRecord[]>;
+  provincesBySlug: Map<string, ProvinceRecord>;
+  provincesByRegion: Map<string, ProvinceRecord[]>;
+  regionsBySlug: Map<string, RegionRecord>;
+  categoriesBySlug: Map<string, CategoryRecord>;
+  sourcesBySlug: Map<string, SourceInfo>;
+  districtsByProvince: Map<number, DistrictRecord[]>;
+}
+
+let indexesCache: SnapshotIndexes | null = null;
+
+function getIndexes(): SnapshotIndexes {
+  if (indexesCache) return indexesCache;
+  const snapshot = loadPlacesSnapshot();
+
+  const bySlug = new Map<string, PlaceRecord>();
+  const byProvince = new Map<string, PlaceRecord[]>();
+  const byCategory = new Map<string, PlaceRecord[]>();
+  for (const place of snapshot.places) {
+    bySlug.set(place.slug, place);
+    if (place.provinceSlug) {
+      const list = byProvince.get(place.provinceSlug);
+      if (list) list.push(place);
+      else byProvince.set(place.provinceSlug, [place]);
+    }
+    for (const slug of place.categorySlugs) {
+      const list = byCategory.get(slug);
+      if (list) list.push(place);
+      else byCategory.set(slug, [place]);
+    }
+  }
+
+  const provincesBySlug = new Map<string, ProvinceRecord>();
+  const provincesByRegion = new Map<string, ProvinceRecord[]>();
+  for (const province of geoSnapshot.provinces) {
+    provincesBySlug.set(province.slug, province);
+    const list = provincesByRegion.get(province.regionSlug);
+    if (list) list.push(province);
+    else provincesByRegion.set(province.regionSlug, [province]);
+  }
+
+  const regionsBySlug = new Map<string, RegionRecord>();
+  for (const region of geoSnapshot.regions) {
+    regionsBySlug.set(region.slug, region);
+  }
+
+  const categoriesBySlug = new Map<string, CategoryRecord>();
+  for (const category of snapshot.categories) {
+    categoriesBySlug.set(category.slug, category);
+  }
+
+  const sourcesBySlug = new Map<string, SourceInfo>();
+  for (const source of [...snapshot.sources, ...DATA_SOURCE_REGISTRY]) {
+    if (!sourcesBySlug.has(source.slug)) sourcesBySlug.set(source.slug, source);
+  }
+
+  const districtsByProvince = new Map<number, DistrictRecord[]>();
+  for (const district of geoSnapshot.districts) {
+    const list = districtsByProvince.get(district.provinceCode);
+    if (list) list.push(district);
+    else districtsByProvince.set(district.provinceCode, [district]);
+  }
+
+  indexesCache = {
+    bySlug,
+    byProvince,
+    byCategory,
+    provincesBySlug,
+    provincesByRegion,
+    regionsBySlug,
+    categoriesBySlug,
+    sourcesBySlug,
+    districtsByProvince,
+  };
+  return indexesCache;
+}
+
+// ---------------------------------------------------------------------------
+// Queries
+// ---------------------------------------------------------------------------
+
+export type SortOption = 'relevance' | 'newest' | 'name';
+
+export interface PlaceFilters {
+  search?: string;
+  provinceSlug?: string;
+  regionSlug?: string;
+  categorySlug?: string;
+  sort?: SortOption;
+  page?: number;
+  pageSize?: number;
+  featured?: boolean;
+}
+
+export interface PaginatedPlaces {
+  places: PlaceRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+}
+
+export function listPlaces(filters: PlaceFilters): PaginatedPlaces {
+  const page = Math.max(filters.page ?? 1, 1);
+  const pageSize = Math.min(Math.max(filters.pageSize ?? 12, 1), 48);
+
+  let candidates: PlaceRecord[];
+  const indexes = getIndexes();
+
+  if (filters.provinceSlug) {
+    candidates = indexes.byProvince.get(filters.provinceSlug) ?? [];
+  } else if (filters.regionSlug) {
+    const regionProvinces = indexes.provincesByRegion.get(filters.regionSlug) ?? [];
+    candidates = regionProvinces.flatMap((p) => indexes.byProvince.get(p.slug) ?? []);
+  } else if (filters.categorySlug) {
+    // Category query includes child categories (e.g. tat-type-* under a root).
+    const category = indexes.categoriesBySlug.get(filters.categorySlug);
+    const wanted = new Set<string>([filters.categorySlug]);
+    if (category) {
+      for (const [slug, c] of indexes.categoriesBySlug) {
+        if (c.parentSlug === category.slug) wanted.add(slug);
+      }
+    }
+    const seen = new Set<string>();
+    candidates = [];
+    for (const slug of wanted) {
+      for (const place of indexes.byCategory.get(slug) ?? []) {
+        if (!seen.has(place.id)) {
+          seen.add(place.id);
+          candidates.push(place);
+        }
+      }
+    }
+  } else {
+    candidates = loadPlacesSnapshot().places;
+  }
+
+  if (filters.featured) {
+    // "Featured" in this version = has coordinates and rich content — a
+    // deterministic quality signal, not a fabricated editorial flag.
+    candidates = candidates.filter(
+      (p) => p.latitude !== null && (p.descriptionTh !== null || p.descriptionEn !== null),
+    );
+  }
+
+  if (filters.search) {
+    const term = filters.search.trim().toLowerCase();
+    if (term.length > 0) {
+      candidates = candidates.filter(
+        (p) =>
+          p.nameTh.toLowerCase().includes(term) ||
+          (p.nameEn ?? '').toLowerCase().includes(term) ||
+          p.slug.includes(term.replace(/\s+/g, '-')),
+      );
+    }
+  }
+
+  // Working on a copy before sorting (filter/flatmap already produce fresh
+  // arrays; the full-dataset path needs an explicit copy).
+  const sorted = [...candidates];
+  switch (filters.sort) {
+    case 'name':
+      sorted.sort((a, b) => a.nameTh.localeCompare(b.nameTh, 'th'));
+      break;
+    case 'newest':
+      sorted.sort((a, b) => (b.lastUpdated ?? '').localeCompare(a.lastUpdated ?? ''));
+      break;
+    default:
+      // Relevance: records with coordinates + descriptions are the most
+      // complete; stable secondary sort keeps pages deterministic.
+      sorted.sort((a, b) => completeness(b) - completeness(a) || a.slug.localeCompare(b.slug));
+  }
+
+  const total = sorted.length;
+  const from = (page - 1) * pageSize;
+  const slice = sorted.slice(from, from + pageSize);
+  return { places: slice, total, page, pageSize, hasMore: from + pageSize < total };
+}
+
+function completeness(place: PlaceRecord): number {
+  let score = 0;
+  if (place.latitude !== null && place.longitude !== null) score += 2;
+  if (place.descriptionTh || place.descriptionEn) score += 2;
+  if (place.provinceSlug) score += 1;
+  if (place.websiteUrl) score += 1;
+  if (place.admissionRaw) score += 1;
+  if (place.phone) score += 1;
+  return score;
+}
+
+export interface PlaceDetail extends PlaceRecord {
+  province: ProvinceRecord | null;
+  region: RegionRecord | null;
+  districtNamesTh: string[];
+  categories: CategoryRecord[];
+  source: SourceInfo | null;
+  related: PlaceRecord[];
+}
+
+export function getPlaceBySlug(slug: string): PlaceDetail | null {
+  const indexes = getIndexes();
+  const place = indexes.bySlug.get(slug);
+  if (!place) return null;
+
+  const province = place.provinceSlug ? (indexes.provincesBySlug.get(place.provinceSlug) ?? null) : null;
+  const region = province ? (indexes.regionsBySlug.get(province.regionSlug) ?? null) : null;
+  const categories = place.categorySlugs
+    .map((slug) => indexes.categoriesBySlug.get(slug))
+    .filter((c): c is CategoryRecord => Boolean(c));
+
+  // Related: same primary category or same province, most complete first.
+  const primaryCategory = place.categorySlugs[0];
+  const relatedPool = new Map<string, PlaceRecord>();
+  if (primaryCategory) {
+    for (const candidate of indexes.byCategory.get(primaryCategory) ?? []) {
+      if (candidate.id !== place.id) relatedPool.set(candidate.id, candidate);
+    }
+  }
+  if (province) {
+    for (const candidate of indexes.byProvince.get(province.slug) ?? []) {
+      if (candidate.id !== place.id) relatedPool.set(candidate.id, candidate);
+    }
+  }
+  const related = [...relatedPool.values()]
+    .sort((a, b) => completeness(b) - completeness(a))
+    .slice(0, 4);
+
+  return {
+    ...place,
+    province,
+    region,
+    districtNamesTh: province
+      ? (indexes.districtsByProvince.get(province.code) ?? []).map((d) => d.nameTh)
+      : [],
+    categories,
+    source: indexes.sourcesBySlug.get(place.sourceSlug) ?? null,
+    related,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Geo + taxonomy + sources
+// ---------------------------------------------------------------------------
+
+export interface RegionWithProvinces extends RegionRecord {
+  provinces: ProvinceRecord[];
+  placeCount: number;
+}
+
+export function getRegionsWithProvinces(): RegionWithProvinces[] {
+  const indexes = getIndexes();
+  return geoSnapshot.regions.map((region) => {
+    const provinces = indexes.provincesByRegion.get(region.slug) ?? [];
+    return {
+      ...region,
+      provinces,
+      placeCount: provinces.reduce(
+        (acc, province) => acc + (indexes.byProvince.get(province.slug)?.length ?? 0),
+        0,
+      ),
+    };
+  });
+}
+
+export function getProvinceBySlug(
+  slug: string,
+): { province: ProvinceRecord; region: RegionRecord | null; districts: DistrictRecord[]; placeCount: number } | null {
+  const indexes = getIndexes();
+  const province = indexes.provincesBySlug.get(slug);
+  if (!province) return null;
+  return {
+    province,
+    region: indexes.regionsBySlug.get(province.regionSlug) ?? null,
+    districts: (indexes.districtsByProvince.get(province.code) ?? []).sort((a, b) =>
+      a.nameTh.localeCompare(b.nameTh, 'th'),
+    ),
+    placeCount: indexes.byProvince.get(slug)?.length ?? 0,
+  };
+}
+
+export interface CategoryWithChildren extends CategoryRecord {
+  children: CategoryRecord[];
+  placeCount: number;
+}
+
+export function getCategoryTree(): CategoryWithChildren[] {
+  const indexes = getIndexes();
+  const snapshot = loadPlacesSnapshot();
+  const roots = snapshot.categories.filter((c) => !c.parentSlug);
+  const count = (slug: string): number => {
+    let total = (indexes.byCategory.get(slug) ?? []).length;
+    for (const child of snapshot.categories) {
+      if (child.parentSlug === slug) total += (indexes.byCategory.get(child.slug) ?? []).length;
+    }
+    return total;
+  };
+  return roots.map((root) => ({
+    ...root,
+    children: snapshot.categories.filter((c) => c.parentSlug === root.slug),
+    placeCount: count(root.slug),
+  }));
+}
+
+export function getActiveSources(): SourceInfo[] {
+  const snapshot = loadPlacesSnapshot();
+  const active = snapshot.sources.filter((s) => s.status === 'active');
+  if (active.length === 0) {
+    return DATA_SOURCE_REGISTRY.filter((s) => s.status === 'active');
+  }
+  return active;
+}
+
+export function getAllSources(): SourceInfo[] {
+  return DATA_SOURCE_REGISTRY;
+}
+
+export interface PlatformCounts {
+  places: number;
+  provinces: number;
+  categories: number;
+  sources: number;
+}
+
+export function getPlatformCounts(): PlatformCounts {
+  const indexes = getIndexes();
+  const snapshot = loadPlacesSnapshot();
+  return {
+    places: snapshot.places.length,
+    provinces: new Set(snapshot.places.map((p) => p.provinceSlug).filter(Boolean)).size,
+    categories: snapshot.categories.filter((c) => !c.parentSlug).length,
+    sources: snapshot.sources.filter((s) => s.status === 'active').length,
+  };
+}

@@ -2,51 +2,30 @@
 
 /**
  * Site header: top navigation for the discovery platform with responsive
- * mobile menu and auth-aware user dropdown.
+ * mobile menu. No accounts in this version — every control works.
  */
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { Compass, Heart, FolderOpen, LogOut, Menu, Settings, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { useAuth } from '@/providers/auth-provider';
+import { usePathname } from 'next/navigation';
+import { Compass, Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
   { href: '/explore', label: 'Explore' },
   { href: '/regions', label: 'Regions' },
+  { href: '/categories', label: 'Categories' },
   { href: '/map', label: 'Map' },
-  { href: '/events', label: 'Events' },
-  { href: '/guides', label: 'Guides' },
+  { href: '/about', label: 'About' },
 ] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const router = useRouter();
-  const { user, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const [signingOut, setSigningOut] = React.useState(false);
 
   function isActive(href: string): boolean {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
-
-  async function handleSignOut() {
-    setSigningOut(true);
-    await signOut();
-    router.push('/');
-    router.refresh();
-  }
-
-  const displayName = user?.user_metadata?.display_name ?? user?.email?.split('@')[0] ?? 'Account';
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur">
@@ -75,54 +54,6 @@ export function SiteHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          {user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent transition-transform hover:scale-105"
-                  aria-label="Account menu"
-                >
-                  {displayName.charAt(0).toUpperCase()}
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <div className="px-2.5 py-2">
-                  <p className="truncate text-sm font-medium">{displayName}</p>
-                  <p className="truncate text-xs text-fg-subtle">{user.email}</p>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/account/favorites">
-                    <Heart className="h-4 w-4" /> Favorites
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/account/collections">
-                    <FolderOpen className="h-4 w-4" /> Collections
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/account/settings">
-                    <Settings className="h-4 w-4" /> Settings
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem variant="danger" onClick={handleSignOut} disabled={signingOut}>
-                  <LogOut className="h-4 w-4" /> {signingOut ? 'Signing out…' : 'Sign out'}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <>
-              <Button variant="ghost" size="sm" asChild>
-                <Link href="/login">Sign in</Link>
-              </Button>
-              <Button size="sm" asChild>
-                <Link href="/register">Create account</Link>
-              </Button>
-            </>
-          )}
-
           <button
             className="rounded-md p-2 text-fg-muted hover:bg-surface-3 hover:text-fg md:hidden"
             onClick={() => setMobileOpen((open) => !open)}
@@ -179,7 +110,12 @@ export function SiteFooter() {
           <p className="text-sm font-medium">Data sources</p>
           <ul className="mt-3 space-y-2 text-sm text-fg-muted">
             <li>Tourism Authority of Thailand — Open Data Catalog (Open Data Commons)</li>
-            <li>Open Government Data of Thailand — data.go.th (Open Data Commons)</li>
+            <li>Thailand Geography JSON (MIT)</li>
+            <li>
+              <Link href="/about" className="hover:text-accent">
+                Full attribution & limitations
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -190,12 +126,13 @@ export function SiteFooter() {
                 Service status
               </Link>
             </li>
-            <li>Estimated content is always labeled; unverified facts stay unknown.</li>
+            <li>Estimated or missing facts stay unknown; nothing is invented.</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-border py-4 text-center text-xs text-fg-subtle">
-        Working title &ldquo;SiamAtlas&rdquo; · Built with Next.js, Supabase PostgreSQL, and open data.
+        Working title &ldquo;SiamAtlas&rdquo; · Built with Next.js and open data · No database, no
+        accounts, no AI.
       </div>
     </footer>
   );
