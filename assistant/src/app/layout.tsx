@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Kanit } from 'next/font/google';
+import { CloudProvider } from '@/components/motion/cloud-transition';
 import './globals.css';
 
 const kanit = Kanit({
@@ -24,7 +25,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="th" className={`${kanit.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <CloudProvider>{children}</CloudProvider>
+      </body>
     </html>
   );
 }

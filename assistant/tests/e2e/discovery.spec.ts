@@ -17,7 +17,13 @@ test.describe('homepage', () => {
 
   test('links to explore and regions work', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'เรียงตามวันตรวจสอบ →' }).click();
+        const desktopNav = page.getByRole('navigation', { name: 'นำทางหลัก' }).getByRole('link', { name: 'สำรวจ' });
+    if (await desktopNav.isVisible()) {
+      await desktopNav.click();
+    } else {
+      await page.getByLabel('เปิดเมนู').click();
+      await page.getByRole('navigation', { name: 'นำทางบนมือถือ' }).getByRole('link', { name: 'สำรวจ' }).click();
+    }
     await expect(page).toHaveURL(/\/explore/);
   });
 });

@@ -75,7 +75,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-semibold">Explore Thailand</h1>
+      <h1 className="rise font-display text-2xl font-semibold">Explore Thailand</h1>
       <p className="mt-1 text-sm text-fg-muted">
         {listing && listing.total > 0
           ? `${listing.total.toLocaleString('en-US')} places from verified open-data sources.`
@@ -93,7 +93,7 @@ export default async function ExplorePage({ searchParams }: ExplorePageProps) {
       )}
 
       {filters && (
-        <div className="mt-6">
+        <div className="rise rise-2 mt-6">
           <Suspense fallback={null}>
             <ExploreFilters options={filters} />
           </Suspense>

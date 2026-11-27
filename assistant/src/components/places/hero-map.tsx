@@ -23,6 +23,7 @@ import {
   projectPoint,
 } from '@/lib/geo/thailand';
 import { prefersReducedMotion } from '@/components/motion/motion';
+import { useClouds } from '@/components/motion/cloud-transition';
 
 interface ChartPlace {
   id: string;
@@ -54,6 +55,7 @@ function chartProject(lng: number, lat: number): { x: number; y: number } {
 export function HeroMap() {
   const rootRef = React.useRef<HTMLDivElement | null>(null);
   const router = useRouter();
+  const clouds = useClouds();
   const flying = React.useRef(false);
   const frame = React.useRef(0);
   const [places, setPlaces] = React.useState<ChartPlace[] | null>(null);
@@ -154,6 +156,7 @@ export function HeroMap() {
       return;
     }
     flying.current = true;
+    clouds.flyThrough();
     svg.style.pointerEvents = 'none';
 
     const rect = root.getBoundingClientRect();

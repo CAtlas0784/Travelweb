@@ -51,7 +51,7 @@ export default async function HomePage() {
 
           {/* docked control panel */}
           <div className="relative z-10 flex flex-col justify-center border-b border-border bg-surface/95 px-6 py-10 sm:px-10 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[520px] lg:border-b-0 lg:border-r lg:px-12 lg:py-0">
-            <h1 className="font-display text-[38px] font-bold leading-[1.16] text-fg sm:text-[44px]">
+            <h1 className="rise font-display text-[38px] font-bold leading-[1.16] text-fg sm:text-[44px]">
               แผนที่เดินทาง
               <span className="block text-jade">ของทั้งประเทศ</span>
               ตรวจแล้ว<span className="text-accent">ทุกรายการ</span>
@@ -66,7 +66,7 @@ export default async function HomePage() {
               </p>
             )}
 
-            <form action="/explore" method="get" className="mt-6" role="search">
+            <form action="/explore" method="get" className="rise rise-2 mt-6" role="search">
               <div className="flex items-stretch">
                 <label htmlFor="home-search" className="sr-only">
                   ค้นหาสถานที่ จังหวัด หรือหมวดหมู่
@@ -88,7 +88,7 @@ export default async function HomePage() {
             </form>
 
             {topProvinces.length > 0 && (
-              <div className="mt-7 hidden lg:block">
+              <div className="rise rise-3 mt-7 hidden lg:block">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky">
                   ดัชนีจังหวัดที่มีรายการมากที่สุด
                 </p>
