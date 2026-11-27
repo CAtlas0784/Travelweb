@@ -58,6 +58,7 @@ create table public.places (
   website_url     text,
   phone           text,
   opening_hours   jsonb,                       -- raw or structured; null = unknown
+  admission       text,                        -- free-text fee info from source; null = unknown
   price_level     smallint check (price_level between 1 and 4),
   status          text not null default 'draft'
                   check (status in ('draft', 'published', 'archived')),

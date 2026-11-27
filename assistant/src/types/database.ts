@@ -112,6 +112,7 @@ export interface PlaceRow {
   website_url: string | null;
   phone: string | null;
   opening_hours: unknown | null;
+  admission: string | null;
   price_level: number | null;
   status: PlaceStatus;
   content_source: ContentSource;
