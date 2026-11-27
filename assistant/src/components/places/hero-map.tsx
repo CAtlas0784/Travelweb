@@ -53,7 +53,6 @@ function chartProject(lng: number, lat: number): { x: number; y: number } {
 
 export function HeroMap() {
   const rootRef = React.useRef<HTMLDivElement | null>(null);
-  const zoomRef = React.useRef<SVGGElement | null>(null);
   const router = useRouter();
   const flying = React.useRef(false);
   const frame = React.useRef(0);
@@ -78,11 +77,11 @@ export function HeroMap() {
       el.style.setProperty('--land-dy', `${(ny * PARALLAX.land).toFixed(1)}px`);
     };
     const onMove = (event: PointerEvent) => {
-      if (frame.current) return;
+      if (frame.current || flying.current) return;
       const { clientX, clientY } = event;
       frame.current = requestAnimationFrame(() => {
         frame.current = 0;
-        apply(clientX, clientY);
+        if (!flying.current) apply(clientX, clientY);
       });
     };
     const onLeave = () => {
@@ -139,21 +138,36 @@ export function HeroMap() {
     };
   }, []);
 
-  /** 2.5D zoom-fly: the chart dives into the chosen place, then navigates. */
+  /**
+   * 2.5D zoom-fly: the WHOLE chart dives toward the clicked marker's on-screen
+   * position (computed through the slice projection), then navigates. One
+   * coherent camera move — nothing inside the chart moves independently.
+   */
   function flyToPlace(event: React.MouseEvent, place: ChartPlace): void {
     if (prefersReducedMotion() || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     if (flying.current) return;
-    const target = zoomRef.current;
-    if (!target) {
+    const root = rootRef.current;
+    const svg = root?.querySelector('svg');
+    if (!root || !svg || place.latitude === null || place.longitude === null) {
       router.push(`/places/${place.slug}`);
       return;
     }
     flying.current = true;
-    const p = chartProject(place.longitude!, place.latitude!);
-    target.style.transition = 'transform .55s cubic-bezier(.4,0,.2,1), opacity .4s ease .15s';
-    target.style.transform = `translate(${p.x}px, ${p.y}px) scale(9) translate(${-p.x}px, ${-p.y}px)`;
-    target.style.opacity = '0.12';
+    svg.style.pointerEvents = 'none';
+
+    const rect = root.getBoundingClientRect();
+    const contentScale = Math.max(rect.width / CHART_W, rect.height / CHART_H);
+    const offsetX = (rect.width - CHART_W * contentScale) / 2;
+    const offsetY = (rect.height - CHART_H * contentScale) / 2;
+    const p = chartProject(place.longitude, place.latitude);
+    const screenX = offsetX + p.x * contentScale;
+    const screenY = offsetY + p.y * contentScale;
+
+    svg.style.transformOrigin = `${screenX.toFixed(1)}px ${screenY.toFixed(1)}px`;
+    svg.style.transition = 'transform .55s cubic-bezier(.4,0,.2,1), opacity .38s ease .17s';
+    svg.style.transform = 'scale(9)';
+    svg.style.opacity = '0.08';
     window.setTimeout(() => {
       router.push(`/places/${place.slug}`);
       flying.current = false;
@@ -224,7 +238,6 @@ export function HeroMap() {
         </g>
 
         {/* near layer: landmass + markers glide with the pointer */}
-        <g ref={zoomRef}>
         <g
           className="will-change-transform"
           style={{ transform: 'translate(var(--land-dx,0px), var(--land-dy,0px))' }}
@@ -296,7 +309,6 @@ export function HeroMap() {
               </text>
             );
           })}
-          </g>
         </g>
 
         {/* chart furniture: fixed frame elements */}
