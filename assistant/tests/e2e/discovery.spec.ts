@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('homepage', () => {
   test('renders nationwide stats from the real dataset', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('ทุกแหล่งท่องเที่ยว');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('แผนที่เดินทาง');
     // Real counts from the snapshot — the exact figure is dataset-dependent,
     // so assert the shape rather than a hardcoded number.
     await expect(page.getByText(/แห่ง/).first()).toBeVisible();
@@ -17,7 +17,7 @@ test.describe('homepage', () => {
 
   test('links to explore and regions work', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'ดูทั้งหมด' }).click();
+    await page.getByRole('link', { name: 'เรียงตามวันตรวจสอบ →' }).click();
     await expect(page).toHaveURL(/\/explore/);
   });
 });

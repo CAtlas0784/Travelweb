@@ -1,8 +1,7 @@
 'use client';
 
 /**
- * Site header — lacquer surface, gold wordmark, cream navigation with a
- * gold underline on the active route. No glass, no blur: solid surface.
+ * Chart topbar: brand, navigation, and a truthful coordinates readout.
  */
 
 import * as React from 'react';
@@ -28,14 +27,11 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-baseline gap-2" aria-label="SiamAtlas หน้าแรก">
-          <span className="font-display text-[19px] font-bold tracking-[0.22em] text-fg">
-            SIAM<span className="text-accent">ATLAS</span>
-          </span>
-          <span className="hidden text-[11px] uppercase tracking-[0.3em] text-fg-subtle sm:block">
-            ฉบับตรวจแล้ว
+    <header className="sticky top-0 z-50 h-[58px] border-b border-border bg-background">
+      <div className="flex h-full items-center gap-6 px-5 sm:px-10">
+        <Link href="/" className="flex shrink-0 items-baseline" aria-label="SiamAtlas หน้าแรก">
+          <span className="font-display text-[21px] font-extrabold text-fg">
+            Siam<span className="text-accent">Atlas</span>
           </span>
         </Link>
 
@@ -48,7 +44,7 @@ export function SiteHeader() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'rounded-sm px-3 py-2 text-[15px] transition-colors',
+                  'rounded-sm px-3 py-1.5 text-[14.5px] transition-colors',
                   active
                     ? 'bg-accent-soft text-accent-strong'
                     : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
@@ -60,19 +56,21 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
-          <span className="hidden rounded-full border border-border px-3 py-1 text-[12px] tracking-[0.14em] text-fg-subtle lg:block">
-            ข้อมูลเปิด · ททท.
-          </span>
-          <button
-            className="rounded-sm p-2 text-fg-muted hover:bg-surface-2 hover:text-fg md:hidden"
-            onClick={() => setMobileOpen((open) => !open)}
-            aria-label={mobileOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
+        <span
+          className="ml-auto hidden font-mono text-[11.5px] tracking-[0.08em] text-fg-subtle lg:block"
+          aria-hidden
+        >
+          100°31′E 15°15′N · WGS84 · TH
+        </span>
+
+        <button
+          className="ml-auto rounded-sm p-2 text-fg-muted hover:bg-surface-2 hover:text-fg md:ml-0 md:hidden"
+          onClick={() => setMobileOpen((open) => !open)}
+          aria-label={mobileOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
+          aria-expanded={mobileOpen}
+        >
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
 
       {mobileOpen && (
@@ -104,44 +102,43 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-surface">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+    <footer className="border-t border-border bg-background">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-10 md:grid-cols-3">
         <div>
-          <p className="font-display text-[17px] font-bold tracking-[0.22em] text-fg">
-            SIAM<span className="text-accent">ATLAS</span>
+          <p className="font-display text-[19px] font-extrabold text-fg">
+            Siam<span className="text-accent">Atlas</span>
           </p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-fg-muted">
-            แหล่งท่องเที่ยวทั่วไทยจากข้อมูลเปิดที่ตรวจสอบแล้ว — ทุกรายการมีแหล่งที่มาและสิทธิ์การใช้งานกำกับเสมอ
+            แผนที่เดินทางของทั้งประเทศจากข้อมูลเปิดที่ตรวจสอบแล้ว — ทุกจุดใช้พิกัดจริง
+            ทุกรายการระบุแหล่งที่มา
           </p>
         </div>
         <div>
-          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-accent">
-            แหล่งข้อมูล
-          </p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-sky">แหล่งข้อมูล</p>
           <ul className="mt-3 space-y-2 text-sm text-fg-muted">
-            <li>การท่องเที่ยวแห่งประเทศไทย — Open Data Catalog (Open Data Commons)</li>
+            <li>การท่องเที่ยวแห่งประเทศไทย — Open Data Catalog</li>
             <li>Thailand Geography JSON (MIT)</li>
             <li>
-              <Link href="/about" className="text-accent-strong hover:underline">
+              <Link href="/about" className="text-accent hover:underline">
                 แหล่งที่มาและข้อจำกัดฉบับเต็ม
               </Link>
             </li>
           </ul>
         </div>
         <div>
-          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-accent">โครงการ</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-sky">โครงการ</p>
           <ul className="mt-3 space-y-2 text-sm text-fg-muted">
             <li>
-              <Link href="/api/health" className="hover:text-accent-strong">
+              <Link href="/api/health" className="hover:text-accent">
                 สถานะระบบ
               </Link>
             </li>
-            <li>ข้อความประเมินหรือไม่รู้ ระบุไว้เสมอ — ไม่มีการเดาค่า</li>
+            <li>ข้อมูลที่ไม่รู้แสดงว่าไม่รู้ — ไม่มีการเดาค่าใด ๆ</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-border px-4 py-4 text-center text-[11px] leading-relaxed text-fg-subtle sm:px-6">
-        แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ขอบเขตประเทศจาก Natural Earth (public domain) — ตามเงื่อนไขการอ้างอิงของผู้ให้บริการ
+        แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ขอบเขตประเทศจาก Natural Earth 50m (public domain)
         <br />
         ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่มีฐานข้อมูล ไม่มีบัญชีผู้ใช้ ไม่มี AI
       </div>

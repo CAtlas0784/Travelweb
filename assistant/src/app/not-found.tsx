@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/primitives';
 export default function NotFound() {
   return (
     <main className="flex flex-1 items-center justify-center px-6 py-24">
-      <Card className="gold-frame max-w-md p-10 text-center">
+      <Card className="chart-frame max-w-md p-10 text-center">
         <Compass className="mx-auto h-10 w-10 text-accent" aria-hidden />
         <h1 className="font-display mt-5 text-2xl font-semibold text-fg">ไม่พบหน้านี้บนแผนที่</h1>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">

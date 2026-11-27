@@ -1,23 +1,25 @@
 'use client';
 
 /**
- * The homepage's single light: a self-drawn gold map of Thailand on lacquer.
- * Markers sit at REAL coordinates (projected from /api/places) and link to
- * their place pages. No basemap tiles, no API keys — the manuscript-map
- * world made functional. One authored motion: markers drop in, staggered.
+ * The Chart of Siam — the homepage's entire first viewport is a working
+ * nautical-style chart of Thailand drawn from real data:
+ * - landmass: Natural Earth 50m outline (public domain), jade on indigo
+ * - markers: one per place record at its REAL coordinates (linked)
+ * - graticule: degree lines every 2° with real tick labels
+ * - labels: the most complete records carry their names on the chart
+ *
+ * No basemap tiles, no API keys — the chart is drawn, not fetched.
  */
 
 import * as React from 'react';
 import Link from 'next/link';
 import {
-  THAILAND_ATTRIBUTION,
   THAILAND_BOUNDS,
   THAILAND_PATH,
-  THAILAND_VIEWBOX,
   projectPoint,
 } from '@/lib/geo/thailand';
 
-interface HeroPlace {
+interface ChartPlace {
   id: string;
   slug: string;
   nameTh: string;
@@ -25,14 +27,26 @@ interface HeroPlace {
   longitude: number | null;
 }
 
+// Chart geometry: the projection's 1000x980 space placed into a 1440x820
+// chart canvas, pushed right so the docked control panel owns the left edge.
+const CHART_W = 1440;
+const CHART_H = 820;
+const GROUP_SCALE = 0.75;
+const GROUP_TX = 470;
+const GROUP_TY = 36;
+
+function chartProject(lng: number, lat: number): { x: number; y: number } {
+  const p = projectPoint(lng, lat);
+  return { x: GROUP_TX + p.x * GROUP_SCALE, y: GROUP_TY + p.y * GROUP_SCALE };
+}
+
+
 export function HeroMap() {
-  const [places, setPlaces] = React.useState<HeroPlace[] | null>(null);
+  const [places, setPlaces] = React.useState<ChartPlace[] | null>(null);
   const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
     let cancelled = false;
-    // Two slices of the real dataset (the API clamps pageSize at 48) so the
-    // hero reads as a populated constellation, not a sparse sample.
     Promise.all([
       fetch('/api/places?pageSize=48&sort=relevance').then((r) => {
         if (!r.ok) throw new Error(String(r.status));
@@ -43,10 +57,10 @@ export function HeroMap() {
         return r.json();
       }),
     ])
-      .then(([a, b]: Array<{ places: HeroPlace[] }>) => {
+      .then(([a, b]: Array<{ places: ChartPlace[] }>) => {
         if (cancelled) return;
         const seen = new Set<string>();
-        const merged: HeroPlace[] = [];
+        const merged: ChartPlace[] = [];
         for (const list of [a.places, b.places]) {
           for (const p of list) {
             if (p.latitude !== null && p.longitude !== null && !seen.has(p.id)) {
@@ -55,7 +69,7 @@ export function HeroMap() {
             }
           }
         }
-        setPlaces(merged.slice(0, 110));
+        setPlaces(merged.slice(0, 120));
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -65,78 +79,156 @@ export function HeroMap() {
     };
   }, []);
 
-  const graticule: React.ReactNode[] = [];
-  for (let lng = Math.ceil(THAILAND_BOUNDS.minLng / 5) * 5; lng < THAILAND_BOUNDS.maxLng; lng += 5) {
-    const from = projectPoint(lng, THAILAND_BOUNDS.maxLat);
-    const to = projectPoint(lng, THAILAND_BOUNDS.minLat);
-    graticule.push(
-      <line key={`v${lng}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />,
-    );
+  const latTicks: Array<{ y: number; label: string }> = [];
+  for (let lat = Math.ceil(THAILAND_BOUNDS.minLat / 2) * 2; lat <= THAILAND_BOUNDS.maxLat; lat += 2) {
+    const p = chartProject(101, lat);
+    latTicks.push({ y: p.y, label: `${lat}°N` });
   }
-  for (let lat = Math.ceil(THAILAND_BOUNDS.minLat / 5) * 5; lat < THAILAND_BOUNDS.maxLat; lat += 5) {
-    const from = projectPoint(THAILAND_BOUNDS.minLng, lat);
-    const to = projectPoint(THAILAND_BOUNDS.maxLng, lat);
-    graticule.push(
-      <line key={`h${lat}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} />,
-    );
+  const lngTicks: Array<{ x: number; label: string }> = [];
+  for (let lng = Math.ceil(THAILAND_BOUNDS.minLng / 2) * 2; lng <= THAILAND_BOUNDS.maxLng; lng += 2) {
+    const p = chartProject(lng, 15);
+    lngTicks.push({ x: p.x, label: `${lng}°E` });
   }
 
+  const labeled = (places ?? []).slice(0, 6);
+
   return (
-    <div className="relative h-full w-full">
-      <svg
-        viewBox={THAILAND_VIEWBOX}
-        className="h-full w-full"
-        role="img"
-        aria-label="แผนที่ประเทศไทยประดับด้วยสถานที่ที่ตรวจแล้ว — เลือกจุดเพื่อเปิดหน้าสถานที่"
-      >
-        <g stroke="rgba(201,162,39,.10)" strokeWidth="1">
-          {graticule}
-        </g>
+    <svg
+      viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+      preserveAspectRatio="xMidYMid slice"
+      className="h-full w-full animate-map-in"
+      role="img"
+      aria-label="แผนที่เดินเรือประเทศไทย ประดับจุดสถานที่ที่ตรวจแล้วทุกจุดใช้พิกัดจริง"
+    >
+      <defs>
+        <pattern id="chart-waves" width="46" height="26" patternUnits="userSpaceOnUse">
+          <path
+            d="M0,13 Q11,6 23,13 T46,13"
+            fill="none"
+            stroke="rgba(127,209,232,.07)"
+            strokeWidth="1.4"
+          />
+        </pattern>
+      </defs>
+      <rect width={CHART_W} height={CHART_H} fill="url(#chart-waves)" />
+
+      {/* graticule every 2° — lines and ticks are the projection's real values */}
+      <g stroke="rgba(127,209,232,.12)" strokeWidth="1">
+        {lngTicks.map((t) => (
+          <line key={`lng${t.label}`} x1={t.x} y1={0} x2={t.x} y2={CHART_H} />
+        ))}
+        {latTicks.map((t) => (
+          <line key={`lat${t.label}`} x1={0} y1={t.y} x2={CHART_W} y2={t.y} />
+        ))}
+      </g>
+      <g fontSize="13" fill="#5e7ba6" fontFamily="Consolas, monospace">
+        {latTicks.map((t) => (
+          <text key={`latl${t.label}`} x={CHART_W - 10} y={t.y - 6} textAnchor="end">
+            {t.label}
+          </text>
+        ))}
+        {lngTicks.map((t) => (
+          <text key={`lngl${t.label}`} x={t.x + 6} y={CHART_H - 12}>
+            {t.label}
+          </text>
+        ))}
+      </g>
+
+      {/* landmass + markers in projection space */}
+      <g transform={`translate(${GROUP_TX},${GROUP_TY}) scale(${GROUP_SCALE})`}>
         <path
           d={THAILAND_PATH}
-          fill="rgba(143,43,34,.16)"
-          stroke="#c9a227"
-          strokeWidth="2.4"
+          fill="#2ec4a0"
+          stroke="#ffa033"
+          strokeWidth="5"
           strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d={THAILAND_PATH}
+          fill="none"
+          stroke="rgba(127,209,232,.5)"
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+          transform="translate(6,8)"
         />
         {places?.map((place, index) => {
           const p = projectPoint(place.longitude!, place.latitude!);
+          const isLabeled = labeled.some((l) => l.id === place.id);
           return (
-            <g key={place.id}>
-              <Link href={`/places/${place.slug}`} className="group">
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r="16"
-                  className="pointer-events-none fill-accent-soft opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                />
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r="8"
-                  className="animate-marker-drop cursor-pointer fill-[#e0b754] stroke-[#171310] [stroke-width:3] transition-[r] duration-200 group-hover:r-[12] group-focus-visible:r-[12]"
-                  style={{
-                    animationDelay: `${Math.min(index, 60) * 40}ms`,
-                    filter: 'drop-shadow(0 0 8px rgba(224,183,84,.55))',
-                  }}
-                >
-                  <title>{place.nameTh}</title>
-                </circle>
-              </Link>
-            </g>
+            <Link key={place.id} href={`/places/${place.slug}`} className="group cursor-pointer">
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={isLabeled ? 9 : 6}
+                className="animate-marker-drop transition-[r] duration-200 group-hover:r-[11] group-focus-visible:r-[11]"
+                fill={index % 6 === 5 ? '#7fd1e8' : '#ffa033'}
+                stroke="#0d1830"
+                strokeWidth="2.5"
+                vectorEffect="non-scaling-stroke"
+                style={{
+                  animationDelay: `${Math.min(index, 80) * 24}ms`,
+                  filter: 'drop-shadow(0 0 6px rgba(255,160,51,.5))',
+                }}
+              >
+                <title>{place.nameTh}</title>
+              </circle>
+            </Link>
           );
         })}
-      </svg>
+      </g>
+
+      {/* place-name labels in chart space (outside the scaled group so chartProject
+          coords land exactly; truncated and skipped so nothing clips the field) */}
+      {labeled.map((place) => {
+        const p = chartProject(place.longitude!, place.latitude!);
+        if (p.x < 540 || p.x > CHART_W - 260) return null;
+        const label = place.nameTh.length > 18 ? `${place.nameTh.slice(0, 17)}…` : place.nameTh;
+        return (
+          <text
+            key={`label-${place.id}`}
+            x={p.x + 14}
+            y={p.y + 5}
+            fontSize="13"
+            fontWeight="600"
+            fill="#f2f5fb"
+            style={{ paintOrder: 'stroke', stroke: 'rgba(13,24,48,.85)', strokeWidth: 3 }}
+          >
+            {label}
+          </text>
+        );
+      })}
+
+      {/* compass rose + scale bar: chart furniture */}
+      <g transform={`translate(${CHART_W - 70},${86})`} opacity="0.92">
+        <circle r="30" fill="none" stroke="rgba(127,209,232,.4)" strokeWidth="1.5" />
+        <path d="M0,-26 L5,0 L0,26 L-5,0 Z" fill="#ffa033" />
+        <path d="M-26,0 L0,-5 L26,0 L0,5 Z" fill="rgba(127,209,232,.55)" />
+        <text x="-4" y="-32" fontSize="10" fill="#9db4d6" fontFamily="Consolas, monospace">
+          N
+        </text>
+      </g>
+      <g transform={`translate(${CHART_W - 210},${CHART_H - 34})`} fontSize="11" fill="#9db4d6" fontFamily="Consolas, monospace">
+        <rect width="100" height="3" fill="#9db4d6" />
+        <rect x="100" width="6" height="3" fill="#9db4d6" />
+        <text y="-4">0 ··· 100 km (ประมาณ)</text>
+      </g>
 
       {failed && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center">
-          <span className="text-sm text-fg-muted">แผนที่จะพร้อมใช้เมื่อโหลดข้อมูลสำเร็จ — ลองรีเฟรชภายหลัง</span>
-        </div>
+        <g>
+          <rect x={CHART_W / 2 - 220} y={CHART_H / 2 - 24} width="440" height="48" rx="8" fill="rgba(13,24,48,.9)" />
+          <text
+            x={CHART_W / 2}
+            y={CHART_H / 2 + 6}
+            textAnchor="middle"
+            fontSize="15"
+            fill="#a9bdd9"
+            fontFamily="Leelawadee UI, sans-serif"
+          >
+            แผนที่จะพร้อมใช้เมื่อโหลดข้อมูลสำเร็จ — ลองรีเฟรชภายหลัง
+          </text>
+        </g>
       )}
-
-      <p className="absolute bottom-2 left-3 z-10 text-[10px] leading-none text-fg-subtle/80">
-        {THAILAND_ATTRIBUTION} · ตำแหน่งจากข้อมูลจริงของแต่ละรายการ
-      </p>
-    </div>
+    </svg>
   );
 }

@@ -34,7 +34,7 @@ export function PlaceCard({
   return (
     <Link
       href={`/places/${place.slug}`}
-      className="group gold-frame flex h-full flex-col overflow-hidden rounded-md bg-surface transition-colors hover:border-border-strong"
+      className="group chart-frame flex h-full flex-col overflow-hidden rounded-md bg-surface transition-colors hover:border-border-strong"
     >
       <div className="map-plate relative h-36 w-full bg-[#12100d]">
         {marker && (
@@ -45,12 +45,12 @@ export function PlaceCard({
           >
             <path
               d={THAILAND_PATH}
-              fill="rgba(143,43,34,.14)"
-              stroke="rgba(201,162,39,.75)"
+              fill="rgba(46,196,160,.16)"
+              stroke="rgba(255,160,51,.85)"
               strokeWidth="1.6"
             />
-            <circle cx={marker.x} cy={marker.y} r="7" fill="#c9a227" stroke="#171310" strokeWidth="2" />
-            <circle cx={marker.x} cy={marker.y} r="16" fill="rgba(201,162,39,.14)" />
+            <circle cx={marker.x} cy={marker.y} r="7" fill="#ffa033" stroke="#0d1830" strokeWidth="2" />
+            <circle cx={marker.x} cy={marker.y} r="16" fill="rgba(255,160,51,.15)" />
           </svg>
         )}
         {!marker && (
@@ -87,7 +87,7 @@ export function PlaceCard({
 
 export function PlaceCardSkeleton() {
   return (
-    <div className="gold-frame h-full overflow-hidden rounded-md bg-surface">
+    <div className="chart-frame h-full overflow-hidden rounded-md bg-surface">
       <div className="h-36 w-full animate-pulse bg-surface-2" />
       <div className="p-4">
         <div className="h-5 w-3/4 animate-pulse rounded bg-surface-2" />

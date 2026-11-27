@@ -382,6 +382,36 @@ export function getAllSources(): SourceInfo[] {
   return DATA_SOURCE_REGISTRY;
 }
 
+export interface TopProvince {
+  slug: string;
+  nameTh: string;
+  regionName: string;
+  count: number;
+}
+
+/** Provinces ranked by verified place count (drives the homepage atlas-index). */
+export function getTopProvinces(limit: number): TopProvince[] {
+  const indexes = getIndexes();
+  const snapshot = loadPlacesSnapshot();
+  const counts = new Map<string, number>();
+  for (const place of snapshot.places) {
+    if (!place.provinceSlug) continue;
+    counts.set(place.provinceSlug, (counts.get(place.provinceSlug) ?? 0) + 1);
+  }
+  const rows: TopProvince[] = [];
+  for (const [slug, count] of counts) {
+    const province = indexes.provincesBySlug.get(slug);
+    if (!province) continue;
+    rows.push({
+      slug,
+      nameTh: province.nameTh,
+      regionName: indexes.regionsBySlug.get(province.regionSlug)?.nameEn ?? '',
+      count,
+    });
+  }
+  return rows.sort((a, b) => b.count - a.count).slice(0, limit);
+}
+
 export interface PlatformCounts {
   places: number;
   provinces: number;
