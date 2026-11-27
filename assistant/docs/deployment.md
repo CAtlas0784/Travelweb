@@ -1,0 +1,85 @@
+# Deployment — local setup and Vercel
+
+## 1. Local development
+
+Requirements: Node 24.x (matches the repo's engines), npm 11.
+
+```bash
+npm install
+npm run dev            # http://localhost:3000
+```
+
+The committed dataset snapshot (`src/data/places.json.gz` + `src/data/geo.json`) is all the
+runtime needs. **No environment variables are required** — there are no secrets in this
+architecture.
+
+To rebuild the snapshot from the live sources (optional; needs internet):
+
+```bash
+npm run data:refresh
+```
+
+## 2. Checks before deploying
+
+```bash
+npx tsc --noEmit      # strict typecheck
+npm run lint          # ESLint
+npm run build         # production build
+npm run test          # Vitest unit tests (34)
+npm run test:e2e      # Playwright e2e (32; builds must exist: npm run build first)
+```
+
+All of the above pass with zero credentials configured — verified 2026-11-27.
+
+## 3. Deploying to Vercel (free tier)
+
+1. Push the repository to GitHub.
+2. In Vercel: **Add New → Project → Import** the repository.
+3. Framework preset: **Next.js** (auto-detected). Build command and output are the defaults.
+4. **Environment variables: none required.** Leave all fields empty.
+5. Deploy.
+
+Notes that keep the deployment inside Hobby-tier limits:
+
+- **No database / no SQL / no secrets** — nothing to provision or rotate.
+- **No writable filesystem at runtime**: the snapshot is read-only and traced into the
+  function bundle via `outputFileTracingIncludes` (next.config.ts).
+- **No background jobs**: dataset refresh is a manual commit (see below); Vercel Cron is not
+  required at the current yearly source cadence.
+- **Function behavior**: `/explore`, `/search`, `/places/[slug]`, `/provinces/[slug]` run as
+  Node serverless functions; the gz snapshot decompresses once per cold start (~100–400 ms).
+  Static pages (`/`, `/about`, `/categories`, `/regions`) serve from the CDN.
+- **API caching**: public responses send `Cache-Control: public, s-maxage=…,
+  stale-while-revalidate=…`, so most traffic is served from the edge cache.
+
+### Refreshing data on the deployed site
+
+```bash
+npm run data:refresh          # locally
+git commit src/data/*.json*   # commit the refreshed snapshot
+git push                      # Vercel rebuilds and serves the new snapshot
+```
+
+This manual flow matches the yearly update cadence of the primary source. Automating it
+(GitHub Action or Vercel Cron) is documented in docs/FUTURE_FEATURES.md.
+
+## 4. Honest limits (do not assume unlimited capacity)
+
+- **Vercel Hobby**: fair-use bandwidth/function invocations apply; the map's OSM tile
+  requests come from visitors' browsers directly to tile.openstreetmap.org and are subject
+  to the OpenStreetMap tile usage policy (low-volume demo traffic is fine; heavy traffic
+  should switch to a dedicated tile provider).
+- **Dataset freshness**: content is as fresh as the last `data:refresh` (primary source
+  publishes yearly). Each place page shows the source record's own last-updated date.
+- **In-memory rate limiting** (`/api/*`) is per server instance; a multi-instance deployment
+  would need a shared store (documented in architecture.md).
+- **The snapshot file is committed to git** (~3.5 MB gz); history grows by that size per
+  refresh. Acceptable for a portfolio repository; GitHub LFS is an option if refreshes become
+  frequent.
+
+## 5. Monitoring
+
+- `GET /api/health` — deployment status: snapshot presence, place/province counts, build time.
+- `GET /api/sources` — the source registry as JSON (same data as `/about`).
+- Vercel dashboard logs capture server-side errors (route handlers log unexpected failures
+  with a sanitized response — stack traces never reach clients).

@@ -390,7 +390,6 @@ export interface PlatformCounts {
 }
 
 export function getPlatformCounts(): PlatformCounts {
-  const indexes = getIndexes();
   const snapshot = loadPlacesSnapshot();
   return {
     places: snapshot.places.length,

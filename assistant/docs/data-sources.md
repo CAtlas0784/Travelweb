@@ -1,0 +1,74 @@
+# Data Sources — verification, licensing, refresh
+
+All integration decisions below were verified against the live sources on **2026-11-27**.
+Nothing in this project assumes a source works — each one was downloaded, profiled, and
+normalized through its adapter. Evidence trail: `docs/PROJECT_DIRECTION_AUDIT.md` §6 and the
+committed normalizers.
+
+## Integrated (active)
+
+### 1. TAT Open Data Catalog — tourist attractions
+- **Homepage:** https://datacatalog.tat.or.th (CKAN)
+- **Dataset:** https://datacatalog.tat.or.th/dataset/tourist-attraction
+- **License:** "Open Data Common" (Open Data Commons) — attribution required; rendered on
+  every place page, in the footer, and on `/about`.
+- **Verified contents:** 8,634 attraction records; all 77 provinces present; bilingual
+  names/descriptions; coordinates as free text in `ATT_LOCATION` ("lat, lng"); official
+  category labels (`ATT_CATEGORY_LABEL`/`ATT_TYPE_LABEL`) → 3 root categories + 53 typed
+  subcategories (56 total taxonomy rows); no image fields exist — the app ships empty image
+  arrays rather than stock photos.
+- **Access pattern:** `package_show` resolves the JSON resource dynamically (never
+  hardcoded), then a bounded download (120 MB cap, 120 s timeout) is parsed and normalized.
+- **Update cadence:** yearly (per CKAN metadata; last dataset update 2026-06-12 at
+  verification time).
+- **Data quality handling:** several fields are not reliably typed in the export (e.g.
+  numeric `ATT_FEE_*`); the normalizer coerces defensively and drops fields it cannot
+  interpret instead of guessing. Province names are matched to the geography dataset with
+  whitespace-normalized Thai name comparison — 0 unmatched at the current snapshot.
+- **Units in the app:** place records keep only the ~20 normalized fields defined in
+  `lib/data-sources/types.ts`; raw payloads are NOT retained (no staging store in this
+  architecture — the earlier database era kept raw JSONB, preserved in git history).
+
+### 2. thailand-geography-data / thailand-geography-json
+- **Homepage:** https://github.com/thailand-geography-data/thailand-geography-json (MIT)
+- **Verified contents:** 6 regions, 77 provinces, 928 districts with standard Thai codes,
+  Thai + English names; regions cross-reference provinces by code.
+- **Used for:** the entire geo hierarchy behind URLs, filters, province pages, and the
+  province-name resolution for TAT records. Slugs are kebab-case from the **English** names
+  (no fabricated transliterations of Thai names).
+- **Subdistricts** (7,436) exist upstream but are intentionally not loaded — no current UI
+  needs them; they are one fetch away for future features.
+
+## Documented, not integrated (paused)
+
+| Source | Status | Why paused | Integration path |
+|---|---|---|---|
+| TAT Data API (`tatdataapi.io`) | paused | Requires developer registration (tourismthailand.org/developer); no key in repo | Register, add key via env var, implement a `SourceProvider` with request-time fetch + `revalidate` caching (small responses; snapshot pipeline not needed) |
+| data.go.th (DGA national portal) | paused | 651 tourism datasets but heterogeneous per-province schemas; needs per-dataset normalizers | CKAN `package_search` verified working 2026-11-27; treat as enrichment provider (fill gaps for provinces/categories TAT covers thinly) |
+| OpenStreetMap Overpass | paused | ODbL attribution + fair-use policies; TAT already covers coordinates | Overpass query for tourism POIs in provinces with sparse TAT coverage; attribute © OpenStreetMap contributors |
+| Wikidata SPARQL | paused | CC0 (restriction-free) but sparse Thai tourism coverage | Enrichment: images + external ids; CC0 means no attribution obligation (still attributed for transparency) |
+
+## Compliance rules (enforced by design)
+
+1. No scraping of non-open sites; only CKAN action APIs and raw GitHub dataset files are used.
+2. No authentication is bypassed; keyed sources stay paused until legitimately registered.
+3. Rate limits: refresh runs are manual (`npm run data:refresh`), effectively yearly — far
+   below any documented limit; request-time providers (future) must set timeouts and cache.
+4. Attribution is part of the data contract: `data_sources` rows carry license + attribution
+   strings that the UI renders verbatim on place pages and `/about`.
+5. Missing data stays missing — no interpolation of hours, prices, coordinates, or names.
+
+## Refresh process
+
+```bash
+npm run data:refresh
+# → re-downloads both sources, re-normalizes, rewrites:
+#   src/data/geo.json        (~110 KB, plain)
+#   src/data/places.json.gz  (~3.5 MB, gzip -9)
+```
+
+The script is failure-isolated per provider: if TAT is unreachable, the geo snapshot is still
+written and the places snapshot honestly reports `providerError` in its stats (the UI shows
+"no places yet" rather than stale or fabricated content). Commit the refreshed snapshots and
+redeploy to update the site; a scheduled refresh (Vercel Cron / GitHub Action) is documented
+in FUTURE_FEATURES.md, not required by the current cadence.
