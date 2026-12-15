@@ -26,6 +26,7 @@ import type {
   SourceInfo,
 } from './types';
 import { DATA_SOURCE_REGISTRY } from './registry';
+import { dedupePlaces } from './dedupe';
 
 const geoSnapshot = geoSnapshotJson as unknown as GeoSnapshot;
 
@@ -35,10 +36,19 @@ function loadPlacesSnapshot(): PlacesSnapshot {
   if (!placesSnapshotCache) {
     const path = join(process.cwd(), 'src', 'data', 'places.json.gz');
     const compressed = readFileSync(path);
-    placesSnapshotCache = JSON.parse(gunzipSync(compressed).toString('utf8')) as PlacesSnapshot;
+    const raw = JSON.parse(gunzipSync(compressed).toString('utf8')) as PlacesSnapshot;
+    // Hide records that list the same place twice (kept reachable by their own URL).
+    const { kept, dropped } = dedupePlaces(raw.places, completeness);
+    droppedBySlug = new Map(
+      raw.places.filter((p) => dropped.has(p.id)).map((p) => [p.slug, p] as const),
+    );
+    placesSnapshotCache = { ...raw, places: kept };
   }
   return placesSnapshotCache;
 }
+
+/** Duplicate records removed from lists but still openable at /places/<slug>. */
+let droppedBySlug = new Map<string, PlaceRecord>();
 
 /** True when a meaningful places snapshot exists (build ran successfully). */
 export function hasPlacesData(): boolean {
@@ -79,6 +89,7 @@ function getIndexes(): SnapshotIndexes {
   const bySlug = new Map<string, PlaceRecord>();
   const byProvince = new Map<string, PlaceRecord[]>();
   const byCategory = new Map<string, PlaceRecord[]>();
+  for (const [slug, place] of droppedBySlug) bySlug.set(slug, place);
   for (const place of snapshot.places) {
     bySlug.set(place.slug, place);
     if (place.provinceSlug) {

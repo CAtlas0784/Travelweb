@@ -27,6 +27,7 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
+import { removeAmbiguousImages } from '../src/lib/data-sources/image-clean';
 import type { PlaceImage, PlaceRecord, PlacesSnapshot } from '../src/lib/data-sources/types';
 
 const OUT_PATH = join(process.cwd(), 'src', 'data', 'places.json.gz');
@@ -252,6 +253,8 @@ export async function enrichPlace(place: PlaceRecord): Promise<EnrichResult> {
 }
 
 function save(snapshot: PlacesSnapshot): void {
+  // Never persist a photo that ended up on unrelated places.
+  removeAmbiguousImages(snapshot.places);
   snapshot.generatedAt = new Date().toISOString();
   const tmp = `${OUT_PATH}.tmp`;
   writeFileSync(tmp, gzipSync(JSON.stringify(snapshot), { level: 9 }));
