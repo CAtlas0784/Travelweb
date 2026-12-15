@@ -159,7 +159,7 @@ textarea {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.5;
   color: #fff;
   background: var(--color-pill);
   padding: 0.3em 1.1em 0.4em;

@@ -57,7 +57,7 @@ export default async function HomePage() {
           {/* docked panel */}
           <div className="relative z-10 flex flex-col justify-center px-6 py-10 sm:px-10 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[520px] lg:px-12 lg:py-0">
             <p className="rise pill-heading self-start text-[17px]">ท่องเที่ยวทั่วประเทศไทย</p>
-            <h1 className="rise rise-2 mt-4 font-display text-[36px] font-bold leading-[1.22] text-fg [text-shadow:0_2px_0_#fff,0_0_14px_rgba(255,255,255,0.7)] sm:text-[42px]">
+            <h1 className="rise rise-2 mt-4 font-display text-[36px] font-bold leading-[1.55] text-fg [text-shadow:0_2px_0_#fff,0_0_14px_rgba(255,255,255,0.7)] sm:text-[42px]">
               แผนที่เดินทาง
               <span className="block text-jade">ของทั้งประเทศ</span>
               ตรวจแล้ว<span className="text-accent">ทุกรายการ</span>

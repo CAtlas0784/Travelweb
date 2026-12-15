@@ -1,196 +1,148 @@
 'use client';
 
 /**
- * The Chart of Siam — hybrid atlas.
- *
- * CHART MODE (default): the stylized gold/jade chart drawn from real data
- * (Natural Earth outline, markers at true coordinates, degree graticule).
- * WHEEL ZOOM: scrolling down crossfades into a real Leaflet satellite map
- * (Esri World Imagery, no API key, attribution rendered) where the user can
- * zoom to street level with the wheel; zooming back out below zoom 5 returns
- * to the chart. One set of markers, one set of truth.
- *
- * 2.5D: pointer parallax on the chart layers (transform-only, rAF-throttled,
- * disabled for touch and reduced-motion). Compass and tick labels keep safe
- * margins from the edges (slice-crop aware).
+ * Homepage discovery map: a real, pannable map of Thailand (OpenStreetMap,
+ * or Esri satellite on request) with round photo pins for places that have a
+ * real photo. Hover/tap a pin for a preview card; region buttons fly the map
+ * to that part of the country. No decorative chart, no invented markers:
+ * every pin sits at the record's own coordinates.
  */
 
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { THAILAND_CENTER } from '@/lib/geo/thailand';
 import {
-  THAILAND_BOUNDS,
-  THAILAND_CENTER,
-  THAILAND_PATH,
-  pixelsToKm,
-  projectPoint,
-} from '@/lib/geo/thailand';
-import { ESRI_ATTRIBUTION, ESRI_IMAGERY_URL } from '@/lib/geo/basemaps';
+  ESRI_ATTRIBUTION,
+  ESRI_IMAGERY_URL,
+  OSM_ATTRIBUTION,
+  OSM_TILE_URL,
+} from '@/lib/geo/basemaps';
 import { prefersReducedMotion } from '@/components/motion/motion';
 import { useClouds } from '@/components/motion/cloud-transition';
 
-interface ChartPlace {
+interface FeaturedPlace {
   id: string;
   slug: string;
   nameTh: string;
   latitude: number | null;
   longitude: number | null;
+  imageUrl: string | null;
+  provinceName: string | null;
+  blurb: string;
 }
 
-const MAX_MARKERS = 120; // performance cap for the marker constellation
-const CHART_W = 1440;
-const CHART_H = 820;
-const GROUP_SCALE = 0.75;
-const GROUP_TX = 470;
-const GROUP_TY = 36;
-const SCALE_BAR_PX = 106;
-const SCALE_KM = Math.round(pixelsToKm(SCALE_BAR_PX));
-/** Wheel-scroll (px) needed to hand control to the satellite map. */
-const WHEEL_THRESHOLD = 140;
-/** Leaflet zoom below which we return to the stylized chart. */
-const RETURN_ZOOM = 5;
+const REGIONS: Array<{ label: string; center: [number, number]; zoom: number }> = [
+  { label: 'ภาคเหนือ', center: [18.8, 99.4], zoom: 8 },
+  { label: 'อีสาน', center: [16.3, 103.2], zoom: 7 },
+  { label: 'ภาคกลาง', center: [14.6, 100.5], zoom: 8 },
+  { label: 'ตะวันออก', center: [13.1, 101.7], zoom: 8 },
+  { label: 'ตะวันตก', center: [14.9, 99.2], zoom: 8 },
+  { label: 'ภาคใต้', center: [8.6, 99.5], zoom: 7 },
+];
 
-const PARALLAX = { sea: 7, graticule: 4, land: 12 } as const;
-
-function chartProject(lng: number, lat: number): { x: number; y: number } {
-  const p = projectPoint(lng, lat);
-  return { x: GROUP_TX + p.x * GROUP_SCALE, y: GROUP_TY + p.y * GROUP_SCALE };
-}
-
-function chartMarker(color: string): L.DivIcon {
+/** Round photo pin; the active one is larger with an orange ring. */
+function pinIcon(place: FeaturedPlace, active: boolean): L.DivIcon {
+  const size = active ? 58 : 42;
+  const ring = active ? '#ffa010' : '#ffffff';
+  const image = place.imageUrl
+    ? `background-image:url('${encodeURI(place.imageUrl).replace(/'/g, '%27')}');background-size:cover;background-position:center;`
+    : 'background:#ee6a4b;';
   return L.divIcon({
     className: 'siamatlas-marker',
     html:
-      `<span style="display:block;width:15px;height:15px;border-radius:50%;background:${color};` +
-      `border:3px solid #fff;box-shadow:0 2px 6px rgba(60,30,20,.45)"></span>`,
-    iconSize: [15, 15],
-    iconAnchor: [7.5, 7.5],
+      `<span style="display:block;width:${size}px;height:${size}px;border-radius:50%;${image}` +
+      `border:4px solid ${ring};box-shadow:0 4px 10px rgba(60,30,20,.45);box-sizing:border-box"></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
   });
 }
 
+/** Lets the page scroll normally until the user clicks into the map. */
+function WheelOnFocus() {
+  const map = useMap();
+  React.useEffect(() => {
+    map.scrollWheelZoom.disable();
+    const enable = () => map.scrollWheelZoom.enable();
+    const disable = () => map.scrollWheelZoom.disable();
+    map.on('click', enable);
+    map.getContainer().addEventListener('mouseleave', disable);
+    return () => {
+      map.off('click', enable);
+      map.getContainer().removeEventListener('mouseleave', disable);
+    };
+  }, [map]);
+  return null;
+}
+
+function MapBridge({ onReady }: { onReady: (map: L.Map) => void }) {
+  const map = useMap();
+  React.useEffect(() => onReady(map), [map, onReady]);
+  return null;
+}
+
+/**
+ * Keeps pins from stacking: places are taken in rank order and one is shown
+ * only when it sits at least `minGap` px from every pin already shown. Zooming
+ * in therefore reveals more places. Runs on load, zoom and pan.
+ */
+function Declutter({
+  places,
+  onChange,
+}: {
+  places: FeaturedPlace[];
+  onChange: (ids: Set<string>) => void;
+}) {
+  const map = useMap();
+  React.useEffect(() => {
+    const MIN_GAP = 52;
+    const compute = () => {
+      const kept: L.Point[] = [];
+      const ids = new Set<string>();
+      for (const place of places) {
+        const point = map.latLngToContainerPoint([place.latitude as number, place.longitude as number]);
+        if (kept.every((k) => k.distanceTo(point) >= MIN_GAP)) {
+          kept.push(point);
+          ids.add(place.id);
+        }
+      }
+      onChange(ids);
+    };
+    compute();
+    map.on('zoomend moveend', compute);
+    return () => {
+      map.off('zoomend moveend', compute);
+    };
+  }, [map, places, onChange]);
+  return null;
+}
+
 export function HeroMap() {
-  const rootRef = React.useRef<HTMLDivElement | null>(null);
-  const frame = React.useRef(0);
-  const wheelAccum = React.useRef(0);
-  const flying = React.useRef(false);
-  const modeRef = React.useRef<'chart' | 'satellite'>('chart');
-  const mapRef = React.useRef<L.Map | null>(null);
   const router = useRouter();
   const clouds = useClouds();
-  const [mode, setMode] = React.useState<'chart' | 'satellite'>('chart');
-  const [places, setPlaces] = React.useState<ChartPlace[] | null>(null);
+  const mapRef = React.useRef<L.Map | null>(null);
+  const iconCache = React.useRef(new Map<string, L.DivIcon>());
+  const [places, setPlaces] = React.useState<FeaturedPlace[] | null>(null);
+  const [active, setActive] = React.useState<FeaturedPlace | null>(null);
+  const [satellite, setSatellite] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  const [shown, setShown] = React.useState<Set<string> | null>(null);
 
-  // Keep the wheel/parallax handlers in sync with the mode without
-  // re-registering listeners on every toggle.
-  React.useEffect(() => {
-    modeRef.current = mode;
-  }, [mode]);
-
-  // ----- wheel hand-off: chart -> satellite (Leaflet owns the wheel after) -----
-  React.useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-
-    const onWheel = (event: WheelEvent) => {
-      if (modeRef.current !== 'chart') return;
-      event.preventDefault();
-      wheelAccum.current += event.deltaY;
-      if (wheelAccum.current >= WHEEL_THRESHOLD) {
-        wheelAccum.current = 0;
-        setMode('satellite');
-      }
-    };
-
-    // Non-passive so preventDefault can stop the page from scrolling.
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, []);
-
-  React.useEffect(() => {
-    const map = mapRef.current;
-    if (mode !== 'satellite' || !map) return;
-    const onZoomEnd = () => {
-      if (map.getZoom() <= RETURN_ZOOM) setMode('chart');
-    };
-    map.on('zoomend', onZoomEnd);
-    return () => {
-      map.off('zoomend', onZoomEnd);
-    };
-  }, [mode]);
-
-  // ----- 2.5D pointer parallax (chart mode only) -----
-  React.useEffect(() => {
-    const el = rootRef.current;
-    if (!el || prefersReducedMotion()) return;
-    if (!window.matchMedia('(pointer: fine)').matches) return;
-
-    const apply = (px: number, py: number) => {
-      const rect = el.getBoundingClientRect();
-      const nx = (px - rect.left) / rect.width - 0.5;
-      const ny = (py - rect.top) / rect.height - 0.5;
-      el.style.setProperty('--sea-dx', `${(-nx * PARALLAX.sea).toFixed(1)}px`);
-      el.style.setProperty('--sea-dy', `${(-ny * PARALLAX.sea).toFixed(1)}px`);
-      el.style.setProperty('--grat-dx', `${(-nx * PARALLAX.graticule).toFixed(1)}px`);
-      el.style.setProperty('--grat-dy', `${(-ny * PARALLAX.graticule).toFixed(1)}px`);
-      el.style.setProperty('--land-dx', `${(nx * PARALLAX.land).toFixed(1)}px`);
-      el.style.setProperty('--land-dy', `${(ny * PARALLAX.land).toFixed(1)}px`);
-    };
-    const onMove = (event: PointerEvent) => {
-      if (frame.current || flying.current || modeRef.current !== 'chart') return;
-      const { clientX, clientY } = event;
-      frame.current = requestAnimationFrame(() => {
-        frame.current = 0;
-        if (!flying.current && modeRef.current === 'chart') apply(clientX, clientY);
-      });
-    };
-    const onLeave = () => {
-      if (frame.current) cancelAnimationFrame(frame.current);
-      frame.current = 0;
-      for (const key of ['sea', 'grat', 'land']) {
-        el.style.setProperty(`--${key}-dx`, '0px');
-        el.style.setProperty(`--${key}-dy`, '0px');
-      }
-    };
-
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerleave', onLeave);
-    return () => {
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerleave', onLeave);
-      if (frame.current) cancelAnimationFrame(frame.current);
-    };
-  }, []);
-
-  // ----- place data -----
   React.useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      fetch('/api/places?pageSize=48&sort=relevance').then((r) => {
+    fetch('/api/featured')
+      .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
-        return r.json();
-      }),
-      fetch('/api/places?pageSize=48&sort=newest').then((r) => {
-        if (!r.ok) throw new Error(String(r.status));
-        return r.json();
-      }),
-    ])
-      .then(([a, b]: Array<{ places: ChartPlace[] }>) => {
+        return r.json() as Promise<{ places: FeaturedPlace[] }>;
+      })
+      .then((body) => {
         if (cancelled) return;
-        const seen = new Set<string>();
-        const merged: ChartPlace[] = [];
-        for (const list of [a.places, b.places]) {
-          for (const p of list) {
-            if (p.latitude !== null && p.longitude !== null && !seen.has(p.id)) {
-              seen.add(p.id);
-              merged.push(p);
-            }
-          }
-        }
-        setPlaces(merged.slice(0, MAX_MARKERS));
+        const usable = body.places.filter((p) => p.latitude !== null && p.longitude !== null);
+        setPlaces(usable);
+        setActive(usable[0] ?? null);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -200,262 +152,121 @@ export function HeroMap() {
     };
   }, []);
 
-  // ----- zoom-fly: the whole chart dives toward the clicked marker -----
-  function flyToPlace(event: React.MouseEvent, place: ChartPlace): void {
+  const handleReady = React.useCallback((map: L.Map) => {
+    mapRef.current = map;
+  }, []);
+
+  function iconFor(place: FeaturedPlace, isActive: boolean): L.DivIcon {
+    const key = `${place.id}:${isActive ? 1 : 0}`;
+    let icon = iconCache.current.get(key);
+    if (!icon) {
+      icon = pinIcon(place, isActive);
+      iconCache.current.set(key, icon);
+    }
+    return icon;
+  }
+
+  function openPlace(event: React.MouseEvent, place: FeaturedPlace): void {
     if (prefersReducedMotion() || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    if (flying.current) return;
-    const root = rootRef.current;
-    const svg = root?.querySelector('svg');
-    if (!root || !svg || place.latitude === null || place.longitude === null) {
-      router.push(`/places/${place.slug}`);
-      return;
-    }
-    flying.current = true;
     clouds.flyThrough();
-    svg.style.pointerEvents = 'none';
-
-    const rect = root.getBoundingClientRect();
-    const contentScale = Math.max(rect.width / CHART_W, rect.height / CHART_H);
-    const offsetX = (rect.width - CHART_W * contentScale) / 2;
-    const offsetY = (rect.height - CHART_H * contentScale) / 2;
-    const p = chartProject(place.longitude, place.latitude);
-    const screenX = offsetX + p.x * contentScale;
-    const screenY = offsetY + p.y * contentScale;
-
-    svg.style.transformOrigin = `${screenX.toFixed(1)}px ${screenY.toFixed(1)}px`;
-    svg.style.transition = 'transform .55s cubic-bezier(.4,0,.2,1), opacity .38s ease .17s';
-    svg.style.transform = 'scale(9)';
-    svg.style.opacity = '0.08';
-    window.setTimeout(() => {
-      router.push(`/places/${place.slug}`);
-      flying.current = false;
-    }, 520);
+    window.setTimeout(() => router.push(`/places/${place.slug}`), 450);
   }
 
-  const latTicks: Array<{ y: number; label: string }> = [];
-  for (let lat = Math.ceil(THAILAND_BOUNDS.minLat / 2) * 2; lat <= THAILAND_BOUNDS.maxLat; lat += 2) {
-    const p = chartProject(101, lat);
-    latTicks.push({ y: p.y, label: `${lat}°N` });
+  function flyToRegion(region: (typeof REGIONS)[number]): void {
+    mapRef.current?.flyTo(region.center, region.zoom, { duration: prefersReducedMotion() ? 0 : 1.1 });
   }
-  const lngTicks: Array<{ x: number; label: string }> = [];
-  for (let lng = Math.ceil(THAILAND_BOUNDS.minLng / 2) * 2; lng <= THAILAND_BOUNDS.maxLng; lng += 2) {
-    const p = chartProject(lng, 15);
-    lngTicks.push({ x: p.x, label: `${lng}°E` });
-  }
-
-  const labeled = (places ?? []).slice(0, 6);
 
   return (
-    <div ref={rootRef} className="chart-layers relative h-full w-full">
-      {/* ===== satellite layer (mounted on first zoom-in) ===== */}
-      {mode === 'satellite' && (
-        <div className="absolute inset-0 z-10">
-          <MapContainer
-            center={[THAILAND_CENTER.lat, THAILAND_CENTER.lng]}
-            zoom={6}
-            minZoom={4}
-            maxZoom={18}
-            scrollWheelZoom
-            className="h-full w-full"
-            ref={(map) => {
-              mapRef.current = map ?? null;
-            }}
-          >
-            <TileLayer
-              attribution={ESRI_ATTRIBUTION}
-              url={ESRI_IMAGERY_URL}
-              maxNativeZoom={18}
-              maxZoom={19}
+    <div className="relative h-full w-full">
+      <MapContainer
+        center={[THAILAND_CENTER.lat, THAILAND_CENTER.lng]}
+        zoom={6}
+        minZoom={5}
+        maxZoom={18}
+        zoomControl={false}
+        className="h-full w-full"
+      >
+        <MapBridge onReady={handleReady} />
+        <WheelOnFocus />
+        {places && <Declutter places={places} onChange={setShown} />}
+        {satellite ? (
+          <TileLayer key="sat" attribution={ESRI_ATTRIBUTION} url={ESRI_IMAGERY_URL} maxNativeZoom={18} maxZoom={19} />
+        ) : (
+          <TileLayer key="osm" attribution={OSM_ATTRIBUTION} url={OSM_TILE_URL} maxZoom={19} />
+        )}
+        {places?.map((place) => {
+          const isActive = active?.id === place.id;
+          if (!isActive && shown && !shown.has(place.id)) return null;
+          return (
+            <Marker
+              key={place.id}
+              position={[place.latitude as number, place.longitude as number]}
+              icon={iconFor(place, isActive)}
+              zIndexOffset={isActive ? 1000 : 0}
+              eventHandlers={{
+                click: () => setActive(place),
+                mouseover: () => setActive(place),
+              }}
+              title={place.nameTh}
             />
-            {places?.map((place) =>
-              place.latitude !== null && place.longitude !== null ? (
-                <Marker
-                  key={place.id}
-                  position={[place.latitude, place.longitude]}
-                  icon={chartMarker('#ee6a4b')}
-                >
-                  <Popup>
-                    <strong style={{ color: '#5b2c25' }}>{place.nameTh}</strong>
-                    <div style={{ marginTop: 6 }}>
-                      <Link href={`/places/${place.slug}`} style={{ color: '#a8341a' }}>
-                        เปิดหน้าสถานที่ →
-                      </Link>
-                    </div>
-                  </Popup>
-                </Marker>
-              ) : null,
+          );
+        })}
+      </MapContainer>
+
+      {/* region shortcuts */}
+      <div className="absolute left-3 top-3 z-[500] flex max-w-[calc(100%-11rem)] flex-wrap gap-1.5">
+        {REGIONS.map((region) => (
+          <button
+            key={region.label}
+            type="button"
+            onClick={() => flyToRegion(region)}
+            className="press rounded-full bg-white px-3 py-1 font-display text-[12.5px] font-semibold text-fg shadow-[0_2px_6px_rgba(60,40,30,0.3)] hover:bg-orange-soft"
+          >
+            {region.label}
+          </button>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setSatellite((s) => !s)}
+        className="pill-button absolute right-3 top-3 z-[500] px-4 py-1.5 text-[13px]"
+      >
+        {satellite ? 'แผนที่ปกติ' : 'ภาพดาวเทียม'}
+      </button>
+
+      {/* preview of the selected place */}
+      {active && (
+        <div className="absolute bottom-6 left-3 right-3 z-[500] flex max-w-md gap-3 rounded-2xl bg-white p-2.5 shadow-[0_10px_26px_rgba(80,50,30,0.35)] sm:right-auto">
+          {active.imageUrl && (
+            <img
+              src={active.imageUrl}
+              alt={active.nameTh}
+              className="h-20 w-24 shrink-0 rounded-xl object-cover"
+            />
+          )}
+          <div className="min-w-0 py-0.5">
+            <p className="truncate font-display text-[15px] font-bold text-fg">{active.nameTh}</p>
+            {active.provinceName && (
+              <p className="text-[12px] font-medium text-jade">{active.provinceName}</p>
             )}
-          </MapContainer>
+            <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-fg-muted">{active.blurb}</p>
+            <Link
+              href={`/places/${active.slug}`}
+              onClick={(event) => openPlace(event, active)}
+              className="pill-button press mt-1.5 px-3.5 py-1 text-[12.5px]"
+            >
+              ดูที่เที่ยวนี้ →
+            </Link>
+          </div>
         </div>
       )}
 
-      {/* ===== stylized chart layer ===== */}
-      <div
-        className="absolute inset-0 transition-opacity duration-500"
-        style={{
-          opacity: mode === 'chart' ? 1 : 0,
-          pointerEvents: mode === 'chart' ? 'auto' : 'none',
-        }}
-        aria-hidden={mode === 'satellite'}
-      >
-        <svg
-          viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-          preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full animate-map-in"
-          role="img"
-          aria-label="แผนที่เดินเรือประเทศไทย ประดับจุดสถานที่ที่ตรวจแล้วทุกจุดใช้พิกัดจริง — เลื่อนลูกกลิ้งเพื่อซูมเป็นภาพดาวเทียม"
-        >
-          <defs>
-            <pattern id="chart-waves" width="46" height="26" patternUnits="userSpaceOnUse">
-              <path
-                d="M0,13 Q11,6 23,13 T46,13"
-                fill="none"
-                stroke="rgba(255,255,255,.55)"
-                strokeWidth="1.6"
-              />
-            </pattern>
-          </defs>
-
-          {/* far layer: sea texture drifts least */}
-          <g
-            className="will-change-transform"
-            style={{ transform: 'translate(var(--sea-dx,0px), var(--sea-dy,0px))' }}
-          >
-            <rect width={CHART_W} height={CHART_H} fill="url(#chart-waves)" />
-          </g>
-
-          {/* mid layer: graticule rulers stay put (they are the fixed frame) */}
-          <g stroke="rgba(255,255,255,.35)" strokeWidth="1" strokeDasharray="2 7">
-            {lngTicks.map((t) => (
-              <line key={`lng${t.label}`} x1={t.x} y1={0} x2={t.x} y2={CHART_H} />
-            ))}
-            {latTicks.map((t) => (
-              <line key={`lat${t.label}`} x1={0} y1={t.y} x2={CHART_W} y2={t.y} />
-            ))}
-          </g>
-          <g fontSize="13" fill="#2a6f98" fontFamily="Consolas, monospace">
-            {latTicks.map((t) => (
-              <text key={`latl${t.label}`} x={CHART_W - 28} y={t.y - 6} textAnchor="end">
-                {t.label}
-              </text>
-            ))}
-            {lngTicks.map((t) => (
-              <text key={`lngl${t.label}`} x={t.x + 6} y={CHART_H - 26}>
-                {t.label}
-              </text>
-            ))}
-          </g>
-
-          {/* near layer: landmass + markers glide with the pointer */}
-          <g
-            className="will-change-transform"
-            style={{ transform: 'translate(var(--land-dx,0px), var(--land-dy,0px))' }}
-          >
-            <g transform={`translate(${GROUP_TX},${GROUP_TY}) scale(${GROUP_SCALE})`}>
-              <path
-                d={THAILAND_PATH}
-                fill="#7fd05a"
-                stroke="#fffaf0"
-                strokeWidth="6"
-                strokeLinejoin="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d={THAILAND_PATH}
-                fill="none"
-                stroke="rgba(63,160,74,.55)"
-                strokeWidth="1.5"
-                vectorEffect="non-scaling-stroke"
-                transform="translate(6,8)"
-              />
-              {places?.map((place, index) => {
-                const p = projectPoint(place.longitude!, place.latitude!);
-                const isLabeled = labeled.some((l) => l.id === place.id);
-                return (
-                  <Link
-                    key={place.id}
-                    href={`/places/${place.slug}`}
-                    className="group cursor-pointer"
-                    onClick={(event) => flyToPlace(event, place)}
-                  >
-                    <circle
-                      cx={p.x}
-                      cy={p.y}
-                      r={isLabeled ? 9 : 6}
-                      className="animate-marker-drop transition-[r] duration-200 group-hover:r-[11] group-focus-visible:r-[11]"
-                      fill={index % 6 === 5 ? '#ffa010' : '#ee6a4b'}
-                      stroke="#ffffff"
-                      strokeWidth="2.5"
-                      vectorEffect="non-scaling-stroke"
-                      style={{
-                        animationDelay: `${Math.min(index, 80) * 24}ms`,
-                        filter: 'drop-shadow(0 2px 3px rgba(80,30,20,.4))',
-                      }}
-                    >
-                      <title>{place.nameTh}</title>
-                    </circle>
-                  </Link>
-                );
-              })}
-            </g>
-
-            {/* place-name labels in chart space (truncated, clip-safe) */}
-            {labeled.map((place) => {
-              const p = chartProject(place.longitude!, place.latitude!);
-              if (p.x < 540 || p.x > CHART_W - 300) return null;
-              const label = place.nameTh.length > 18 ? `${place.nameTh.slice(0, 17)}…` : place.nameTh;
-              return (
-                <text
-                  key={`label-${place.id}`}
-                  x={p.x + 14}
-                  y={p.y + 5}
-                  fontSize="13"
-                  fontWeight="600"
-                  fill="#5b2c25"
-                  style={{ paintOrder: 'stroke', stroke: 'rgba(255,255,255,.92)', strokeWidth: 4 }}
-                >
-                  {label}
-                </text>
-              );
-            })}
-          </g>
-
-          {/* chart furniture — safe margins from the slice-cropped edges */}
-          <g transform={`translate(${CHART_W - 190},${120})`} opacity="0.92">
-            <circle r="30" fill="rgba(255,255,255,.55)" stroke="rgba(91,44,37,.35)" strokeWidth="1.5" />
-            <path d="M0,-26 L5,0 L0,26 L-5,0 Z" fill="#ee6a4b" />
-            <path d="M-26,0 L0,-5 L26,0 L0,5 Z" fill="rgba(91,44,37,.5)" />
-            <text x="-4" y="-36" fontSize="11" fontWeight="700" fill="#5b2c25" fontFamily="Consolas, monospace">
-              N
-            </text>
-          </g>
-          <g transform={`translate(${CHART_W - 330},${CHART_H - 56})`} fontSize="11" fill="#5b2c25" fontFamily="Consolas, monospace">
-            <rect width="100" height="3" fill="#5b2c25" />
-            <rect x="100" width="6" height="3" fill="#5b2c25" />
-            <text y="-4">{`0 ··· ${SCALE_KM} km (ประมาณ)`}</text>
-          </g>
-        </svg>
-
-        {/* zoom hint */}
-        <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border bg-surface/90 px-4 py-1.5 text-[12px] text-fg-muted">
-          เลื่อนลูกกลิ้งเพื่อซูมเข้าภาพดาวเทียม
-        </div>
-      </div>
-
-      {/* satellite-mode toggle (touch users have no wheel) */}
-      <button
-        type="button"
-        onClick={() => setMode((m) => (m === 'chart' ? 'satellite' : 'chart'))}
-        className="pill-button absolute right-4 top-4 z-20 px-4 py-2 text-[13px]"
-      >
-        {mode === 'chart' ? 'ดูภาพดาวเทียม' : 'กลับแผนที่ผัง'}
-      </button>
-
-      {failed && mode === 'chart' && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <span className="rounded-full border border-border bg-surface/95 px-4 py-2 text-sm text-fg-muted">
-            แผนที่จะพร้อมใช้เมื่อโหลดข้อมูลสำเร็จ — ลองรีเฟรชภายหลัง
+      {failed && (
+        <div className="pointer-events-none absolute inset-0 z-[500] flex items-center justify-center">
+          <span className="rounded-full bg-white/95 px-4 py-2 text-sm text-fg-muted shadow">
+            โหลดที่เที่ยวแนะนำไม่สำเร็จ — แผนที่ยังใช้งานได้ ลองรีเฟรชภายหลัง
           </span>
         </div>
       )}

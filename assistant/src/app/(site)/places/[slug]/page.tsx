@@ -134,7 +134,13 @@ export default async function PlacePage({ params }: PlacePageProps) {
       {/* ---------- photo gallery (real, freely-licensed photos with credit) ---------- */}
       {detail.images.length > 0 && (
         <section className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6" aria-label="รูปสถานที่">
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div
+            className={
+              detail.images.length === 1
+                ? 'mx-auto grid max-w-3xl gap-4'
+                : 'grid gap-4 sm:grid-cols-3'
+            }
+          >
             {detail.images.slice(0, 3).map((image, i) => (
               <figure
                 key={image.url}
@@ -145,7 +151,7 @@ export default async function PlacePage({ params }: PlacePageProps) {
                   src={image.url}
                   alt={image.alt ?? detail.nameTh}
                   loading={i === 0 ? 'eager' : 'lazy'}
-                  className={`w-full rounded-[3px] object-cover ${i === 0 ? 'h-72 sm:h-96' : 'h-72 sm:h-96'}`}
+                  className="h-72 w-full rounded-[3px] object-cover sm:h-96"
                 />
                 {image.credit && (
                   <figcaption className="mt-2 px-1 text-[11px] leading-snug text-fg-subtle">

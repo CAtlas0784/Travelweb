@@ -94,10 +94,11 @@ export function SkyDecor({ className }: { className?: string }) {
       className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}
       aria-hidden
     >
-      <Sun className="absolute right-[6%] top-5 hidden h-24 w-24 sm:block" />
-      <Cloud className="absolute left-[3%] top-8 w-40 opacity-95 sm:w-56" />
-      <Cloud className="scenery-cloud-slow absolute right-[22%] top-20 hidden w-44 sm:block" />
-      <Cloud className="scenery-cloud-slow absolute left-[38%] top-3 hidden w-32 opacity-90 md:block" />
+      {/* Kept to the right half and hidden on phones, so scenery never sits
+          behind the left-aligned headings and pills. */}
+      <Sun className="absolute right-[6%] top-5 hidden h-24 w-24 md:block" />
+      <Cloud className="scenery-cloud-slow absolute right-[24%] top-16 hidden w-44 md:block" />
+      <Cloud className="scenery-cloud-slow absolute right-[40%] top-2 hidden w-32 opacity-90 lg:block" />
     </div>
   );
 }
