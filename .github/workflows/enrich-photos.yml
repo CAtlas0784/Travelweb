@@ -1,0 +1,52 @@
+name: Enrich places with photos
+
+# Fills in real, freely-licensed photos and Wikipedia summaries for places
+# (assistant/scripts/enrich-geo.ts). The job is slow on purpose (Wikimedia
+# throttles clients), resumable, and commits the updated snapshot back so the
+# next deploy picks it up. Each run continues where the last one stopped.
+on:
+  schedule:
+    - cron: '0 18 * * *' # daily, 01:00 Thailand time
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: enrich-photos
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    defaults:
+      run:
+        working-directory: assistant
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: assistant/package-lock.json
+
+      - run: npm ci
+
+      - name: Enrich (stops itself before the job time limit)
+        run: npm run data:enrich -- --max-minutes 320
+
+      - name: Commit updated snapshot
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assistant/src/data/places.json.gz
+          if git diff --cached --quiet; then
+            echo "No new photos or summaries this run."
+            exit 0
+          fi
+          git commit -m "data: enrich places with photos and summaries (automated)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

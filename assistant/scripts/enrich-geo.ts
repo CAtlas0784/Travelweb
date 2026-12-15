@@ -261,6 +261,10 @@ function save(snapshot: PlacesSnapshot): void {
 async function main(): Promise<void> {
   const sampleArg = process.argv.indexOf('--sample');
   const sample = sampleArg >= 0 ? Number(process.argv[sampleArg + 1]) || 20 : 0;
+  // CI time budget: stop cleanly (and save) before the runner's job limit.
+  const budgetArg = process.argv.indexOf('--max-minutes');
+  const maxMinutes = budgetArg >= 0 ? Number(process.argv[budgetArg + 1]) || 0 : 0;
+  const deadline = maxMinutes > 0 ? Date.now() + maxMinutes * 60_000 : Infinity;
 
   const snapshot = JSON.parse(gunzipSync(readFileSync(OUT_PATH)).toString('utf8')) as PlacesSnapshot;
   const hasCoords = (p: PlaceRecord) => p.latitude !== null && p.longitude !== null;
@@ -291,7 +295,7 @@ async function main(): Promise<void> {
   });
 
   async function worker(): Promise<void> {
-    while (cursor < pending.length && !stopping) {
+    while (cursor < pending.length && !stopping && Date.now() < deadline) {
       const place = pending[cursor++];
       try {
         const { images, wiki } = await enrichPlace(place);
