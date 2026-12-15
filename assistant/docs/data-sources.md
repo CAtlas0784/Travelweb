@@ -39,6 +39,13 @@ committed normalizers.
 - **Subdistricts** (7,436) exist upstream but are intentionally not loaded — no current UI
   needs them; they are one fetch away for future features.
 
+## Integrated (active — imagery & photos)
+
+| Source | Role | Terms | How it is used |
+|---|---|---|---|
+| Esri World Imagery tiles | Satellite basemap on /map + homepage wheel-zoom | Free with attribution for non-commercial apps, no API key (verified 2026-11-28) | Streamed per view, never stored; attributed in-viewport, footer, and here |
+| Wikimedia Commons photos | Place photographs in cards/detail pages | Per-file CC license, no API key | Fetched at dataset build (`npm run data:images`) by **exact-title search** — the file title must contain the place's full name; per-file author + license travel in the image credit and are rendered on the place page. Places without a relevant file stay imageless. |
+
 ## Documented, not integrated (paused)
 
 | Source | Status | Why paused | Integration path |
@@ -46,7 +53,6 @@ committed normalizers.
 | TAT Data API (`tatdataapi.io`) | paused | Requires developer registration (tourismthailand.org/developer); no key in repo | Register, add key via env var, implement a `SourceProvider` with request-time fetch + `revalidate` caching (small responses; snapshot pipeline not needed) |
 | data.go.th (DGA national portal) | paused | 651 tourism datasets but heterogeneous per-province schemas; needs per-dataset normalizers | CKAN `package_search` verified working 2026-11-27; treat as enrichment provider (fill gaps for provinces/categories TAT covers thinly) |
 | OpenStreetMap Overpass | paused | ODbL attribution + fair-use policies; TAT already covers coordinates | Overpass query for tourism POIs in provinces with sparse TAT coverage; attribute © OpenStreetMap contributors |
-| Esri World Imagery tiles | active (map basemap) | Free with attribution for non-commercial apps, no API key; verified 2026-11-28 | Satellite basemap on /map and the homepage wheel-zoom; attributed in-viewport and in the footer. Not stored, streamed per view. |
 | Wikidata SPARQL | paused | CC0 (restriction-free) but sparse Thai tourism coverage | Enrichment: images + external ids; CC0 means no attribution obligation (still attributed for transparency) |
 
 ## Compliance rules (enforced by design)

@@ -124,17 +124,39 @@ export default async function PlacePage({ params }: PlacePageProps) {
             </span>
           )}
           {hasCoords && (
-            <a
-              href={`https://www.openstreetmap.org/?mlat=${detail.latitude}&mlon=${detail.longitude}#map=15/${detail.latitude}/${detail.longitude}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[12.5px] text-fg-subtle hover:text-accent"
-            >
+            <span className="font-mono text-[12.5px] text-fg-subtle">
               {detail.latitude!.toFixed(5)}, {detail.longitude!.toFixed(5)}
-            </a>
+            </span>
           )}
         </div>
       </div>
+
+      {/* ---------- photo gallery (real, freely-licensed photos with credit) ---------- */}
+      {detail.images.length > 0 && (
+        <section className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6" aria-label="รูปสถานที่">
+          <div className="grid gap-4 sm:grid-cols-3">
+            {detail.images.slice(0, 3).map((image, i) => (
+              <figure
+                key={image.url}
+                className={`polaroid pb-3 ${i === 0 && detail.images.length > 1 ? 'sm:col-span-2' : ''}`}
+                style={{ transform: `rotate(${[-1.2, 1.4, -0.8][i] ?? 0}deg)` }}
+              >
+                <img
+                  src={image.url}
+                  alt={image.alt ?? detail.nameTh}
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  className={`w-full rounded-[3px] object-cover ${i === 0 ? 'h-72 sm:h-96' : 'h-72 sm:h-96'}`}
+                />
+                {image.credit && (
+                  <figcaption className="mt-2 px-1 text-[11px] leading-snug text-fg-subtle">
+                    ภาพ: {image.credit}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ---------- content ---------- */}
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-3">
@@ -151,6 +173,27 @@ export default async function PlacePage({ params }: PlacePageProps) {
               </p>
             )}
           </Card>
+
+          {detail.wikipedia && (
+            <Card className="p-6">
+              <h2 className="font-display text-[18px] font-semibold text-fg">เรื่องราวของสถานที่นี้</h2>
+              <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-fg-muted">
+                {detail.wikipedia.extract}
+              </p>
+              <p className="mt-3 text-xs text-fg-subtle">
+                สรุปจาก{' '}
+                <a
+                  href={detail.wikipedia.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent underline underline-offset-2"
+                >
+                  Wikipedia ({detail.wikipedia.lang}): {detail.wikipedia.title}
+                </a>{' '}
+                · CC BY-SA
+              </p>
+            </Card>
+          )}
 
           <Card className="p-6">
             <h2 className="font-display text-[18px] font-semibold text-fg">ข้อมูลใช้งานจริง</h2>
@@ -174,18 +217,9 @@ export default async function PlacePage({ params }: PlacePageProps) {
               <div className="flex gap-3">
                 <dt className="w-32 shrink-0 text-fg-subtle">พิกัด</dt>
                 <dd className="text-fg-muted">
-                  {hasCoords ? (
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${detail.latitude}&mlon=${detail.longitude}#map=15/${detail.latitude}/${detail.longitude}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-accent hover:underline"
-                    >
-                      {detail.latitude!.toFixed(5)}, {detail.longitude!.toFixed(5)} — เปิดใน OpenStreetMap
-                    </a>
-                  ) : (
-                    'แหล่งข้อมูลไม่มีพิกัด'
-                  )}
+                  {hasCoords
+                    ? `${detail.latitude!.toFixed(5)}, ${detail.longitude!.toFixed(5)} — ดูบนแผนที่ด้านบน`
+                    : 'แหล่งข้อมูลไม่มีพิกัด'}
                 </dd>
               </div>
             </dl>

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 function Card({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn('rounded-lg border border-border bg-surface text-fg', className)}
+      className={cn('rounded-2xl border border-border bg-surface text-fg shadow-[0_8px_22px_rgba(80,50,30,0.1)]', className)}
       {...props}
     />
   );

@@ -44,6 +44,10 @@ export interface PlaceRecord {
   /** Raw free-text admission/fee info; null = unknown. */
   admissionRaw: string | null;
   images: PlaceImage[];
+  /** Matched Wikipedia article (CC BY-SA summary), set by scripts/enrich-geo.ts. */
+  wikipedia?: { lang: string; title: string; url: string; extract: string };
+  /** Date (YYYY-MM-DD) the geo enrichment last ran for this record. */
+  geoEnrichedAt?: string;
   // ----- Provenance (always present) -----
   /** Joins into the snapshot's `sources` array for name/license/attribution. */
   sourceSlug: string;
@@ -114,7 +118,14 @@ export interface PlacesSnapshot {
   sources: SourceInfo[];
   categories: CategoryRecord[];
   places: PlaceRecord[];
-  stats: { fetched: number; normalized: number; unmatchedProvince: number; providerError?: string };
+  stats: {
+    fetched: number;
+    normalized: number;
+    unmatchedProvince: number;
+    providerError?: string;
+    imagesFetched?: number;
+    imagesFailed?: number;
+  };
 }
 
 // ---------------------------------------------------------------------------

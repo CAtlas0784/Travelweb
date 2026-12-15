@@ -32,7 +32,7 @@ function placeMarker(color: string): L.DivIcon {
     className: 'siamatlas-marker',
     html:
       `<span style="display:block;width:16px;height:16px;border-radius:50%;background:${color};` +
-      `border:3px solid #0d1830;box-shadow:0 0 0 2px rgba(255,255,255,.35), 0 0 16px ${color}88"></span>`,
+      `border:3px solid #fff;box-shadow:0 2px 6px rgba(60,30,20,.5)"></span>`,
     iconSize: [16, 16],
     iconAnchor: [8, 8],
   });
@@ -49,26 +49,26 @@ export function PlaceMap({ lat, lng, nameTh, nearby }: PlaceMapProps) {
       zoom={13}
       minZoom={5}
       scrollWheelZoom={false}
-      className="map-night h-full w-full"
+      className="h-full w-full"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <Marker position={[lat, lng]} icon={placeMarker('#ffa033')}>
+      <Marker position={[lat, lng]} icon={placeMarker('#ee6a4b')}>
         <Popup>
-          <strong style={{ color: '#f2f5fb' }}>{nameTh}</strong>
-          <div style={{ fontSize: 12, color: '#a9bdd9' }}>สถานที่นี้ — พิกัดจากข้อมูลต้นทาง</div>
+          <strong style={{ color: '#5b2c25' }}>{nameTh}</strong>
+          <div style={{ fontSize: 12, color: '#7a4a40' }}>สถานที่นี้ — พิกัดจากข้อมูลต้นทาง</div>
         </Popup>
       </Marker>
       {geoNearby.map((n) =>
         n.latitude !== null && n.longitude !== null ? (
-          <Marker key={n.slug} position={[n.latitude, n.longitude]} icon={placeMarker('#7fd1e8')}>
+          <Marker key={n.slug} position={[n.latitude, n.longitude]} icon={placeMarker('#2f9fd8')}>
             <Popup>
-              <strong style={{ color: '#f2f5fb' }}>{n.nameTh}</strong>
-              <div style={{ fontSize: 12, color: '#a9bdd9' }}>ห่างประมาณ {n.distanceKm} กม. (เส้นตรง)</div>
+              <strong style={{ color: '#5b2c25' }}>{n.nameTh}</strong>
+              <div style={{ fontSize: 12, color: '#7a4a40' }}>ห่างประมาณ {n.distanceKm} กม. (เส้นตรง)</div>
               <div style={{ marginTop: 6 }}>
-                <Link href={`/places/${n.slug}`} style={{ color: '#ffb35c' }}>
+                <Link href={`/places/${n.slug}`} style={{ color: '#a8341a' }}>
                   เปิดหน้าสถานที่ →
                 </Link>
               </div>

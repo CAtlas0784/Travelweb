@@ -60,7 +60,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         />
         <button
           type="submit"
-          className="h-10 shrink-0 rounded-md bg-accent px-4 text-sm font-medium text-background shadow-[0_0_16px_rgba(34,211,238,0.25)]"
+          className="h-10 shrink-0 pill-button px-5 text-sm"
         >
           Search
         </button>

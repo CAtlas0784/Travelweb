@@ -240,15 +240,65 @@ export function listPlaces(filters: PlaceFilters): PaginatedPlaces {
   return { places: slice, total, page, pageSize, hasMore: from + pageSize < total };
 }
 
-function completeness(place: PlaceRecord): number {
+/**
+ * How complete a record is — drives default ordering and "featured". A real
+ * photo and a long description weigh most: they are what makes a place worth
+ * opening, so records that have them rise above bare name+pin entries.
+ */
+export function completeness(place: PlaceRecord): number {
   let score = 0;
   if (place.latitude !== null && place.longitude !== null) score += 2;
-  if (place.descriptionTh || place.descriptionEn) score += 2;
+  const description = place.wikipedia?.extract ?? place.descriptionTh ?? place.descriptionEn ?? '';
+  if (description) score += 1;
+  if (description.length >= 200) score += 2;
   if (place.provinceSlug) score += 1;
   if (place.websiteUrl) score += 1;
   if (place.admissionRaw) score += 1;
   if (place.phone) score += 1;
+  if (place.openingHoursRaw) score += 1;
+  if (place.images.length > 0) score += 5;
   return score;
+}
+
+/** Every place in the snapshot (read-only; do not mutate). */
+export function getAllPlaces(): readonly PlaceRecord[] {
+  return loadPlacesSnapshot().places;
+}
+
+/** Provinces with their region slug, for matching free-text requests. */
+export function getProvinceList(): readonly ProvinceRecord[] {
+  return geoSnapshot.provinces;
+}
+
+/**
+ * Places worth showing first: a real photo, a description long enough to be
+ * useful, and real coordinates. A deterministic quality filter — never an
+ * invented editorial pick. At most `perProvince` per province keeps the set
+ * from collapsing into one tourist hub.
+ */
+export function getFeaturedPlaces(limit: number, perProvince = 2): PlaceRecord[] {
+  const rich = loadPlacesSnapshot()
+    .places.filter(
+      (p) =>
+        p.images.length > 0 &&
+        p.latitude !== null &&
+        (p.wikipedia?.extract ?? p.descriptionTh ?? '').length >= 120,
+    )
+    .sort((a, b) => completeness(b) - completeness(a) || a.slug.localeCompare(b.slug));
+  const taken = new Map<string, number>();
+  const out: PlaceRecord[] = [];
+  for (const place of rich) {
+    const key = place.provinceSlug ?? '-';
+    if ((taken.get(key) ?? 0) >= perProvince) continue;
+    taken.set(key, (taken.get(key) ?? 0) + 1);
+    out.push(place);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+export function countPlacesWithPhotos(): number {
+  return loadPlacesSnapshot().places.filter((p) => p.images.length > 0).length;
 }
 
 export interface PlaceDetail extends PlaceRecord {

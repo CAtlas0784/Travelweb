@@ -8,10 +8,12 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { Hills } from '@/components/scenery/scenery';
 import { formatDMS, THAILAND_CENTER } from '@/lib/geo/thailand';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
+  { href: '/recommend', label: 'แนะนำให้' },
   { href: '/explore', label: 'สำรวจ' },
   { href: '/regions', label: 'ภูมิภาค' },
   { href: '/categories', label: 'หมวดหมู่' },
@@ -28,10 +30,10 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 h-[58px] border-b border-border bg-background">
+    <header className="sticky top-0 z-50 h-[58px] border-b-2 border-white/70 bg-white/80 backdrop-blur-md">
       <div className="flex h-full items-center gap-6 px-5 sm:px-10">
         <Link href="/" className="flex shrink-0 items-baseline" aria-label="SiamAtlas หน้าแรก">
-          <span className="font-display text-[21px] font-extrabold text-fg">
+          <span className="font-display text-[22px] font-bold text-fg">
             Siam<span className="text-accent">Atlas</span>
           </span>
         </Link>
@@ -45,10 +47,10 @@ export function SiteHeader() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'rounded-sm px-3 py-1.5 text-[14.5px] transition-colors',
+                  'rounded-full px-4 py-1.5 font-display text-[14.5px] font-semibold transition-colors',
                   active
-                    ? 'bg-accent-soft text-accent-strong'
-                    : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
+                    ? 'bg-pill text-white shadow-[0_2px_0_rgba(168,52,26,0.35)]'
+                    : 'text-fg-muted hover:bg-orange-soft hover:text-fg',
                 )}
               >
                 {label}
@@ -59,13 +61,13 @@ export function SiteHeader() {
 
         <span
           aria-hidden
-          className="ml-auto hidden font-mono text-[11.5px] tracking-[0.08em] text-fg-subtle lg:block"
+          className="ml-auto hidden font-mono text-[11.5px] tracking-[0.08em] text-fg-muted lg:block"
         >
           {`${formatDMS(THAILAND_CENTER.lng, 'lng')} ${formatDMS(THAILAND_CENTER.lat, 'lat')} · WGS84 · TH`}
         </span>
 
         <button
-          className="ml-auto rounded-sm p-2 text-fg-muted hover:bg-surface-2 hover:text-fg md:ml-0 md:hidden"
+          className="ml-auto rounded-full p-2 text-fg-muted hover:bg-orange-soft hover:text-fg md:ml-0 md:hidden"
           onClick={() => setMobileOpen((open) => !open)}
           aria-label={mobileOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
           aria-expanded={mobileOpen}
@@ -75,7 +77,7 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <nav className="border-t border-border bg-surface px-4 py-3 md:hidden" aria-label="นำทางบนมือถือ">
+        <nav className="border-t border-border bg-white px-4 py-3 shadow-lg md:hidden" aria-label="นำทางบนมือถือ">
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ href, label }) => (
               <li key={href}>
@@ -84,10 +86,10 @@ export function SiteHeader() {
                   onClick={() => setMobileOpen(false)}
                   aria-current={isActive(href) ? 'page' : undefined}
                   className={cn(
-                    'block rounded-sm px-3 py-2.5 text-[15px]',
+                    'block rounded-full px-4 py-2.5 font-display text-[15px] font-semibold',
                     isActive(href)
-                      ? 'bg-accent-soft text-accent-strong'
-                      : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
+                      ? 'bg-pill text-white'
+                      : 'text-fg-muted hover:bg-orange-soft hover:text-fg',
                   )}
                 >
                   {label}
@@ -103,34 +105,37 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-background">
+    <footer className="relative mt-20 bg-[#2e8040] text-surface-2 sm:mt-28">
+      {/* hills rise out of the footer, as in the presentation's grassy slides */}
+      <Hills className="absolute inset-x-0 top-0 h-16 -translate-y-[98%] sm:h-24" />
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-10 md:grid-cols-3">
         <div>
-          <p className="font-display text-[19px] font-extrabold text-fg">
-            Siam<span className="text-accent">Atlas</span>
+          <p className="font-display text-[22px] font-bold text-white">
+            Siam<span className="text-orange">Atlas</span>
           </p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-fg-muted">
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-surface-2">
             แผนที่เดินทางของทั้งประเทศจากข้อมูลเปิดที่ตรวจสอบแล้ว — ทุกจุดใช้พิกัดจริง
             ทุกรายการระบุแหล่งที่มา
           </p>
         </div>
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-sky">แหล่งข้อมูล</p>
-          <ul className="mt-3 space-y-2 text-sm text-fg-muted">
+          <p className="font-display text-[14px] font-bold tracking-wide text-orange-strong">แหล่งข้อมูล</p>
+          <ul className="mt-3 space-y-2 text-sm text-surface-2">
             <li>การท่องเที่ยวแห่งประเทศไทย — Open Data Catalog</li>
             <li>Thailand Geography JSON (MIT)</li>
+            <li>ภาพสถานที่จาก Wikimedia Commons (ให้เครดิตรายไฟล์)</li>
             <li>
-              <Link href="/about" className="text-accent hover:underline">
+              <Link href="/about" className="font-medium text-white underline underline-offset-4">
                 แหล่งที่มาและข้อจำกัดฉบับเต็ม
               </Link>
             </li>
           </ul>
         </div>
         <div>
-          <p className="text-[12px] font-semibold uppercase tracking-[0.2em] text-sky">โครงการ</p>
-          <ul className="mt-3 space-y-2 text-sm text-fg-muted">
+          <p className="font-display text-[14px] font-bold tracking-wide text-orange-strong">โครงการ</p>
+          <ul className="mt-3 space-y-2 text-sm text-surface-2">
             <li>
-              <Link href="/api/health" className="hover:text-accent">
+              <Link href="/api/health" className="underline-offset-4 hover:text-white hover:underline">
                 สถานะระบบ
               </Link>
             </li>
@@ -138,7 +143,7 @@ export function SiteFooter() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-border px-4 py-4 text-center text-[11px] leading-relaxed text-fg-subtle sm:px-6">
+      <div className="border-t border-white/25 px-4 py-4 text-center text-[11.5px] leading-relaxed text-surface-2 sm:px-6">
         แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ภาพดาวเทียม Imagery © Esri, Maxar · ขอบเขตประเทศจาก Natural Earth 50m (public domain)
         <br />
         ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่มีฐานข้อมูล ไม่มีบัญชีผู้ใช้ ไม่มี AI

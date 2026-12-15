@@ -1,154 +1,113 @@
 ---
 name: SiamAtlas
-description: Chart of Siam — the site IS a nautical-style working chart of Thailand (ocean-indigo chart field, jade landmass, mango markers, Kanit type)
+description: Sunny Trail — a bright daytime travel look taken from the project presentation (sky gradient, coral pill headings, orange pill buttons, brown text, polaroid cards, grass hills); the map still shows only real data.
 colors:
-  chart-ground: "#0b1526"
-  chart-field: "#0d1830"
-  chart-surface: "#101f3d"
-  chart-surface-2: "#15264a"
-  chart-surface-3: "#1b2f55"
-  mango: "#ffa033"
-  mango-strong: "#ffb35c"
-  mango-soft: "rgba(255, 160, 51, 0.14)"
-  jade: "#2ec4a0"
-  jade-soft: "rgba(46, 196, 160, 0.14)"
-  sky: "#7fd1e8"
-  sky-soft: "rgba(127, 209, 232, 0.14)"
-  coral: "#e8734d"
-  ink: "#f2f5fb"
-  ink-muted: "#a9bdd9"
-  ink-subtle: "#5e7ba6"
-  hairline: "rgba(127, 209, 232, 0.22)"
-  hairline-strong: "rgba(127, 209, 232, 0.42)"
+  sky-top: "#8fd6fb"
+  sky-mid: "#c4eaff"
+  sky-low: "#eaf7ff"
+  horizon-cream: "#fff8ea"
+  surface: "#ffffff"
+  surface-2: "#fff7e8"
+  surface-3: "#ffeccb"
+  kraft-paper: "#f0dcb4"
+  ink: "#5b2c25"
+  ink-muted: "#7a4a40"
+  ink-subtle: "#8a5f55"
+  pill-coral: "#ee6a4b"
+  accent: "#cf4424"
+  accent-strong: "#a8341a"
+  orange: "#ffa010"
+  orange-strong: "#ffb43d"
+  grass: "#6fcb4f"
+  grass-deep: "#2e8040"
+  jade: "#2a8f4e"
+  sky-ink: "#1f78ad"
+  hairline: "rgba(91, 44, 37, 0.16)"
+  hairline-strong: "rgba(91, 44, 37, 0.34)"
 typography:
   display:
-    fontFamily: "Kanit, sans-serif"
-    fontSize: "44px"
+    fontFamily: "Mali, Kanit, sans-serif"
+    fontSize: "42px"
     fontWeight: 700
-    lineHeight: 1.16
-    letterSpacing: "-0.01em"
+    lineHeight: 1.22
   heading:
-    fontFamily: "Kanit, sans-serif"
+    fontFamily: "Mali, Kanit, sans-serif"
     fontSize: "21px"
-    fontWeight: 600
+    fontWeight: 700
   body:
     fontFamily: "Kanit, sans-serif"
     fontSize: "15.5px"
-    fontWeight: 300
+    fontWeight: 400
     lineHeight: 1.7
-  data:
-    fontFamily: "Kanit, sans-serif"
-    fontSize: "14px"
-    fontWeight: 700
-    fontVariantNumeric: tabular-nums
   coordinates:
     fontFamily: "Consolas, monospace"
     fontSize: "11.5px"
-    fontWeight: 400
 rounded:
-  xs: "4px"
-  sm: "6px"
-  md: "10px"
-  lg: "16px"
-spacing:
-  section: "48px"
-  panel: "48px"
+  card: "16px"
+  panel: "24px"
+  pill: "999px"
 components:
-  search-field:
-    backgroundColor: "#f2f5fb"
-    textColor: "#16264f"
-    rounded: "{rounded.md}"
-    height: "48px"
-  search-submit:
-    backgroundColor: "{colors.mango}"
-    textColor: "#16264f"
-    rounded: "0 {rounded.md} {rounded.md} 0"
-    height: "48px"
-  docked-panel:
-    backgroundColor: "{colors.chart-surface}"
+  pill-heading:
+    backgroundColor: "{colors.pill-coral}"
+    textColor: "#ffffff"
+    rounded: "{rounded.pill}"
+  pill-button:
+    backgroundColor: "{colors.orange}"
     textColor: "{colors.ink}"
-    width: "520px"
-    borderTop: "3px solid {colors.mango}"
-  chart-plate:
-    backgroundColor: "#0d1830"
-    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+  polaroid:
+    backgroundColor: "{colors.surface}"
+    padding: "10px 10px 0"
 ---
 
-# SiamAtlas — Chart of Siam
+# SiamAtlas — Sunny Trail
 
-## Overview
-
-The site IS a working nautical-style chart of Thailand. The first viewport is the chart
-itself: ocean-indigo field with a subtle wave texture, degree graticule with REAL tick
-labels (8°N–20°N, 98°E–106°E), the landmass drawn from Natural Earth 50m data (public
-domain) in saturated jade with a mango stroke, and one mango marker per verified place at
-its true coordinates. A docked control panel owns the left edge; a ruled data footline
-spans the bottom. The composition is asymmetric and chart-driven — it refuses the
-centered-hero-plus-card-grid template that reads as machine-made.
+Source of the look: the project presentation "การพัฒนาเว็บไซต์แนะนำสถานที่ท่องเที่ยวไทยด้วย AI"
+(bright sky, coral label pills, orange pills, brown handwritten-style Thai lettering,
+polaroid photos, kraft paper, grass hills). Mood and layout ideas only — all scenery is
+self-drawn SVG (`src/components/scenery/scenery.tsx`); no artwork is copied from the deck.
 
 ## Colors
 
-- Chart fields: `chart-ground` (page), `chart-field` (map), `chart-surface(-2/-3)`
-  (docked panels and plates) — all deep ocean indigo, tinted from the same hue.
-- Accents have three fixed roles: **mango** = primary action + landmass stroke + counts;
-  **jade** = landmass fill + data/positive values; **sky** = secondary data + graticule
-  labels. No other accent may join.
-- Text is blue-tinted ink (`ink`, `ink-muted`, `ink-subtle`) — never neutral gray.
-- Hairlines are sky-alpha (`hairline`, `hairline-strong`) and carry the chart's ruling.
-- Map pages may darken standard OSM tiles via CSS filter (`.map-night`) to sit in the
-  world; OSM attribution is always rendered.
+- Page = a fixed sky gradient (`sky-top` → `horizon-cream`). Cards are white or cream.
+- **Coral** (`pill-coral`) = label pills and active nav, with white **large bold** text only
+  (white on coral is ~3:1). For small coral text/fills use `accent` (≥ 4.5:1).
+- **Orange** = primary action (pill buttons), with brown text. **Grass/jade** = land and
+  positive values. Text is warm brown, never neutral gray or black.
+- Footer is `grass-deep` with cream text (≥ 4.5:1).
 
 ## Typography
 
-- Single family: **Kanit** (owner-selected), weights 300–800.
-- Display: 44px/700, line-height 1.16, key words colored (jade/mango) — never gradient text.
-- Body: 15.5px/300, line-height 1.7.
-- Data (counts, ranks, coordinates): Kanit 600–700 with `tabular-nums`; coordinate
-  readouts use Consolas monospace (real values only).
+- Headings, pills, nav and buttons: **Mali** (rounded hand-lettered Thai), 600–700.
+- Reading text: **Kanit** 400 (300 is too thin on a light page). Coordinates stay monospace.
 
-## Layout
+## Shapes & depth
 
-- The chart is full-viewport on desktop (`100vh - topbar`), docked control panel fixed at
-  520px on the left; below 1024px the panel stacks above a chart of ≥540px height.
-- Graticule + tick labels sit inside the chart space; panel overlaps only the left 520px.
-- Atlas-index rows use dotted leaders (name ····· count · region) — a table reflex, not cards.
-- Section rhythm 48px; more space above headings than below.
+- Everything is round: pills 999px, panels 24px, cards 16px. Shadows are soft and warm
+  (`rgba(80,50,30,.14)`); pills get a 3px "pressed" bottom edge.
+- Place cards are **polaroids**: white border, thick bottom, slight deterministic tilt
+  (`polaroidTilt` in `place-card.tsx`). The picture is the record's real photo when it has
+  one (with credit), otherwise the real-coordinates locator on the Thailand outline.
+- Sources sit on a **kraft-paper** card (`.kraft`).
 
-## Elevation & Depth
+## Scenery
 
-- Elevation = ruled lines + one soft offset shadow per plate (`chart-frame`: sky hairline
-  + inset highlight + `0 18px 44px rgba(0,0,0,.42)`).
-- Sea texture is a repeating wave-line SVG pattern at 7% opacity — material, not
-  decoration; never use glass/blur panels over the chart.
-- Markers carry a 6px drop-shadow glow (functional: visibility on jade land).
+`Sun`, `Cloud` (drifting), `Tree`, `Hills`, `SkyDecor` — decorative, `aria-hidden`,
+pointer-events none. Hills rise out of the footer. Keep scenery to the page edges; never
+behind body text.
 
-## Shapes
+## Map
 
-- Radii: 4–16px; panels and cards moderate, chart edges square.
-- Markers: mango circles with dark ring; every 6th sky (density rhythm); labeled markers
-  9px vs standard 6px. Labels clip-safe: skipped when they would leave the chart field.
-- Compass rose and scale bar (labeled "ประมาณ") are chart furniture, top-right/bottom-right.
-
-## Components
-
-- **Docked panel**: brand row is the site topbar (brand, nav, coordinates readout
-  `100°31′E 15°15′N · WGS84 · TH`); panel = display headline, offer, search, atlas-index.
-- **Search + submit**: joined, light field on dark chart, mango submit; works without JS.
-- **Atlas-index rows**: `01 จังหวัด ····· count region` with mango number, jade count.
-- **Place card**: chart-frame; media slot = jade mini-map of Thailand with mango dot at
-  the record's true coordinates; explicit "ไม่มีพิกัดจากแหล่งข้อมูล" state when absent.
-- **Data footline**: full-width ruled strip `8,634 | 77 | 56 | 2` with mango numerals and
-  attribution — replaces the stat-card row.
+Daylight: sky-blue sea with white wave lines, grass-green land with a cream outline, coral
+and orange markers with white rings, brown labels with a white halo. OSM and satellite tiles
+are shown as-is (no night filter). Graticule values, markers and labels still derive from the
+dataset and its projection.
 
 ## Do's and Don'ts
 
-- **Do** keep every map element real: graticule values, markers, and labels derive from
-  the committed dataset and its projection.
-- **Do** show unknown data as explicit unknown states.
-- **Do** theme browser chrome (selection, caret, scrollbars, focus) from mango/sky.
-- **Don't** add photography or stock imagery — geography is the imagery.
-- **Don't** use gradient text, kickers/eyebrows, section numbers, glass panels, hard
-  offset shadows, or one-sided accent bars — refused by the floor and this build.
-- **Don't** center the hero or reintroduce uniform card grids: composition stays
-  chart-driven and asymmetric.
-- **Don't** switch the typeface: Kanit is the owner's explicit choice.
+- **Do** keep unknown data as explicit unknown states and every map element real.
+- **Do** keep small text brown-on-light; use white text only on large bold coral pills.
+- **Don't** use gradient text, glass panels, or dark surfaces (the old "Chart of Siam" dark
+  theme is retired).
+- **Don't** import raster characters/trees/fences from the presentation — they are
+  third-party assets.

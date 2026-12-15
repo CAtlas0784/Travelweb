@@ -2,42 +2,53 @@
 @import 'tw-animate-css';
 @import 'highlight.js/styles/github-dark.css';
 
-
 /*
- * SiamAtlas — Chart of Siam world.
- * The page IS a nautical-style chart of Thailand: deep ocean indigo, wave
- * texture, jade landmass with mango stroke, degree graticule with real
- * tick labels, a docked control panel, and a ruled data footline.
- * Type: Kanit (user-selected). Gold/crimson accents retired.
+ * SiamAtlas — "Sunny Trail" world (from the project presentation).
+ * A bright daytime sky, coral pill headings, orange pill buttons, dark-brown
+ * text, polaroid photo frames and kraft-paper cards, with self-drawn
+ * clouds / sun / hills / trees as scenery. The map keeps its real data.
+ * Type: Kanit for reading, Mali (rounded, hand-lettered) for headings.
+ *
+ * Contrast notes: white-on-coral is ~3:1, so it is used for LARGE bold
+ * pill headings only. Small text is brown on white/cream/sky.
  */
 @theme {
-  --color-background: #0b1526;
-  --color-surface: #101f3d;
-  --color-surface-2: #15264a;
-  --color-surface-3: #1b2f55;
-  --color-border: rgba(127, 209, 232, 0.22);
-  --color-border-strong: rgba(127, 209, 232, 0.42);
-  --color-fg: #f2f5fb;
-  --color-fg-muted: #a9bdd9;
-  --color-fg-subtle: #5e7ba6;
-  --color-accent: #ffa033;
-  --color-accent-strong: #ffb35c;
-  --color-accent-soft: rgba(255, 160, 51, 0.14);
-  --color-jade: #2ec4a0;
-  --color-jade-soft: rgba(46, 196, 160, 0.14);
-  --color-sky: #7fd1e8;
-  --color-sky-soft: rgba(127, 209, 232, 0.14);
-  --color-coral: #e8734d;
-  --color-coral-soft: rgba(232, 115, 77, 0.14);
-  --color-danger: #e8734d;
-  --color-danger-soft: rgba(232, 115, 77, 0.16);
-  --color-success: #2ec4a0;
-  --color-success-soft: rgba(46, 196, 160, 0.14);
-  --color-warning: #ffc85c;
-  --color-warning-soft: rgba(255, 200, 92, 0.14);
+  --color-background: #dff3ff;
+  --color-surface: #ffffff;
+  --color-surface-2: #fff7e8;
+  --color-surface-3: #ffeccb;
+  --color-field: #ffffff;
+  --color-paper: #f0dcb4;
+  --color-border: rgba(91, 44, 37, 0.16);
+  --color-border-strong: rgba(91, 44, 37, 0.34);
+  --color-fg: #5b2c25;
+  --color-fg-muted: #7a4a40;
+  --color-fg-subtle: #8a5f55;
+  /* accent = readable coral (text on white ≥ 4.5:1, white-on-accent ≥ 4.5:1) */
+  --color-accent: #cf4424;
+  --color-accent-strong: #a8341a;
+  --color-accent-soft: rgba(238, 106, 75, 0.14);
+  --color-pill: #ee6a4b;
+  --color-orange: #ffa010;
+  --color-orange-strong: #ffb43d;
+  --color-orange-soft: rgba(255, 160, 16, 0.18);
+  --color-jade: #2a8f4e;
+  --color-jade-soft: rgba(62, 170, 90, 0.16);
+  --color-grass: #6fcb4f;
+  --color-grass-deep: #3fa04a;
+  --color-sky: #1f78ad;
+  --color-sky-soft: rgba(63, 164, 224, 0.16);
+  --color-coral: #ee6a4b;
+  --color-coral-soft: rgba(238, 106, 75, 0.14);
+  --color-danger: #c23b22;
+  --color-danger-soft: rgba(194, 59, 34, 0.12);
+  --color-success: #2a8f4e;
+  --color-success-soft: rgba(62, 170, 90, 0.16);
+  --color-warning: #a65f00;
+  --color-warning-soft: rgba(255, 160, 16, 0.2);
 
   --font-sans: var(--font-kanit), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-kanit), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-mali), var(--font-kanit), ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Consolas', ui-monospace, monospace;
 
   --radius-xs: 0.25rem;
@@ -81,20 +92,29 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
+/* The sky: deep blue at the top fading to warm cream at the horizon. */
 body {
-  background: var(--color-background);
+  background-color: var(--color-background);
+  background-image: linear-gradient(
+    180deg,
+    #8fd6fb 0%,
+    #c4eaff 30%,
+    #eaf7ff 62%,
+    #fff8ea 100%
+  );
+  background-attachment: fixed;
   color: var(--color-fg);
   font-family: var(--font-sans);
-  font-weight: 300;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(255, 160, 51, 0.35);
-  color: #fff;
+  background: rgba(255, 160, 16, 0.4);
+  color: var(--color-fg);
 }
 
 input,
@@ -103,32 +123,106 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent-strong);
+  outline: 3px solid var(--color-orange);
   outline-offset: 2px;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(127, 209, 232, 0.35) rgba(11, 21, 38, 0.7);
+  scrollbar-color: rgba(91, 44, 37, 0.35) rgba(255, 247, 232, 0.8);
 }
 *::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(127, 209, 232, 0.3);
-  border: 2px solid rgba(11, 21, 38, 0.8);
+  background: rgba(91, 44, 37, 0.3);
+  border: 2px solid rgba(255, 247, 232, 0.9);
   border-radius: 6px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(127, 209, 232, 0.5);
+  background: rgba(91, 44, 37, 0.5);
 }
 *::-webkit-scrollbar-track {
-  background: rgba(11, 21, 38, 0.6);
+  background: rgba(255, 247, 232, 0.8);
 }
 
 .font-display {
   font-family: var(--font-display);
+}
+
+/* ---------- Deck signatures ---------- */
+
+/* Coral pill heading: white rounded lettering on a bubbly coral lozenge
+   (large bold text only — white on coral is ~3:1). */
+.pill-heading {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+  background: var(--color-pill);
+  padding: 0.3em 1.1em 0.4em;
+  border-radius: 999px;
+  text-shadow: 0 1px 0 rgba(120, 40, 20, 0.28);
+  box-shadow: 0 3px 0 rgba(168, 52, 26, 0.35);
+}
+
+/* Orange pill button used for primary actions. */
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-fg);
+  background: var(--color-orange);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(168, 98, 0, 0.45);
+  transition:
+    background-color 0.2s ease,
+    transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.pill-button:hover {
+  background: var(--color-orange-strong);
+}
+
+/* Polaroid: white border, thick bottom edge, soft shadow, slight tilt. */
+.polaroid {
+  background: #fff;
+  padding: 10px 10px 0;
+  border-radius: 6px;
+  box-shadow:
+    0 2px 0 rgba(91, 44, 37, 0.06),
+    0 14px 28px rgba(60, 40, 30, 0.22);
+}
+
+/* Kraft-paper card (slide 8). */
+.kraft {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(rgba(120, 80, 30, 0.1) 1px, transparent 1.4px),
+    radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1.4px);
+  background-size: 14px 14px, 23px 23px;
+  background-position: 0 0, 6px 9px;
+  box-shadow: 0 10px 26px rgba(80, 50, 20, 0.2);
+}
+
+/* Fluffy white cloud drifting in the scenery layers. */
+@keyframes drift {
+  from {
+    transform: translateX(-4%);
+  }
+  to {
+    transform: translateX(4%);
+  }
+}
+.scenery-cloud {
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.scenery-cloud-slow {
+  animation-duration: 28s;
 }
 
 /* ---------- Motion system (2.5D, Canva-smooth) ----------
@@ -246,32 +340,30 @@ textarea {
   }
 }
 
-/* Chart plate: the sea-and-graticule surface the landmass sits on. */
+/* Chart plate: the daytime sea the landmass sits on. */
 .chart-plate {
-  background: #0d1830;
+  background: linear-gradient(180deg, #9fdcfb 0%, #c9ecff 100%);
 }
 
-/* Chart frame: hairline sky rule + soft offset shadow for major plates. */
+/* Chart frame: rounded white card with a soft warm shadow. */
 .chart-frame {
   border: 1px solid var(--color-border);
-  box-shadow:
-    0 1px 0 rgba(127, 209, 232, 0.08) inset,
-    0 18px 44px rgba(0, 0, 0, 0.42);
+  box-shadow: 0 10px 28px rgba(80, 50, 30, 0.14);
 }
 
-/* Dotted-leader rows (atlas index) */
+/* Dotted-leader rows (province index) */
 .dots-leader {
-  border-bottom: 1px dotted rgba(127, 209, 232, 0.4);
+  border-bottom: 2px dotted rgba(91, 44, 37, 0.3);
 }
 
-/* Leaflet in-world styling */
+/* Leaflet in-world styling (daylight tiles — no night inversion) */
 .leaflet-container {
-  background: #0d1830;
+  background: #cfeafb;
   font-family: var(--font-sans);
 }
 .leaflet-control-attribution {
-  background: rgba(11, 21, 38, 0.85) !important;
-  color: var(--color-fg-subtle) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: var(--color-fg-muted) !important;
   font-size: 10px !important;
 }
 .leaflet-control-attribution a {
@@ -282,15 +374,14 @@ textarea {
   color: var(--color-accent) !important;
   border-color: var(--color-border) !important;
 }
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #fff;
+  color: var(--color-fg);
+}
 .siamatlas-marker {
   background: none;
   border: none;
-}
-.map-night .leaflet-tile {
-  filter: invert(1) hue-rotate(185deg) brightness(0.86) contrast(0.92) saturate(0.35);
-}
-.map-night .leaflet-tile-pane {
-  background: #0d1830;
 }
 
 /* Markdown content */
@@ -334,7 +425,7 @@ textarea {
 .message-content code:not(pre code) {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  background: rgba(127, 209, 232, 0.1);
+  background: rgba(255, 160, 16, 0.16);
   border: 1px solid var(--color-border);
   border-radius: 4px;
   padding: 0.1em 0.35em;
@@ -344,7 +435,8 @@ textarea {
   padding: 0.9em 1em;
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
-  background: #0a1428;
+  background: #2d1a17;
+  color: #f7ece6;
   overflow-x: auto;
   font-size: 0.85em;
   line-height: 1.55;
@@ -358,7 +450,9 @@ textarea {
 .message-content blockquote {
   margin: 0.6em 0;
   padding: 0.2em 0.9em;
-  border-left: 3px solid rgba(127, 209, 232, 0.25);
+  background: var(--color-orange-soft);
+  border-radius: var(--radius-md);
+  padding-inline: 1em;
   color: var(--color-fg-muted);
 }
 .message-content table {
@@ -374,5 +468,5 @@ textarea {
   text-align: left;
 }
 .message-content th {
-  background: rgba(127, 209, 232, 0.07);
+  background: var(--color-orange-soft);
 }

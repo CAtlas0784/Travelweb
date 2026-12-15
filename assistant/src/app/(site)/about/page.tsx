@@ -134,8 +134,13 @@ export default async function AboutPage() {
           Explore).
         </li>
         <li>
-          • Map tiles © OpenStreetMap contributors, used under the ODbL/CC-BY-SA attribution
-          terms with low-volume demo traffic.
+          • Map tiles © OpenStreetMap contributors and satellite imagery © Esri, Maxar — used
+          under their attribution terms with low-volume demo traffic.
+        </li>
+        <li>
+          • Place photographs come from Wikimedia Commons by exact-title search; each photo
+          credits its author and license on the place page. Places without a matching file
+          simply have no photo — we never substitute stock or AI-generated imagery.
         </li>
         <li>
           • Search is keyword-based over names, not semantic. Search infrastructure that could

@@ -65,7 +65,7 @@ function chartMarker(color: string): L.DivIcon {
     className: 'siamatlas-marker',
     html:
       `<span style="display:block;width:15px;height:15px;border-radius:50%;background:${color};` +
-      `border:3px solid #0d1830;box-shadow:0 0 0 1px rgba(255,255,255,.3)"></span>`,
+      `border:3px solid #fff;box-shadow:0 2px 6px rgba(60,30,20,.45)"></span>`,
     iconSize: [15, 15],
     iconAnchor: [7.5, 7.5],
   });
@@ -273,12 +273,12 @@ export function HeroMap() {
                 <Marker
                   key={place.id}
                   position={[place.latitude, place.longitude]}
-                  icon={chartMarker('#ffa033')}
+                  icon={chartMarker('#ee6a4b')}
                 >
                   <Popup>
-                    <strong style={{ color: '#f2f5fb' }}>{place.nameTh}</strong>
+                    <strong style={{ color: '#5b2c25' }}>{place.nameTh}</strong>
                     <div style={{ marginTop: 6 }}>
-                      <Link href={`/places/${place.slug}`} style={{ color: '#ffb35c' }}>
+                      <Link href={`/places/${place.slug}`} style={{ color: '#a8341a' }}>
                         เปิดหน้าสถานที่ →
                       </Link>
                     </div>
@@ -311,8 +311,8 @@ export function HeroMap() {
               <path
                 d="M0,13 Q11,6 23,13 T46,13"
                 fill="none"
-                stroke="rgba(127,209,232,.07)"
-                strokeWidth="1.4"
+                stroke="rgba(255,255,255,.55)"
+                strokeWidth="1.6"
               />
             </pattern>
           </defs>
@@ -326,7 +326,7 @@ export function HeroMap() {
           </g>
 
           {/* mid layer: graticule rulers stay put (they are the fixed frame) */}
-          <g stroke="rgba(127,209,232,.12)" strokeWidth="1">
+          <g stroke="rgba(255,255,255,.35)" strokeWidth="1" strokeDasharray="2 7">
             {lngTicks.map((t) => (
               <line key={`lng${t.label}`} x1={t.x} y1={0} x2={t.x} y2={CHART_H} />
             ))}
@@ -334,7 +334,7 @@ export function HeroMap() {
               <line key={`lat${t.label}`} x1={0} y1={t.y} x2={CHART_W} y2={t.y} />
             ))}
           </g>
-          <g fontSize="13" fill="#5e7ba6" fontFamily="Consolas, monospace">
+          <g fontSize="13" fill="#2a6f98" fontFamily="Consolas, monospace">
             {latTicks.map((t) => (
               <text key={`latl${t.label}`} x={CHART_W - 28} y={t.y - 6} textAnchor="end">
                 {t.label}
@@ -355,16 +355,16 @@ export function HeroMap() {
             <g transform={`translate(${GROUP_TX},${GROUP_TY}) scale(${GROUP_SCALE})`}>
               <path
                 d={THAILAND_PATH}
-                fill="#2ec4a0"
-                stroke="#ffa033"
-                strokeWidth="5"
+                fill="#7fd05a"
+                stroke="#fffaf0"
+                strokeWidth="6"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
               />
               <path
                 d={THAILAND_PATH}
                 fill="none"
-                stroke="rgba(127,209,232,.5)"
+                stroke="rgba(63,160,74,.55)"
                 strokeWidth="1.5"
                 vectorEffect="non-scaling-stroke"
                 transform="translate(6,8)"
@@ -384,13 +384,13 @@ export function HeroMap() {
                       cy={p.y}
                       r={isLabeled ? 9 : 6}
                       className="animate-marker-drop transition-[r] duration-200 group-hover:r-[11] group-focus-visible:r-[11]"
-                      fill={index % 6 === 5 ? '#7fd1e8' : '#ffa033'}
-                      stroke="#0d1830"
+                      fill={index % 6 === 5 ? '#ffa010' : '#ee6a4b'}
+                      stroke="#ffffff"
                       strokeWidth="2.5"
                       vectorEffect="non-scaling-stroke"
                       style={{
                         animationDelay: `${Math.min(index, 80) * 24}ms`,
-                        filter: 'drop-shadow(0 0 6px rgba(255,160,51,.5))',
+                        filter: 'drop-shadow(0 2px 3px rgba(80,30,20,.4))',
                       }}
                     >
                       <title>{place.nameTh}</title>
@@ -412,8 +412,8 @@ export function HeroMap() {
                   y={p.y + 5}
                   fontSize="13"
                   fontWeight="600"
-                  fill="#f2f5fb"
-                  style={{ paintOrder: 'stroke', stroke: 'rgba(13,24,48,.85)', strokeWidth: 3 }}
+                  fill="#5b2c25"
+                  style={{ paintOrder: 'stroke', stroke: 'rgba(255,255,255,.92)', strokeWidth: 4 }}
                 >
                   {label}
                 </text>
@@ -423,22 +423,22 @@ export function HeroMap() {
 
           {/* chart furniture — safe margins from the slice-cropped edges */}
           <g transform={`translate(${CHART_W - 190},${120})`} opacity="0.92">
-            <circle r="30" fill="none" stroke="rgba(127,209,232,.4)" strokeWidth="1.5" />
-            <path d="M0,-26 L5,0 L0,26 L-5,0 Z" fill="#ffa033" />
-            <path d="M-26,0 L0,-5 L26,0 L0,5 Z" fill="rgba(127,209,232,.55)" />
-            <text x="-4" y="-32" fontSize="10" fill="#9db4d6" fontFamily="Consolas, monospace">
+            <circle r="30" fill="rgba(255,255,255,.55)" stroke="rgba(91,44,37,.35)" strokeWidth="1.5" />
+            <path d="M0,-26 L5,0 L0,26 L-5,0 Z" fill="#ee6a4b" />
+            <path d="M-26,0 L0,-5 L26,0 L0,5 Z" fill="rgba(91,44,37,.5)" />
+            <text x="-4" y="-36" fontSize="11" fontWeight="700" fill="#5b2c25" fontFamily="Consolas, monospace">
               N
             </text>
           </g>
-          <g transform={`translate(${CHART_W - 330},${CHART_H - 56})`} fontSize="11" fill="#9db4d6" fontFamily="Consolas, monospace">
-            <rect width="100" height="3" fill="#9db4d6" />
-            <rect x="100" width="6" height="3" fill="#9db4d6" />
+          <g transform={`translate(${CHART_W - 330},${CHART_H - 56})`} fontSize="11" fill="#5b2c25" fontFamily="Consolas, monospace">
+            <rect width="100" height="3" fill="#5b2c25" />
+            <rect x="100" width="6" height="3" fill="#5b2c25" />
             <text y="-4">{`0 ··· ${SCALE_KM} km (ประมาณ)`}</text>
           </g>
         </svg>
 
         {/* zoom hint */}
-        <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border bg-background/85 px-4 py-1.5 text-[12px] text-fg-muted">
+        <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border bg-surface/90 px-4 py-1.5 text-[12px] text-fg-muted">
           เลื่อนลูกกลิ้งเพื่อซูมเข้าภาพดาวเทียม
         </div>
       </div>
@@ -447,14 +447,14 @@ export function HeroMap() {
       <button
         type="button"
         onClick={() => setMode((m) => (m === 'chart' ? 'satellite' : 'chart'))}
-        className="absolute right-4 top-4 z-20 rounded-md border border-border bg-background/90 px-3 py-2 text-[12px] font-medium text-fg-muted transition-colors hover:text-accent"
+        className="pill-button absolute right-4 top-4 z-20 px-4 py-2 text-[13px]"
       >
         {mode === 'chart' ? 'ดูภาพดาวเทียม' : 'กลับแผนที่ผัง'}
       </button>
 
       {failed && mode === 'chart' && (
         <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <span className="rounded-md border border-border bg-background/90 px-4 py-2 text-sm text-fg-muted">
+          <span className="rounded-full border border-border bg-surface/95 px-4 py-2 text-sm text-fg-muted">
             แผนที่จะพร้อมใช้เมื่อโหลดข้อมูลสำเร็จ — ลองรีเฟรชภายหลัง
           </span>
         </div>

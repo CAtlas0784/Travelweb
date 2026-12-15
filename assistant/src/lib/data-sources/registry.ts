@@ -39,6 +39,20 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
       'Verified live 2026-11-27 via CKAN package_show; 8,634 attraction records covering all 77 provinces. Fetched at dataset-build time and served from the committed snapshot.',
   },
   {
+    slug: 'wikimedia-commons',
+    name: 'Wikimedia Commons — place photographs',
+    homepageUrl: 'https://commons.wikimedia.org',
+    docsUrl: 'https://commons.wikimedia.org/w/api.php',
+    license: 'CC BY-SA / CC BY / PD (per file)',
+    attribution:
+      'Place photographs via Wikimedia Commons — each image credits its author and license on the place page.',
+    datasetUrl: null,
+    updateFrequency: 'continuous',
+    status: 'active',
+    notes:
+      'Fetched at dataset-build time by exact-title search against each place name; the per-file license travels in the image credit. Places without a relevant file stay imageless.',
+  },
+  {
     slug: 'tat-data-api',
     name: 'TAT Data API (tatdataapi.io)',
     homepageUrl: 'https://tatdataapi.io',

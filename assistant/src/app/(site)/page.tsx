@@ -1,13 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
+  countPlacesWithPhotos,
   getActiveSources,
+  getFeaturedPlaces,
   getPlatformCounts,
   getTopProvinces,
   listPlaces,
 } from '@/lib/data-sources/store';
+import { THEMES } from '@/lib/recommend';
 import { PlaceCard } from '@/components/places/place-card';
 import { HeroMapView } from '@/components/places/hero-map-view';
+import { SkyDecor } from '@/components/scenery/scenery';
 
 export const metadata: Metadata = {
   title: 'SiamAtlas — แผนที่เดินทางทั่วไทย ตรวจแล้วทุกรายการ',
@@ -16,13 +20,15 @@ export const metadata: Metadata = {
 };
 
 /**
- * Homepage — the Chart of Siam: a full-viewport working chart with a docked
- * control panel (offer, search, atlas-index of provinces) and a ruled data
- * footline. No hero-card template: the chart is the structure.
+ * Homepage — "Sunny Trail": a bright daytime sky with drifting clouds, a
+ * friendly panel (offer, search, top provinces) and the real data map in a
+ * white-bordered frame. Grass hills carry the page down into the sources.
  */
 export default async function HomePage() {
   let counts: ReturnType<typeof getPlatformCounts> | null = null;
   let recent: ReturnType<typeof listPlaces> | null = null;
+  let featured: ReturnType<typeof getFeaturedPlaces> = [];
+  let photoCount = 0;
   let topProvinces: ReturnType<typeof getTopProvinces> = [];
   let sources: ReturnType<typeof getActiveSources> = [];
   let setupError: string | null = null;
@@ -30,10 +36,12 @@ export default async function HomePage() {
 
   try {
     counts = getPlatformCounts();
-    recent = listPlaces({ sort: 'newest', pageSize: 4 });
+    recent = listPlaces({ sort: 'relevance', pageSize: 8 });
+    featured = getFeaturedPlaces(8, 1);
+    photoCount = countPlacesWithPhotos();
     topProvinces = getTopProvinces(5);
     sources = getActiveSources();
-    for (const province of topProvinces) {
+    for (const province of getTopProvinces(80)) {
       provinceNames.set(province.slug, province.nameTh);
     }
   } catch (error) {
@@ -42,23 +50,21 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
-      {/* ---------- Chart + docked panel ---------- */}
-      <section className="relative">
-        <div className="chart-plate relative min-h-[540px] lg:h-[calc(100vh-58px)]">
-          <div className="absolute inset-0 lg:left-[520px]">
-            <HeroMapView />
-          </div>
-
-          {/* docked control panel */}
-          <div className="relative z-10 flex flex-col justify-center border-b border-border bg-surface/95 px-6 py-10 sm:px-10 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[520px] lg:border-b-0 lg:border-r lg:px-12 lg:py-0">
-            <h1 className="rise font-display text-[38px] font-bold leading-[1.16] text-fg sm:text-[44px]">
+      {/* ---------- sky + docked panel + framed map ---------- */}
+      <section className="relative overflow-hidden">
+        <SkyDecor />
+        <div className="relative min-h-[540px] lg:h-[calc(100vh-58px)]">
+          {/* docked panel */}
+          <div className="relative z-10 flex flex-col justify-center px-6 py-10 sm:px-10 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[520px] lg:px-12 lg:py-0">
+            <p className="rise pill-heading self-start text-[17px]">ท่องเที่ยวทั่วประเทศไทย</p>
+            <h1 className="rise rise-2 mt-4 font-display text-[36px] font-bold leading-[1.22] text-fg [text-shadow:0_2px_0_#fff,0_0_14px_rgba(255,255,255,0.7)] sm:text-[42px]">
               แผนที่เดินทาง
               <span className="block text-jade">ของทั้งประเทศ</span>
               ตรวจแล้ว<span className="text-accent">ทุกรายการ</span>
             </h1>
             {counts && (
-              <p className="mt-4 text-[15px] leading-relaxed text-fg-muted">
-                <span className="font-semibold tabular-nums text-fg">
+              <p className="rise rise-2 mt-4 rounded-2xl bg-white/70 p-3 text-[15px] leading-relaxed text-fg">
+                <span className="font-semibold tabular-nums">
                   {counts.places.toLocaleString('th-TH')}
                 </span>{' '}
                 สถานที่จริงจากข้อมูลเปิด ททท. — ทุกจุดบนแผนที่ใช้พิกัดจริงจากบันทึกต้นทาง
@@ -66,8 +72,12 @@ export default async function HomePage() {
               </p>
             )}
 
-            <form action="/explore" method="get" className="rise rise-2 mt-6" role="search">
-              <div className="flex items-stretch">
+            <Link href="/recommend" className="pill-button press rise rise-3 mt-5 self-start px-6 py-3 text-[16px]">
+              ✨ ให้เราแนะนำที่เที่ยวให้
+            </Link>
+
+            <form action="/explore" method="get" className="rise rise-3 mt-4" role="search">
+              <div className="flex items-center gap-2 rounded-full border-2 border-white bg-white p-1.5 shadow-[0_8px_20px_rgba(80,50,30,0.16)]">
                 <label htmlFor="home-search" className="sr-only">
                   ค้นหาสถานที่ จังหวัด หรือหมวดหมู่
                 </label>
@@ -76,52 +86,54 @@ export default async function HomePage() {
                   name="search"
                   type="search"
                   placeholder="ค้นหา: น้ำตก, วัด, ตลาดน้ำ, ภูเก็ต…"
-                  className="h-12 w-full min-w-0 rounded-l-md border border-border bg-fg px-4 text-[15px] font-normal text-[#16264f] placeholder:text-fg-subtle focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+                  className="h-11 w-full min-w-0 rounded-full bg-transparent px-4 text-[15px] text-fg placeholder:text-fg-subtle focus:outline-none"
                 />
-                <button
-                  type="submit"
-                  className="h-12 shrink-0 rounded-r-md bg-accent px-6 font-display text-[15px] font-bold text-[#16264f] transition-colors hover:bg-accent-strong"
-                >
+                <button type="submit" className="pill-button press h-11 shrink-0 px-6 text-[15px]">
                   ค้นหา
                 </button>
               </div>
             </form>
 
             {topProvinces.length > 0 && (
-              <div className="rise rise-3 mt-7 hidden lg:block">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky">
-                  ดัชนีจังหวัดที่มีรายการมากที่สุด
+              <div className="rise rise-4 mt-6 hidden rounded-3xl bg-white/85 p-4 shadow-[0_8px_22px_rgba(80,50,30,0.12)] lg:block">
+                <p className="font-display text-[14px] font-bold text-fg">
+                  จังหวัดที่มีรายการมากที่สุด
                 </p>
                 <ul className="mt-1">
                   {topProvinces.map((row, index) => (
-                    <li
-                      key={row.slug}
-                      className="flex items-baseline gap-3 border-b border-border/60 py-2.5 text-[14.5px]"
-                    >
-                      <span className="w-7 font-mono text-[12px] font-bold text-accent">
-                        {String(index + 1).padStart(2, '0')}
+                    <li key={row.slug} className="flex items-center gap-3 py-2 text-[14.5px]">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent font-display text-[13px] font-bold text-white">
+                        {index + 1}
                       </span>
-                      <Link href={`/provinces/${row.slug}`} className="font-medium text-fg hover:text-accent-strong">
+                      <Link
+                        href={`/provinces/${row.slug}`}
+                        className="font-medium text-fg hover:text-accent"
+                      >
                         {row.nameTh}
                       </Link>
                       <span className="dots-leader min-w-[24px] flex-1" />
-                      <span className="font-mono text-[13px] font-bold tabular-nums text-jade">
+                      <span className="font-display text-[14px] font-bold tabular-nums text-jade">
                         {row.count.toLocaleString('th-TH')}
                       </span>
-                      <span className="text-[11px] text-fg-subtle">{row.regionName}</span>
+                      <span className="text-[11.5px] text-fg-muted">{row.regionName}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
           </div>
+
+          {/* real data map, framed like a photo */}
+          <div className="chart-plate relative mx-4 mb-6 h-[440px] overflow-hidden rounded-3xl border-4 border-white shadow-[0_14px_34px_rgba(80,50,30,0.24)] sm:mx-8 lg:absolute lg:inset-y-5 lg:left-[520px] lg:right-5 lg:m-0 lg:h-auto">
+            <HeroMapView />
+          </div>
         </div>
       </section>
 
-      {/* ---------- ruled data footline ---------- */}
+      {/* ---------- data footline ---------- */}
       {setupError ? (
         <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-10">
-          <div className="rounded-md border border-danger/40 bg-danger-soft p-4 text-sm text-danger">
+          <div className="rounded-2xl border border-danger/40 bg-danger-soft p-4 text-sm text-danger">
             <p className="font-semibold">ยังไม่มีข้อมูลในระบบ</p>
             <p className="mt-1 text-fg-muted">{setupError}</p>
             <p className="mt-2 text-xs text-fg-subtle">
@@ -131,55 +143,63 @@ export default async function HomePage() {
         </section>
       ) : (
         counts && (
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-2 border-y border-border bg-background px-5 py-3.5 text-[13px] text-fg-muted sm:px-10">
-            <span>
-              <b className="font-display text-[16px] font-extrabold tabular-nums text-accent">
-                {counts.places.toLocaleString('th-TH')}
-              </b>{' '}
-              สถานที่จริง
-            </span>
-            <span aria-hidden className="text-border-strong">|</span>
-            <span>
-              <b className="font-display text-[16px] font-extrabold tabular-nums text-accent">
-                {counts.provinces.toLocaleString('th-TH')}
-              </b>{' '}
-              จังหวัด
-            </span>
-            <span aria-hidden className="text-border-strong">|</span>
-            <span>
-              <b className="font-display text-[16px] font-extrabold tabular-nums text-accent">
-                {counts.categories.toLocaleString('th-TH')}
-              </b>{' '}
-              หมวดหมู่
-            </span>
-            <span aria-hidden className="text-border-strong">|</span>
-            <span>
-              <b className="font-display text-[16px] font-extrabold tabular-nums text-accent">
-                {counts.sources.toLocaleString('th-TH')}
-              </b>{' '}
-              แหล่งข้อมูล (ททท. Open Data · Natural Earth)
-            </span>
-            <span className="ml-auto hidden font-mono text-[11px] text-fg-subtle md:block">
+          <div className="mx-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-3xl bg-white/85 px-6 py-3.5 text-[13.5px] text-fg-muted shadow-[0_8px_22px_rgba(80,50,30,0.1)] sm:mx-10">
+            <Stat value={counts.places} label="สถานที่จริง" />
+            <Stat value={counts.provinces} label="จังหวัด" />
+            <Stat value={counts.categories} label="หมวดหมู่" />
+            <Stat value={counts.sources} label="แหล่งข้อมูล (ททท. Open Data · Natural Earth)" />
+            <span className="ml-auto hidden font-mono text-[11px] text-fg-muted md:block">
               © OpenStreetMap contributors · Natural Earth 50m (public domain)
             </span>
           </div>
         )
       )}
 
-      {/* ---------- most complete records ---------- */}
-      {!setupError && recent && recent.places.length > 0 && (
-        <section className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-10">
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-[21px] font-semibold text-fg">อัปเดตล่าสุดจากแหล่งข้อมูล</h2>
-            <Link href="/explore?sort=newest" className="text-sm text-accent hover:underline">
-              เรียงตามวันตรวจสอบ →
+      {/* ---------- pick a style: themes lead straight to recommendations ---------- */}
+      {!setupError && (
+        <section className="mx-auto w-full max-w-7xl px-4 pt-14 sm:px-10">
+          <h2 className="pill-heading text-[21px]">อยากไปแบบไหน เลือกได้เลย</h2>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {THEMES.slice(0, 6).map((theme) => (
+              <Link
+                key={theme.id}
+                href={`/recommend?q=${encodeURIComponent(theme.words[0])}`}
+                className="press flex flex-col items-center gap-1 rounded-3xl bg-white px-3 py-5 text-center shadow-[0_8px_20px_rgba(80,50,30,0.12)] hover:bg-orange-soft"
+              >
+                <span className="text-[34px]" aria-hidden>
+                  {theme.emoji}
+                </span>
+                <span className="font-display text-[14.5px] font-bold text-fg">{theme.label}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ---------- recommended places (real photo + full description) ---------- */}
+      {!setupError && (featured.length > 0 || (recent && recent.places.length > 0)) && (
+        <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="pill-heading text-[21px]">
+                {featured.length > 0 ? 'สถานที่แนะนำ มีรูปจริงและข้อมูลครบ' : 'สถานที่ข้อมูลครบที่สุด'}
+              </h2>
+              {photoCount > 0 && (
+                <p className="mt-2 text-sm text-fg-muted">
+                  ตอนนี้มีรูปจริงแล้ว {photoCount.toLocaleString('th-TH')} แห่ง และเพิ่มขึ้นเรื่อย ๆ
+                </p>
+              )}
+            </div>
+            <Link href="/recommend" className="pill-button press px-5 py-2 text-sm">
+              ให้เราเลือกให้ →
             </Link>
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {recent.places.map((place) => (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {(featured.length > 0 ? featured : (recent?.places ?? [])).map((place, index) => (
               <PlaceCard
                 key={place.id}
                 place={place}
+                index={index}
                 provinceName={place.provinceSlug ? (provinceNames.get(place.provinceSlug) ?? null) : null}
               />
             ))}
@@ -187,37 +207,55 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ---------- sources ---------- */}
+      {/* ---------- sources: kraft-paper notes on the grass ---------- */}
       {!setupError && (
-        <section className="border-t border-border bg-surface">
-          <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-10">
-            <h2 className="font-display text-[21px] font-semibold text-fg">แหล่งข้อมูลที่เชื่อมต่อ</h2>
-            <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {sources.map((source) => (
-                <div key={source.slug} className="chart-frame rounded-md bg-surface-2 p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <a
-                      href={source.homepageUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-display font-semibold text-fg hover:text-accent"
+        <section className="relative mt-6">
+          <div>
+            <div className="mx-auto w-full max-w-7xl px-4 pb-8 pt-2 sm:px-10">
+              <div className="kraft rounded-3xl p-6 sm:p-8">
+                <h2 className="pill-heading text-[21px]">แหล่งข้อมูลที่เชื่อมต่อ</h2>
+                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                  {sources.map((source) => (
+                    <div
+                      key={source.slug}
+                      className="rounded-2xl bg-white p-5 shadow-[0_6px_16px_rgba(80,50,30,0.14)]"
                     >
-                      {source.name}
-                    </a>
-                    <span className="rounded-full border border-border bg-background px-2.5 py-0.5 text-[11px] text-jade">
-                      {source.status === 'active' ? 'เชื่อมต่อแล้ว' : 'บันทึกไว้'}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-fg-muted">{source.notes}</p>
-                  <p className="mt-2 text-xs text-fg-subtle">
-                    สิทธิ์ใช้งาน: {source.license} · ความถี่การอัปเดต: {source.updateFrequency}
-                  </p>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <a
+                          href={source.homepageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-display font-bold text-fg hover:text-accent"
+                        >
+                          {source.name}
+                        </a>
+                        <span className="rounded-full bg-jade-soft px-2.5 py-0.5 text-[11.5px] font-medium text-jade">
+                          {source.status === 'active' ? 'เชื่อมต่อแล้ว' : 'บันทึกไว้'}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-fg-muted">{source.notes}</p>
+                      <p className="mt-2 text-xs text-fg-subtle">
+                        สิทธิ์ใช้งาน: {source.license} · ความถี่การอัปเดต: {source.updateFrequency}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </section>
       )}
     </div>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <span>
+      <b className="font-display text-[17px] font-bold tabular-nums text-accent">
+        {value.toLocaleString('th-TH')}
+      </b>{' '}
+      {label}
+    </span>
   );
 }

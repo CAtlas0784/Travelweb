@@ -101,12 +101,11 @@ export function MapDiscovery() {
       ) : places === null ? (
         <Skeleton className="h-[420px] w-full" />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="overflow-hidden rounded-2xl border-4 border-white shadow-[0_10px_28px_rgba(80,50,30,0.18)]">
           <MapContainer
             center={THAILAND_CENTER}
             zoom={DEFAULT_ZOOM}
             scrollWheelZoom
-            className="map-night"
             style={{ height: 420, width: '100%' }}
           >
             <TileLayer
@@ -121,7 +120,7 @@ export function MapDiscovery() {
                   position={[place.latitude, place.longitude]}
                   icon={L.divIcon({
                     className: 'siamatlas-marker',
-                    html: '<span style="display:block;width:12px;height:12px;border-radius:50%;background:#22d3ee;border:2px solid #060a13;box-shadow:0 0 6px rgba(34,211,238,.8)"></span>',
+                    html: '<span style="display:block;width:12px;height:12px;border-radius:50%;background:#ee6a4b;border:2px solid #fff;box-shadow:0 2px 5px rgba(60,30,20,.45)"></span>',
                     iconSize: [12, 12],
                     iconAnchor: [6, 6],
                   })}
@@ -131,7 +130,7 @@ export function MapDiscovery() {
                       <strong>{place.nameTh}</strong>
                       {place.nameEn && <div style={{ fontSize: 12, opacity: 0.75 }}>{place.nameEn}</div>}
                       <div style={{ marginTop: 6 }}>
-                        <Link href={`/places/${place.slug}`} style={{ color: '#0891b2' }}>
+                        <Link href={`/places/${place.slug}`} style={{ color: '#a8341a' }}>
                           Open place page →
                         </Link>
                       </div>
