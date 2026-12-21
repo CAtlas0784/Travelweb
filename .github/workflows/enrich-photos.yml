@@ -4,13 +4,24 @@ name: Enrich places with photos
 # (assistant/scripts/enrich-geo.ts). The job is slow on purpose (Wikimedia
 # throttles clients), resumable, and commits the updated snapshot back so the
 # next deploy picks it up. Each run continues where the last one stopped.
+#
+# Normal mode: one ~5 h run every day.
+# until_noon mode (manual): a single GitHub job is capped at 6 h, so each run
+# re-dispatches the next one until 12:00 Thailand time (or until every place
+# has been processed).
 on:
   schedule:
     - cron: '0 18 * * *' # daily, 01:00 Thailand time
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      until_noon:
+        description: 'Keep chaining runs until 12:00 Thailand time'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
+  actions: write # lets a run dispatch the next one in until_noon mode
 
 concurrency:
   group: enrich-photos
@@ -20,6 +31,9 @@ jobs:
   enrich:
     runs-on: ubuntu-latest
     timeout-minutes: 345
+    env:
+      TZ: Asia/Bangkok
+      UNTIL_NOON: ${{ inputs.until_noon }}
     defaults:
       run:
         working-directory: assistant
@@ -34,8 +48,22 @@ jobs:
 
       - run: npm ci
 
-      - name: Enrich (stops itself before the job time limit)
-        run: npm run data:enrich -- --max-minutes 320
+      - name: Work out this run's time budget
+        id: budget
+        run: |
+          MINS=320
+          if [ "$UNTIL_NOON" = "true" ]; then
+            NOW=$(date +%s)
+            NOON=$(date -d "today 12:00" +%s)
+            if [ "$NOW" -ge "$NOON" ]; then NOON=$(date -d "tomorrow 12:00" +%s); fi
+            LEFT=$(( (NOON - NOW) / 60 ))
+            if [ "$LEFT" -lt "$MINS" ]; then MINS=$LEFT; fi
+            echo "Minutes until noon (Thailand): $LEFT"
+          fi
+          echo "mins=$MINS" >> "$GITHUB_OUTPUT"
+
+      - name: Enrich (stops itself before the time budget ends)
+        run: npm run data:enrich -- --max-minutes "${{ steps.budget.outputs.mins }}"
 
       - name: Commit updated snapshot
         working-directory: .
@@ -50,3 +78,23 @@ jobs:
           git commit -m "data: enrich places with photos and summaries (automated)"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Chain the next run (until_noon mode)
+        if: ${{ inputs.until_noon }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOW=$(date +%s)
+          NOON=$(date -d "today 12:00" +%s)
+          if [ "$NOW" -ge "$NOON" ]; then NOON=$(date -d "tomorrow 12:00" +%s); fi
+          LEFT=$(( (NOON - NOW) / 60 ))
+          PENDING=$(node -e "
+            const z=require('zlib'),fs=require('fs');
+            const d=JSON.parse(z.gunzipSync(fs.readFileSync('src/data/places.json.gz')));
+            console.log(d.places.filter(p=>p.latitude!==null&&!p.geoEnrichedAt).length)")
+          echo "Minutes left until noon: $LEFT; places still to process: $PENDING"
+          if [ "$LEFT" -gt 20 ] && [ "$PENDING" -gt 0 ]; then
+            gh workflow run enrich-photos.yml --ref "${GITHUB_REF_NAME}" -f until_noon=true
+          else
+            echo "Stopping the chain."
+          fi

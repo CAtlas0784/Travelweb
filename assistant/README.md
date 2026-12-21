@@ -17,8 +17,9 @@ rule-based matcher (not an LLM) — see `src/lib/recommend.ts`.
   hidden from lists (`src/lib/data-sources/dedupe.ts`); they stay reachable by their own URL.
 - **Photos and summaries:** the TAT catalog has no photos. Real, freely-licensed photos (with
   author + license credit) and Wikipedia summaries are added from Wikimedia Commons / Wikipedia by
-  geo-search around each place's coordinates. **Coverage is partial** — only well-known places
-  have photos on Wikimedia, so most places still show a locator map instead. A photo that ends up
+  geo-search around each place's coordinates. **Coverage is partial** — as of 2026-12-21 about a quarter
+  of places (~2,000 of 8,634 records) have a photo and ~650 a Wikipedia summary; the rest show a
+  locator map instead. A photo that ends up
   attached to several unrelated places is removed (`image-clean.ts`): no photo beats a wrong one.
 - **Stack:** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 ·
   shadcn-style components · Zod · Vitest · Playwright · Leaflet/OpenStreetMap.
@@ -96,7 +97,8 @@ See [docs/deployment.md](docs/deployment.md) for the full guide and free-tier no
 
 ## Known limitations
 
-- Most places have no photo (the open dataset has none; Wikimedia covers only notable places).
+- About three quarters of places still have no photo (the open dataset has none; Wikimedia covers
+  mainly notable places). A photo can still appear on two nearby places (within 3 km).
 - The dataset is an open-data snapshot and can be out of date; newly opened venues (cafés, new
   attractions) are not included.
 - `/recommend` matches stated preferences against existing records; it does not generate text.

@@ -134,24 +134,27 @@ export default async function PlacePage({ params }: PlacePageProps) {
       {/* ---------- photo gallery (real, freely-licensed photos with credit) ---------- */}
       {detail.images.length > 0 && (
         <section className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6" aria-label="รูปสถานที่">
+          {/* One equal-width column per photo (max 3) so a row never leaves a gap. */}
           <div
             className={
               detail.images.length === 1
-                ? 'mx-auto grid max-w-3xl gap-4'
-                : 'grid gap-4 sm:grid-cols-3'
+                ? 'mx-auto grid max-w-2xl gap-4'
+                : detail.images.length === 2
+                  ? 'grid gap-4 sm:grid-cols-2'
+                  : 'grid gap-4 sm:grid-cols-3'
             }
           >
             {detail.images.slice(0, 3).map((image, i) => (
               <figure
                 key={image.url}
-                className={`polaroid pb-3 ${i === 0 && detail.images.length > 1 ? 'sm:col-span-2' : ''}`}
+                className="polaroid pb-3"
                 style={{ transform: `rotate(${[-1.2, 1.4, -0.8][i] ?? 0}deg)` }}
               >
                 <img
                   src={image.url}
                   alt={image.alt ?? detail.nameTh}
                   loading={i === 0 ? 'eager' : 'lazy'}
-                  className="h-72 w-full rounded-[3px] object-cover sm:h-96"
+                  className="aspect-[4/3] w-full rounded-[3px] object-cover"
                 />
                 {image.credit && (
                   <figcaption className="mt-2 px-1 text-[11px] leading-snug text-fg-subtle">
