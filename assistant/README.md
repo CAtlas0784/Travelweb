@@ -64,8 +64,8 @@ node --import tsx scripts/prune-images.ts   # drop photos whose file does not na
 
 ### Automated photo enrichment
 
-`.github/workflows/enrich-photos.yml` runs `npm run data:enrich` on GitHub every day (about
-5 hours per run, resumable) and commits the updated `places.json.gz` back, which triggers a
+`.github/workflows/enrich-photos.yml` runs `npm run data:enrich` on GitHub every night from
+00:00 to 12:00 Thailand time (GitHub caps one job at 6 hours, so each run starts the next; resumable) and commits the updated `places.json.gz` back, which triggers a
 Vercel deploy. Wikimedia throttles anonymous clients, so progress is slow by design; if a run
 finds nothing new it commits nothing. Disable it from the repository's Actions tab.
 
