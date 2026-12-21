@@ -1,0 +1,162 @@
+/**
+ * Shared helpers for the Wikimedia enrichment scripts (read-only public APIs):
+ * a polite JSON fetcher, Commons file metadata, and the relevance test that
+ * decides whether a photo really shows a given place.
+ */
+
+import geo from '../src/data/geo.json';
+import type { PlaceRecord } from '../src/lib/data-sources/types';
+
+// Province names and administrative words say WHERE a place is, not WHICH place it is.
+const LOCATION_WORDS = [
+  ...(geo as { provinces: Array<{ nameTh: string }> }).provinces.map((p) => p.nameTh),
+  'จังหวัด', 'อำเภอ', 'เมือง', 'กรุงเทพมหานคร', 'พิพิธภัณฑสถานแห่งชาติ', 'สถานแห่งชาติ',
+].sort((a, b) => b.length - a.length);
+
+export const UA = 'SiamAtlas-dataset-builder/1.0 (educational portfolio; read-only enrichment)';
+// Wikimedia throttles anonymous clients hard (429 + retry-after): pause before every call.
+export const CALL_GAP_MS = 1100;
+
+export const COMMONS = 'https://commons.wikimedia.org/w/api.php';
+export const wikiApi = (lang: string) => `https://${lang}.wikipedia.org/w/api.php`;
+
+const GENERIC_TH = [
+  'อุทยานแห่งชาติ', 'วนอุทยาน', 'เขตรักษาพันธุ์สัตว์ป่า', 'ท่าอากาศยาน', 'พระราชวัง', 'พระตำหนัก',
+  'สวนสัตว์', 'พิพิธภัณฑ์', 'น้ำตก', 'วัด', 'ตลาด', 'หาด', 'เกาะ', 'ถ้ำ', 'ชุมชน', 'บ้าน', 'สวน',
+  'ศูนย์', 'โครงการ', 'เขื่อน', 'อ่างเก็บน้ำ', 'ภูเขา', 'เขา', 'ภู', 'อุทยาน',
+];
+const GENERIC_EN = new Set([
+  'national', 'park', 'forest', 'waterfall', 'temple', 'wat', 'community', 'district', 'beach',
+  'island', 'market', 'dam', 'shrine', 'airport', 'the', 'and', 'city', 'province', 'thailand',
+  'view', 'of', 'museum', 'center', 'centre', 'garden', 'farm', 'resort', 'cave', 'mountain',
+  'ko', 'khao', 'ban', 'house', 'old', 'new', 'royal', 'project', 'zoo',
+]);
+
+export type Json = Record<string, any>;
+
+export const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** Thai name without generic leading words ("น้ำตกเอราวัณ" -> "เอราวัณ"). */
+export function thDistinct(name: string): string {
+  let out = norm(name).replace(/[()（）"'“”]/g, ' ').replace(/\s+/g, ' ').trim();
+  for (let i = 0; i < 2; i++) {
+    for (const g of GENERIC_TH) {
+      if (out.startsWith(g) && out.length - g.length >= 2) out = out.slice(g.length).trim();
+    }
+  }
+  return out;
+}
+
+/** Distinctive English words of a name (generic words like "park" removed). */
+export function enTokens(name: string | null): string[] {
+  if (!name) return [];
+  return norm(name)
+    .replace(/[^a-z0-9\u0e00-\u0e7f ]/g, ' ')
+    .split(' ')
+    .filter((t) => t.length >= 3 && !GENERIC_EN.has(t));
+}
+
+export function stripHtml(html: string | undefined): string {
+  return (html ?? '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+}
+
+export async function api(base: string, params: Record<string, string>): Promise<Json> {
+  const url = `${base}?${new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params })}`;
+  for (let attempt = 0; attempt <= 6; attempt++) {
+    await new Promise((r) => setTimeout(r, CALL_GAP_MS));
+    const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(25_000) });
+    if (res.status === 429 || res.status === 503) {
+      const ra = Number(res.headers.get('retry-after'));
+      await new Promise((r) => setTimeout(r, ((Number.isFinite(ra) && ra > 0 ? ra : 2 ** attempt * 1.5) + 1) * 1000));
+      continue;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as Json;
+  }
+  throw new Error('rate limited');
+}
+
+export interface FileInfo {
+  title: string;
+  url: string;
+  width: number;
+  height: number;
+  mime: string;
+  license: string;
+  artist: string;
+  desc: string;
+  /** Commons categories, object name — used only for the relevance test. */
+  context: string;
+}
+
+export async function fileInfos(titles: string[]): Promise<Map<string, FileInfo>> {
+  const out = new Map<string, FileInfo>();
+  if (titles.length === 0) return out;
+  const body = await api(COMMONS, {
+    action: 'query',
+    titles: titles.join('|'),
+    prop: 'imageinfo',
+    iiprop: 'url|mime|size|extmetadata',
+    iiurlwidth: '800',
+  });
+  for (const page of (body.query?.pages ?? []) as Json[]) {
+    const info = page.imageinfo?.[0];
+    if (!info?.thumburl) continue;
+    const meta = info.extmetadata ?? {};
+    out.set(page.title as string, {
+      title: page.title,
+      url: info.thumburl,
+      width: info.width ?? 0,
+      height: info.height ?? 0,
+      mime: info.mime ?? '',
+      license: stripHtml(meta.LicenseShortName?.value) || '',
+      artist: stripHtml(meta.Artist?.value) || 'Wikimedia Commons contributor',
+      desc: stripHtml(meta.ImageDescription?.value),
+      context: `${stripHtml(meta.Categories?.value).replace(/\|/g, ' ')} ${stripHtml(meta.ObjectName?.value)}`,
+    });
+  }
+  return out;
+}
+
+const EN_LOCATION_WORDS = new Set(
+  (geo as { provinces: Array<{ nameEn: string }> }).provinces.flatMap((p) =>
+    p.nameEn.toLowerCase().split(/[\s-]+/).filter((w) => w.length >= 3),
+  ),
+);
+
+// A place type named in the record must also appear in the photo's text: a
+// "Pata Zoo" photo has to say zoo, not show the Pata department store.
+const TYPE_WORDS: Array<{ en: string; th: string }> = [
+  { en: 'museum', th: 'พิพิธภัณฑ์' },
+  { en: 'zoo', th: 'สวนสัตว์' },
+  { en: 'waterfall', th: 'น้ำตก' },
+  { en: 'cave', th: 'ถ้ำ' },
+  { en: 'market', th: 'ตลาด' },
+  { en: 'dam', th: 'เขื่อน' },
+];
+
+/**
+ * Does this file's own text (title, description, categories, object name)
+ * name the place? A photo merely geotagged nearby is NOT enough — that is how
+ * an energy-drink photo ended up on a museum — and neither is a photo that only
+ * shares the province name or lacks the place type (museum, zoo, waterfall...).
+ */
+export function photoMentionsPlace(f: FileInfo, place: Pick<PlaceRecord, 'nameTh' | 'nameEn'>): boolean {
+  const text = norm(`${f.title.replace(/^File:/, '')} ${f.desc} ${f.context}`);
+  const nameEn = norm(place.nameEn ?? '');
+  const nameThNorm = norm(place.nameTh);
+
+  for (const type of TYPE_WORDS) {
+    const named = nameEn.split(/[^a-z]+/).includes(type.en) || nameThNorm.includes(type.th);
+    if (named && !text.includes(type.en) && !text.includes(type.th)) return false;
+  }
+
+  let distinct = thDistinct(place.nameTh);
+  for (const word of LOCATION_WORDS) distinct = distinct.split(word).join(' ');
+  distinct = distinct.replace(/\s+/g, ' ').trim();
+  if (distinct.length >= 3 && text.includes(distinct)) return true;
+  if (nameThNorm.length >= 4 && text.includes(nameThNorm)) return true;
+
+  const tokens = enTokens(place.nameEn).filter((t) => !EN_LOCATION_WORDS.has(t));
+  return tokens.length > 0 && tokens.every((t) => text.includes(t));
+}

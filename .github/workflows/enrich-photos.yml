@@ -5,19 +5,19 @@ name: Enrich places with photos
 # throttles clients), resumable, and commits the updated snapshot back so the
 # next deploy picks it up. Each run continues where the last one stopped.
 #
-# Normal mode: one ~5 h run every day.
-# until_noon mode (manual): a single GitHub job is capped at 6 h, so each run
-# re-dispatches the next one until 12:00 Thailand time (or until every place
-# has been processed).
+# Every night the schedule starts at 00:00 Thailand time and keeps working until
+# 12:00 Thailand time. A single GitHub job is capped at 6 h, so each run
+# re-dispatches the next one (about 3 runs per night) until noon or until every
+# place has been processed. A manual run with until_noon=false does one ~5 h pass.
 on:
   schedule:
-    - cron: '0 18 * * *' # daily, 01:00 Thailand time
+    - cron: '0 17 * * *' # daily, 00:00 Thailand time (UTC+7)
   workflow_dispatch:
     inputs:
       until_noon:
         description: 'Keep chaining runs until 12:00 Thailand time'
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -33,7 +33,8 @@ jobs:
     timeout-minutes: 345
     env:
       TZ: Asia/Bangkok
-      UNTIL_NOON: ${{ inputs.until_noon }}
+      # scheduled runs always chain until noon; manual runs follow the input
+      UNTIL_NOON: ${{ github.event_name == 'schedule' || inputs.until_noon }}
     defaults:
       run:
         working-directory: assistant
@@ -80,7 +81,7 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Chain the next run (until_noon mode)
-        if: ${{ inputs.until_noon }}
+        if: ${{ env.UNTIL_NOON == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

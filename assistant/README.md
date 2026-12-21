@@ -19,8 +19,10 @@ rule-based matcher (not an LLM) — see `src/lib/recommend.ts`.
   author + license credit) and Wikipedia summaries are added from Wikimedia Commons / Wikipedia by
   geo-search around each place's coordinates. **Coverage is partial** — as of 2026-12-21 about a quarter
   of places (~2,000 of 8,634 records) have a photo and ~650 a Wikipedia summary; the rest show a
-  locator map instead. A photo that ends up
-  attached to several unrelated places is removed (`image-clean.ts`): no photo beats a wrong one.
+  locator map instead. A photo is kept only if
+  the file itself (title, description, Commons categories) names the place — being geotagged nearby
+  is not enough — and a photo attached to several unrelated places is removed (`image-clean.ts`):
+  no photo beats a wrong one. `scripts/prune-images.ts` re-checks existing photos against this rule.
 - **Stack:** Next.js 16 (App Router) · React 19 · TypeScript strict · Tailwind CSS v4 ·
   shadcn-style components · Zod · Vitest · Playwright · Leaflet/OpenStreetMap.
 
@@ -57,6 +59,7 @@ npm run data:refresh                 # download + normalize TAT + geography data
 npm run data:enrich                  # add Wikimedia photos + Wikipedia summaries (slow, resumable)
 npm run data:enrich -- --sample 20   # dry run on 20 random places, writes nothing
 node --import tsx scripts/clean-images.ts   # drop photos shared by unrelated places
+node --import tsx scripts/prune-images.ts   # drop photos whose file does not name the place (slow, ~10 min)
 ```
 
 ### Automated photo enrichment
