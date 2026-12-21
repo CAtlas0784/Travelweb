@@ -71,12 +71,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git show HEAD:assistant/src/data/places.json.gz > "$RUNNER_TEMP/before.gz"
+          STATS=$(node assistant/scripts/photo-stats.mjs "$RUNNER_TEMP/before.gz" assistant/src/data/places.json.gz)
+          echo "### Photo enrichment" >> "$GITHUB_STEP_SUMMARY"
+          echo "$STATS" >> "$GITHUB_STEP_SUMMARY"
+          echo "$STATS"
           git add assistant/src/data/places.json.gz
           if git diff --cached --quiet; then
             echo "No new photos or summaries this run."
             exit 0
           fi
-          git commit -m "data: enrich places with photos and summaries (automated)"
+          git commit -m "data: enrich places with photos and summaries ($STATS)"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
