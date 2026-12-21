@@ -90,6 +90,12 @@ self-drawn SVG (`src/components/scenery/scenery.tsx`); no artwork is copied from
   one (with credit), otherwise the real-coordinates locator on the Thailand outline.
 - Sources sit on a **kraft-paper** card (`.kraft`).
 
+## Logo
+
+A coral map pin with a sun at its centre, on a sky tile with green hills
+(`src/app/icon.svg` = favicon, `src/app/apple-icon.png`, and the `LogoMark`
+component in `src/components/brand/logo-mark.tsx` shown beside the wordmark).
+
 ## Scenery
 
 `Sun`, `Cloud` (drifting), `Tree`, `Hills`, `SkyDecor` — decorative, `aria-hidden`,

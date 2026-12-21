@@ -8,6 +8,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { LogoMark } from '@/components/brand/logo-mark';
 import { Hills } from '@/components/scenery/scenery';
 import { formatDMS, THAILAND_CENTER } from '@/lib/geo/thailand';
 import { cn } from '@/lib/utils';
@@ -32,7 +33,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 h-[58px] border-b-2 border-white/70 bg-white/80 backdrop-blur-md">
       <div className="flex h-full items-center gap-6 px-5 sm:px-10">
-        <Link href="/" className="flex shrink-0 items-baseline" aria-label="SiamAtlas หน้าแรก">
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="SiamAtlas หน้าแรก">
+          <LogoMark id="hdr" className="h-9 w-9 drop-shadow-[0_2px_3px_rgba(80,50,30,0.25)]" />
           <span className="font-display text-[22px] font-bold text-fg">
             Siam<span className="text-accent">Atlas</span>
           </span>
@@ -47,7 +49,7 @@ export function SiteHeader() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'rounded-full px-4 py-1.5 font-display text-[14.5px] font-semibold transition-colors',
+                  'whitespace-nowrap rounded-full px-4 py-1.5 font-display text-[14.5px] font-semibold transition-colors',
                   active
                     ? 'bg-pill text-white shadow-[0_2px_0_rgba(168,52,26,0.35)]'
                     : 'text-fg-muted hover:bg-orange-soft hover:text-fg',
