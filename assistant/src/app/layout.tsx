@@ -19,7 +19,7 @@ const mali = Mali({
 
 export const metadata: Metadata = {
   title: {
-    default: 'SiamAtlas — แผนที่เดินทางทั่วไทย ตรวจแล้วทุกรายการ',
+    default: 'SiamAtlas วางแผนเที่ยวไทยตามงบ ครบในหน้าเดียว',
     template: '%s · SiamAtlas',
   },
   description:

@@ -7,6 +7,7 @@ import {
   THAILAND_VIEWBOX,
   projectPoint,
 } from '@/lib/geo/thailand';
+import { entryFeeText } from '@/lib/trip/fees';
 import { thumb } from '@/lib/images';
 import type { PlaceRecord } from '@/lib/data-sources/types';
 
@@ -48,6 +49,7 @@ export function PlaceCard({
     : null;
   const photo = place.images?.[0] ?? null;
   const tilt = polaroidTilt(place.slug);
+  const fee = entryFeeText(place.admissionRaw);
 
   return (
     <div
@@ -109,9 +111,9 @@ export function PlaceCard({
             <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-[12px] text-fg-muted">
               <span className="sr-only">ขอบเขต: {THAILAND_ATTRIBUTION}</span>
               {place.districtNameTh && <span>{place.districtNameTh}</span>}
-              {place.admissionRaw && (
+              {fee && (
                 <span className="rounded-full bg-orange-soft px-2 py-0.5 text-fg">
-                  {place.admissionRaw.slice(0, 26)}
+                  {fee.slice(0, 26)}
                 </span>
               )}
             </div>

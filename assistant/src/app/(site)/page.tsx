@@ -5,23 +5,28 @@ import {
   getActiveSources,
   getFeaturedPlaces,
   getPlatformCounts,
-  getTopProvinces,
+  getProvinceList,
   listPlaces,
 } from '@/lib/data-sources/store';
+import { getUpcomingEvents } from '@/lib/data-sources/events-store';
+import { EventRow } from '@/components/events/event-card';
 import { THEMES } from '@/lib/recommend';
 import { PlaceCard } from '@/components/places/place-card';
 import { HeroMapView } from '@/components/places/hero-map-view';
 import { SkyDecor } from '@/components/scenery/scenery';
 
 export const metadata: Metadata = {
-  title: 'SiamAtlas — แผนที่เดินทางทั่วไทย ตรวจแล้วทุกรายการ',
+  title: { absolute: 'SiamAtlas วางแผนเที่ยวไทยตามงบ ครบในหน้าเดียว' },
   description:
-    'แผนที่เดินทางของทั้งประเทศ — สถานที่จริงหลายพันแห่งจากข้อมูลเปิด ททท. ทุกจุดใช้พิกัดจริง ระบุแหล่งที่มา วันตรวจสอบ และสิทธิ์การใช้งาน',
+    'บอกจังหวัด วัน และงบ ได้แผนเที่ยวรายวันพร้อมที่พัก งานเทศกาลที่ตรงวัน และงบรวม จากข้อมูลจริงทั่ว 77 จังหวัด',
 };
+
+// Events and "in N days" depend on today's date: rebuild the page hourly.
+export const revalidate = 3600;
 
 /**
  * Homepage — "Sunny Trail": a bright daytime sky with drifting clouds, a
- * friendly panel (offer, search, top provinces) and the real data map in a
+ * friendly panel (offer, search, upcoming events) and the real data map in a
  * white-bordered frame. Grass hills carry the page down into the sources.
  */
 export default async function HomePage() {
@@ -29,19 +34,18 @@ export default async function HomePage() {
   let recent: ReturnType<typeof listPlaces> | null = null;
   let featured: ReturnType<typeof getFeaturedPlaces> = [];
   let photoCount = 0;
-  let topProvinces: ReturnType<typeof getTopProvinces> = [];
   let sources: ReturnType<typeof getActiveSources> = [];
   let setupError: string | null = null;
   const provinceNames = new Map<string, string>();
+  const events = getUpcomingEvents({ limit: 4 });
 
   try {
     counts = getPlatformCounts();
     recent = listPlaces({ sort: 'relevance', pageSize: 8 });
     featured = getFeaturedPlaces(8, 1);
     photoCount = countPlacesWithPhotos();
-    topProvinces = getTopProvinces(5);
     sources = getActiveSources();
-    for (const province of getTopProvinces(80)) {
+    for (const province of getProvinceList()) {
       provinceNames.set(province.slug, province.nameTh);
     }
   } catch (error) {
@@ -56,25 +60,32 @@ export default async function HomePage() {
         <div className="relative lg:grid lg:min-h-[calc(100vh-58px)] lg:grid-cols-[500px_1fr] lg:items-stretch">
           {/* docked panel */}
           <div className="relative z-10 flex flex-col justify-center px-6 py-10 sm:px-10 lg:py-6">
-            <p className="rise pill-heading self-start text-[17px]">ท่องเที่ยวทั่วประเทศไทย</p>
-            <h1 className="rise rise-2 mt-4 font-display text-[36px] font-bold leading-[1.55] text-fg [text-shadow:0_2px_0_#fff,0_0_14px_rgba(255,255,255,0.7)] sm:text-[42px]">
-              แผนที่เดินทาง
-              <span className="block text-jade">ของทั้งประเทศ</span>
-              ตรวจแล้ว<span className="text-accent">ทุกรายการ</span>
+            <h1 className="rise font-display text-[36px] font-bold leading-[1.55] text-fg [text-shadow:0_2px_0_#fff,0_0_14px_rgba(255,255,255,0.7)] sm:text-[42px]">
+              บอกงบกับวันว่าง
+              <span className="block text-jade">ได้ทริปทั่วไทย</span>
+              <span className="text-accent">ครบในหน้าเดียว</span>
             </h1>
             {counts && (
               <p className="rise rise-2 mt-4 rounded-2xl bg-white/70 p-3 text-[15px] leading-relaxed text-fg">
                 <span className="font-semibold tabular-nums">
                   {counts.places.toLocaleString('th-TH')}
                 </span>{' '}
-                สถานที่จริงจากข้อมูลเปิด ททท. — ทุกจุดบนแผนที่ใช้พิกัดจริงจากบันทึกต้นทาง
-                ระบุแหล่งที่มา วันตรวจสอบ และสิทธิ์การใช้งาน
+                ที่เที่ยว พร้อมที่พัก งานเทศกาลที่กำลังจะมา และงบรวมที่คิดให้เสร็จ
+                ทุกอย่างมาจากข้อมูลจริงที่กดดูที่มาได้
               </p>
             )}
 
-            <Link href="/recommend" className="pill-button press rise rise-3 mt-5 self-start px-6 py-3 text-[16px]">
-              ✨ ให้เราแนะนำที่เที่ยวให้
-            </Link>
+            <div className="rise rise-3 mt-5 flex flex-wrap items-center gap-4">
+              <Link href="/plan" className="pill-button press px-7 py-3 text-[18px]">
+                วางแผนทริป
+              </Link>
+              <Link
+                href="/recommend"
+                className="font-display text-[15px] font-semibold text-accent underline-offset-4 hover:underline"
+              >
+                ยังไม่รู้จะไปไหน ให้เราแนะนำ
+              </Link>
+            </div>
 
             <form action="/explore" method="get" className="rise rise-3 mt-4" role="search">
               <div className="flex items-center gap-2 rounded-full border-2 border-white bg-white p-1.5 shadow-[0_8px_20px_rgba(80,50,30,0.16)]">
@@ -94,29 +105,21 @@ export default async function HomePage() {
               </div>
             </form>
 
-            {topProvinces.length > 0 && (
-              <div className="rise rise-4 mt-6 hidden rounded-3xl bg-white/85 p-4 shadow-[0_8px_22px_rgba(80,50,30,0.12)] lg:block">
-                <p className="font-display text-[14px] font-bold text-fg">
-                  จังหวัดที่มีรายการมากที่สุด
-                </p>
-                <ul className="mt-1">
-                  {topProvinces.map((row, index) => (
-                    <li key={row.slug} className="flex items-center gap-3 py-2 text-[14.5px]">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-accent font-display text-[13px] font-bold text-white">
-                        {index + 1}
-                      </span>
-                      <Link
-                        href={`/provinces/${row.slug}`}
-                        className="font-medium text-fg hover:text-accent"
-                      >
-                        {row.nameTh}
-                      </Link>
-                      <span className="dots-leader min-w-[24px] flex-1" />
-                      <span className="font-display text-[14px] font-bold tabular-nums text-jade">
-                        {row.count.toLocaleString('th-TH')}
-                      </span>
-                      <span className="text-[11.5px] text-fg-muted">{row.regionName}</span>
-                    </li>
+            {events.length > 0 && (
+              <div className="rise rise-4 mt-6 rounded-3xl bg-white/85 p-4 shadow-[0_8px_22px_rgba(80,50,30,0.12)]">
+                <div className="flex items-baseline justify-between">
+                  <p className="font-display text-[15px] font-bold text-fg">งานที่กำลังจะมา</p>
+                  <Link href="/events" className="text-[13px] font-medium text-accent hover:underline">
+                    ดูทั้งหมด →
+                  </Link>
+                </div>
+                <ul className="mt-2 divide-y divide-border">
+                  {events.map((event) => (
+                    <EventRow
+                      key={event.id}
+                      event={event}
+                      provinceName={provinceNames.get(event.provinceSlug) ?? ''}
+                    />
                   ))}
                 </ul>
               </div>

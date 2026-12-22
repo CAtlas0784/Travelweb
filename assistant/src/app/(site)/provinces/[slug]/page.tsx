@@ -2,8 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProvinceBySlug, listPlaces } from '@/lib/data-sources/store';
+import { getRecurringEvents, getUpcomingEvents } from '@/lib/data-sources/events-store';
+import { EventCard, RecurringRow } from '@/components/events/event-card';
+import { todayInThailand } from '@/lib/dates';
 import { Card, Badge } from '@/components/ui/primitives';
 import { PlaceCard } from '@/components/places/place-card';
+
+export const revalidate = 3600;
 
 interface ProvincePageProps {
   params: Promise<{ slug: string }>;
@@ -15,8 +20,8 @@ export async function generateMetadata({ params }: ProvincePageProps): Promise<M
     const data = getProvinceBySlug(slug);
     if (!data) return { title: 'Province not found' };
     return {
-      title: `${data.province.nameEn} province — places & guides`,
-      description: `Discover verified places in ${data.province.nameEn} (${data.province.nameTh}), ${data.region?.nameEn ?? ''} region.`,
+      title: `ที่เที่ยว${data.province.nameTh} งานเทศกาล และที่พัก`,
+      description: `ที่เที่ยวใน${data.province.nameTh} (${data.province.nameEn}) ${data.placeCount.toLocaleString('th-TH')} แห่ง พร้อมงานที่กำลังจะมาและแผนที่`,
     };
   } catch {
     return { title: 'Province' };
@@ -29,7 +34,10 @@ export default async function ProvincePage({ params }: ProvincePageProps) {
   if (!data) notFound();
 
   const { province, region, districts, placeCount } = data;
-  const listing = placeCount > 0 ? listPlaces({ provinceSlug: slug, sort: 'name', pageSize: 24 }) : null;
+  const listing = placeCount > 0 ? listPlaces({ provinceSlug: slug, sort: 'relevance', pageSize: 24 }) : null;
+  const events = getUpcomingEvents({ provinceSlug: slug, limit: 6 });
+  const month = Number(todayInThailand().slice(5, 7));
+  const yearly = getRecurringEvents([month, (month % 12) + 1, ((month + 1) % 12) + 1], slug, 6);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
@@ -57,6 +65,26 @@ export default async function ProvincePage({ params }: ProvincePageProps) {
           </Link>
         )}
       </header>
+
+      {(events.length > 0 || yearly.length > 0) && (
+        <section className="mt-8">
+          <h2 className="font-display text-[19px] font-bold text-fg">งานใน{province.nameTh}ช่วงนี้</h2>
+          {events.length > 0 && (
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              {events.map((event) => (
+                <EventCard key={event.id} event={event} provinceName={province.nameTh} />
+              ))}
+            </div>
+          )}
+          {yearly.length > 0 && (
+            <ul className="mt-4 grid gap-2 md:grid-cols-2">
+              {yearly.map((event) => (
+                <RecurringRow key={event.id} event={event} provinceName={province.nameTh} />
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section className="mt-8">
         <h2 className="font-semibold">Districts ({districts.length})</h2>

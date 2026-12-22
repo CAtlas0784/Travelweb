@@ -161,3 +161,71 @@ export interface SourceProvider {
   readonly kind: 'geo' | 'places';
   load(context?: ProviderContext): Promise<ProviderResult>;
 }
+
+// ---------------------------------------------------------------------------
+// Events (src/data/events.json + events-curated.json)
+// ---------------------------------------------------------------------------
+
+export type EventKind = 'countdown' | 'festival' | 'flower' | 'food' | 'sport' | 'art' | 'other';
+
+/** An event with a published date for this edition. */
+export interface EventRecord {
+  id: string;
+  nameTh: string;
+  provinceSlug: string;
+  /** YYYY-MM-DD, inclusive, Thailand time. */
+  start: string;
+  end: string;
+  venue: string | null;
+  kind: EventKind;
+  /** Page the date was read from. */
+  url: string;
+  sourceName: string;
+  /** true/false only when the source says so; null = unknown. */
+  free: boolean | null;
+  descriptionTh: string | null;
+  checkedAt: string;
+}
+
+/** Held in several past years; this year's date is NOT known. */
+export interface RecurringEvent {
+  id: string;
+  nameTh: string;
+  provinceSlug: string;
+  month: number;
+  years: number[];
+  lastStart: string;
+  lastEnd: string;
+  venue: string | null;
+  kind: EventKind;
+}
+
+export interface EventsSnapshot {
+  generatedAt: string;
+  sourceUpdated: string | null;
+  dated: EventRecord[];
+  recurring: RecurringEvent[];
+}
+
+// ---------------------------------------------------------------------------
+// Stays (src/data/stays.json.gz)
+// ---------------------------------------------------------------------------
+
+export interface StayRecord {
+  id: string;
+  nameTh: string;
+  typeTh: string | null;
+  provinceSlug: string;
+  districtTh: string | null;
+  lat: number | null;
+  lng: number | null;
+  /** Reference price range per room per night (baht), low / high season. */
+  low: number;
+  high: number;
+  rooms: number | null;
+  star: number | null;
+  phone: string | null;
+  website: string | null;
+  /** When TAT last updated the record (YYYY-MM-DD). */
+  updated: string;
+}

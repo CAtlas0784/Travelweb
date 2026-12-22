@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Chart topbar: brand, navigation, and a truthful coordinates readout.
+ * Site header (brand + navigation) and footer.
  */
 
 import * as React from 'react';
@@ -10,14 +10,14 @@ import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { LogoMark } from '@/components/brand/logo-mark';
 import { Hills } from '@/components/scenery/scenery';
-import { formatDMS, THAILAND_CENTER } from '@/lib/geo/thailand';
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
+  { href: '/plan', label: 'วางแผนทริป' },
+  { href: '/events', label: 'งานเทศกาล' },
+  { href: '/stays', label: 'ที่พัก' },
   { href: '/recommend', label: 'แนะนำให้' },
   { href: '/explore', label: 'สำรวจ' },
-  { href: '/regions', label: 'ภูมิภาค' },
-  { href: '/categories', label: 'หมวดหมู่' },
   { href: '/map', label: 'แผนที่' },
   { href: '/about', label: 'เกี่ยวกับ' },
 ] as const;
@@ -40,7 +40,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="นำทางหลัก">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="นำทางหลัก">
           {NAV_ITEMS.map(({ href, label }) => {
             const active = isActive(href);
             return (
@@ -61,15 +61,8 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <span
-          aria-hidden
-          className="ml-auto hidden font-mono text-[11.5px] tracking-[0.08em] text-fg-muted lg:block"
-        >
-          {`${formatDMS(THAILAND_CENTER.lng, 'lng')} ${formatDMS(THAILAND_CENTER.lat, 'lat')} · WGS84 · TH`}
-        </span>
-
         <button
-          className="ml-auto rounded-full p-2 text-fg-muted hover:bg-orange-soft hover:text-fg md:ml-0 md:hidden"
+          className="ml-auto rounded-full p-2 text-fg-muted hover:bg-orange-soft hover:text-fg lg:hidden"
           onClick={() => setMobileOpen((open) => !open)}
           aria-label={mobileOpen ? 'ปิดเมนู' : 'เปิดเมนู'}
           aria-expanded={mobileOpen}
@@ -79,7 +72,7 @@ export function SiteHeader() {
       </div>
 
       {mobileOpen && (
-        <nav className="border-t border-border bg-white px-4 py-3 shadow-lg md:hidden" aria-label="นำทางบนมือถือ">
+        <nav className="border-t border-border bg-white px-4 py-3 shadow-lg lg:hidden" aria-label="นำทางบนมือถือ">
           <ul className="space-y-1">
             {NAV_ITEMS.map(({ href, label }) => (
               <li key={href}>
@@ -139,6 +132,16 @@ export function SiteFooter() {
             <li>
               <Link href="/api/health" className="underline-offset-4 hover:text-white hover:underline">
                 สถานะระบบ
+              </Link>
+            </li>
+            <li>
+              <Link href="/regions" className="underline-offset-4 hover:text-white hover:underline">
+                ที่เที่ยวตามภูมิภาค
+              </Link>
+            </li>
+            <li>
+              <Link href="/categories" className="underline-offset-4 hover:text-white hover:underline">
+                ที่เที่ยวตามหมวดหมู่
               </Link>
             </li>
             <li>ข้อมูลที่ไม่รู้แสดงว่าไม่รู้ — ไม่มีการเดาค่าใด ๆ</li>

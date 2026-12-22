@@ -7,6 +7,10 @@ import { Card, Badge, Separator } from '@/components/ui/primitives';
 import { PlaceCard } from '@/components/places/place-card';
 import { PlaceMapView } from '@/components/places/place-map-view';
 import { Markdown } from '@/components/content/markdown';
+import { thumb } from '@/lib/images';
+import { entryFeeText } from '@/lib/trip/fees';
+import { getStaysNear } from '@/lib/data-sources/stays-store';
+import { StayRow } from '@/components/stays/stay-card';
 import { formatDate } from '@/lib/utils';
 
 interface PlacePageProps {
@@ -39,6 +43,10 @@ export default async function PlacePage({ params }: PlacePageProps) {
   const { province, region, categories, source, related } = detail;
   const description = detail.descriptionTh ?? detail.descriptionEn ?? '';
   const nearby = getNearbyPlaces(detail, 6);
+  const stays =
+    detail.latitude !== null && detail.longitude !== null
+      ? getStaysNear({ lat: detail.latitude, lng: detail.longitude, radiusKm: 20, limit: 4 })
+      : [];
   const hasCoords = detail.latitude !== null && detail.longitude !== null;
 
   return (
@@ -151,7 +159,7 @@ export default async function PlacePage({ params }: PlacePageProps) {
                 style={{ transform: `rotate(${[-1.2, 1.4, -0.8][i] ?? 0}deg)` }}
               >
                 <img
-                  src={image.url}
+                  src={thumb(image.url, detail.images.length === 1 ? 960 : 500)}
                   alt={image.alt ?? detail.nameTh}
                   loading={i === 0 ? 'eager' : 'lazy'}
                   className="aspect-[4/3] w-full rounded-[3px] object-cover"
@@ -221,7 +229,7 @@ export default async function PlacePage({ params }: PlacePageProps) {
               </div>
               <div className="flex gap-3">
                 <dt className="w-32 shrink-0 text-fg-subtle">ค่าเข้า</dt>
-                <dd className="text-fg-muted">{detail.admissionRaw ?? 'ไม่ระบุ — ตรวจสอบกับสถานที่'}</dd>
+                <dd className="text-fg-muted">{entryFeeText(detail.admissionRaw) ?? 'ไม่ระบุ — ตรวจสอบกับสถานที่'}</dd>
               </div>
               <div className="flex gap-3">
                 <dt className="w-32 shrink-0 text-fg-subtle">พิกัด</dt>
@@ -285,6 +293,18 @@ export default async function PlacePage({ params }: PlacePageProps) {
                       {n.distanceKm.toLocaleString('th-TH')} กม.
                     </span>
                   </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {stays.length > 0 && (
+            <Card className="p-5">
+              <h2 className="font-display text-[16px] font-semibold text-fg">ที่พักใกล้ที่นี่</h2>
+              <p className="mt-1.5 text-xs text-fg-subtle">ช่วงราคาอ้างอิงจาก ททท. ไม่ใช่ราคาจองวันนี้</p>
+              <ul className="mt-2 divide-y divide-border">
+                {stays.map((stay) => (
+                  <StayRow key={stay.id} stay={stay} />
                 ))}
               </ul>
             </Card>

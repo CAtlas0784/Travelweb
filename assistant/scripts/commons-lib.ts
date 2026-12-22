@@ -32,6 +32,8 @@ const GENERIC_EN = new Set([
   'ko', 'khao', 'ban', 'house', 'old', 'new', 'royal', 'project', 'zoo',
 ]);
 
+// Wikimedia responses are loosely shaped; every field is checked where it is read.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Json = Record<string, any>;
 
 export const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
