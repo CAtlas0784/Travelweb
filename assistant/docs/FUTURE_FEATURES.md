@@ -1,6 +1,6 @@
 # Future Features (documented, deliberately NOT implemented)
 
-This version of the platform is database-free, auth-free, and AI-free by design. The items
+This version of the platform is database-free and auth-free by design. The items
 below are recorded so they can be added later without redesigning the architecture. Each notes
 the integration boundary that already exists.
 
@@ -35,6 +35,13 @@ the integration boundary that already exists.
 - **Additional countries** — geo hierarchy already includes a `countries` concept in the
   dataset pipeline; province-scoped queries are the main thing to generalize.
 
-## AI (deferred by direction)
-- A future assistant would consume the same normalized records through the store's public
-  query functions. No AI code, keys, or dependencies exist in this version.
+## AI
+- Shipped (December 2026): the trip helper on `/plan` — see `docs/AI_COST.md`.
+- **Automatic event discovery** — today new events are added by hand to `events-curated.json`.
+  A scheduled job could ask DeepSeek's web search for next month's events and open a pull
+  request for a person to check. Needs the API key as a GitHub secret.
+
+## Trip planning
+- **Road distances and travel time** — plans use straight-line distance; a routing service
+  (OSRM, Google Routes) would give real driving time.
+- **Live room prices and booking** — needs a partner API (Agoda, Booking.com affiliate).

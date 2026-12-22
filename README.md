@@ -3,9 +3,9 @@
 This repository contains one active product and an archived predecessor.
 
 ```
-├── assistant/   ← ACTIVE: SiamAtlas — Thailand discovery platform (Next.js)
-│     Nationwide place discovery from verified open data, with a photo-pin
-│     map, a "recommend me a place" page, and Wikimedia photo enrichment.
+├── assistant/   ← ACTIVE: SiamAtlas — Thailand trip planner (Next.js)
+│     Plans a Thailand trip from dates and a budget: daily plan, stay,
+│     festivals and total cost. Live at https://siamatlas.vercel.app
 │     See assistant/README.md for setup, tests, and Vercel deployment.
 │
 └── legacy/      ← ARCHIVED: โครงงาน Ai แนะนำสถานที่ท่องเที่ยวจังหวัดอุทัยธานี

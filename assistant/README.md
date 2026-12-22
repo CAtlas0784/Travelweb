@@ -1,24 +1,29 @@
-# SiamAtlas — Thailand Discovery Platform
+# SiamAtlas — plan a Thailand trip that fits your budget
 
-A nationwide discovery website for places across Thailand, powered by verified open data.
-Places, categories, regions, and provinces are normalized from independent sources into one
-interface — with per-record source attribution — and shown in a bright, friendly "Sunny Trail"
-look taken from the project presentation (sky gradient, coral pill headings, orange pill buttons,
-polaroid place cards).
+**https://siamatlas.vercel.app**
 
-**Architecture (deliberate):** no database, no SQL, no user accounts, no generative AI. The data
-layer is a provider pipeline that writes a committed snapshot; the app reads it in memory.
-Designed to deploy on Vercel's free tier. The "recommend me a place" feature is a transparent,
-rule-based matcher (not an LLM) — see `src/lib/recommend.ts`.
+Say where, when and how much; get a finished trip: a day-by-day plan, a stay, the festivals on
+those dates, and a total budget, on one page you can send to friends as a link. Search engines
+answer one question at a time — this hands over the assembled trip, with a source for every fact.
+
+**Architecture (deliberate):** no database and no user accounts. A provider pipeline writes
+committed snapshots that the app reads in memory, and a trip lives entirely in its URL. Runs on
+Vercel's free tier. An optional AI helper (DeepSeek) can rearrange a plan among real places; it
+cannot add places or do the budget, and the site works fully without it.
 
 - **Data:** about 8,200 distinct places across all 77 Thai provinces (Tourism Authority of
   Thailand Open Data Catalog, "Open Data Common" license) + the full administrative hierarchy
   from thailand-geography-data (MIT). Records that list the same place twice are detected and
   hidden from lists (`src/lib/data-sources/dedupe.ts`); they stay reachable by their own URL.
+- **Stays:** 8,764 open properties from TAT's accommodation catalog with a reference price range
+  (what each property reported, not a live rate).
+- **Events:** dated events with a link to the page each date was read from, plus ~200 yearly
+  events from TAT's 20,000-activity history, labelled as unconfirmed. **Not a live feed:** new
+  events are added to `src/data/events-curated.json` by hand.
 - **Photos and summaries:** the TAT catalog has no photos. Real, freely-licensed photos (with
   author + license credit) and Wikipedia summaries are added from Wikimedia Commons / Wikipedia by
-  geo-search around each place's coordinates. **Coverage is partial** — as of 2026-12-21 about a quarter
-  of places (~2,000 of 8,634 records) have a photo and ~650 a Wikipedia summary; the rest show a
+  geo-search around each place's coordinates. **Coverage is partial** — as of 2026-12-22, 1,060
+  of 8,634 records have a photo and ~650 a Wikipedia summary; the rest show a
   locator map instead. A photo is kept only if
   the file itself (title, description, Commons categories) names the place — being geotagged nearby
   is not enough — and a photo attached to several unrelated places is removed (`image-clean.ts`):
@@ -30,8 +35,11 @@ rule-based matcher (not an LLM) — see `src/lib/recommend.ts`.
 
 | Route | Purpose |
 |---|---|
-| `/` | Homepage: real map with photo pins and a preview card, theme picker, recommended places (real photo + full description), source cards |
-| `/recommend` | "Tell us what you like" — free-text request (themes, province, region) → matching real places with the reasons they matched |
+| `/` | Homepage: plan button, upcoming events, map of every place (more pins as you zoom), themes |
+| `/plan` | **Trip planner**: province, dates, people, budget, styles → daily plan, map, stay, events, budget; swap or remove stops; share, save, print; optional AI helper |
+| `/events` | Upcoming events with a countdown, by month and province; finished ones disappear on their own |
+| `/stays` | Stays by province and price, or near the visitor (location asked on click, rounded, never stored) |
+| `/recommend` | "Tell us what you like" — free-text request → matching real places with the reasons they matched |
 | `/explore` | Place listing with keyword search, category/region/province filters, sorting, pagination |
 | `/places/[slug]` | Detail page: photo gallery with credits, description, Wikipedia summary (when matched), practical info, coordinates, **source attribution**, nearby places |
 | `/regions` | Region → province overview with place counts |
@@ -41,8 +49,8 @@ rule-based matcher (not an LLM) — see `src/lib/recommend.ts`.
 | `/map` | Leaflet map of records with coordinates (OSM tiles, attributed) |
 | `/about` | How it works, data sources, licenses, known limitations |
 
-Public API: `GET /api/places`, `/api/places/[slug]`, `/api/featured`, `/api/categories`,
-`/api/regions`, `/api/provinces`, `/api/search`, `/api/sources`, `/api/health`.
+Public API: `GET /api/places`, `/api/places/[slug]`, `/api/featured`, `/api/map-points`, `/api/categories`,
+`/api/regions`, `/api/provinces`, `/api/search`, `/api/sources`, `/api/health`; `POST /api/stays/near`, `/api/trip-ai`.
 
 ## Quick start
 
@@ -56,6 +64,8 @@ no services. To rebuild or enrich the snapshot:
 
 ```bash
 npm run data:refresh                 # download + normalize TAT + geography datasets (~2 min)
+npm run data:stays                   # rebuild accommodation (~1 min)
+npm run data:events                  # rebuild the events history (~1 min)
 npm run data:enrich                  # add Wikimedia photos + Wikipedia summaries (slow, resumable)
 npm run data:enrich -- --sample 20   # dry run on 20 random places, writes nothing
 node --import tsx scripts/clean-images.ts   # drop photos shared by unrelated places
@@ -69,11 +79,21 @@ node --import tsx scripts/prune-images.ts   # drop photos whose file does not na
 Vercel deploy. Wikimedia throttles anonymous clients, so progress is slow by design; if a run
 finds nothing new it commits nothing. Disable it from the repository's Actions tab.
 
+## AI trip helper (optional)
+
+Copy `.env.example` to `.env.local` and set `DEEPSEEK_API_KEY`; in production set it in Vercel.
+Without a key the helper is simply hidden. Limits (`AI_DAILY_PER_USER`, presentation code
+`AI_DEMO_CODE`, …), the safeguards and the cost per request are in [docs/AI_COST.md](docs/AI_COST.md).
+
+```bash
+npm run ai:check     # 8 real requests: prints tokens and baht per request
+```
+
 ## Tests
 
 ```bash
 npm run build       # production build first (e2e runs against it)
-npm run test        # Vitest: normalizers, provider pipeline, store queries, dedupe
+npm run test        # Vitest: normalizers, provider pipeline, store queries, dedupe, events, planner, budget, AI safeguards
 npm run test:e2e    # Playwright: pages, filters, attribution, APIs (desktop + mobile)
 npx tsc --noEmit    # strict typecheck
 npm run lint        # ESLint
@@ -81,7 +101,7 @@ npm run lint        # ESLint
 
 ## Deploying to Vercel
 
-Import the repository into Vercel — no environment variables are required. The snapshot ships
+Import the repository into Vercel — no environment variables are required (the AI helper needs one). The snapshot ships
 with the deployment; runtime uses no writable filesystem, no background jobs, and no paid
 services. Photos are loaded by visitors' browsers directly from Wikimedia (hotlinked), which can
 be slow or throttled under heavy traffic; mirroring them into the app is a future improvement.
@@ -89,6 +109,8 @@ See [docs/deployment.md](docs/deployment.md) for the full guide and free-tier no
 
 ## Documentation
 
+- [docs/AI_COST.md](docs/AI_COST.md) — AI helper: tokens, cost, safeguards, settings
+- [docs/PRESENTATION_QA.md](docs/PRESENTATION_QA.md) — how this differs from Google, demo script (Thai)
 - [DESIGN.md](DESIGN.md) — the "Sunny Trail" visual system (colors, type, shapes, scenery)
 - [docs/PROJECT_RESTRUCTURE.md](docs/PROJECT_RESTRUCTURE.md) — audit + migration from the
   database-backed architecture (and [PROJECT_DIRECTION_AUDIT.md](docs/PROJECT_DIRECTION_AUDIT.md)
@@ -96,14 +118,17 @@ See [docs/deployment.md](docs/deployment.md) for the full guide and free-tier no
 - [docs/architecture.md](docs/architecture.md) — provider layer, snapshot store, rendering
 - [docs/data-sources.md](docs/data-sources.md) — sources, licensing, refresh process
 - [docs/deployment.md](docs/deployment.md) — local setup + Vercel
-- [docs/FUTURE_FEATURES.md](docs/FUTURE_FEATURES.md) — accounts, database, admin, AI chat (documented, not implemented)
+- [docs/FUTURE_FEATURES.md](docs/FUTURE_FEATURES.md) — accounts, database, live prices, automatic event discovery (documented, not implemented)
 
 ## Known limitations
 
-- About three quarters of places still have no photo (the open dataset has none; Wikimedia covers
+- Most places still have no photo (the open dataset has none; Wikimedia covers
   mainly notable places). A photo can still appear on two nearby places (within 3 km).
 - The dataset is an open-data snapshot and can be out of date; newly opened venues (cafés, new
   attractions) are not included.
+- Stay prices are reference ranges; there is no live availability or booking.
+- Events are not a live feed; check the linked page before travelling.
+- Distances in a plan are straight-line; roads are longer.
 - `/recommend` matches stated preferences against existing records; it does not generate text.
 
 ## Honesty policy

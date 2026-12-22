@@ -12,10 +12,10 @@ test.describe('homepage', () => {
   test('renders nationwide stats from the real dataset', async ({ page }) => {
     await page.goto('/');
     await waitForHydration(page);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('แผนที่เดินทาง');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('ได้ทริปทั่วไทย');
     // Real counts from the snapshot — the exact figure is dataset-dependent,
     // so assert the shape rather than a hardcoded number.
-    await expect(page.getByText(/แห่ง/).first()).toBeVisible();
+    await expect(page.getByText(/ที่เที่ยว/).first()).toBeVisible();
     await expect(page.getByText(/จังหวัด/).first()).toBeVisible();
   });
 
@@ -147,5 +147,43 @@ test.describe('responsive', () => {
     await page.getByLabel('เปิดเมนู').click();
     await page.getByRole('navigation', { name: 'นำทางบนมือถือ' }).getByRole('link', { name: 'แผนที่' }).click();
     await expect(page).toHaveURL(/\/map/);
+  });
+});
+
+test.describe('trip planner', () => {
+  test('homepage leads to a full plan with a budget, and the shared link reopens it', async ({ page, context }) => {
+    await page.goto('/');
+    await waitForHydration(page);
+    await page.getByRole('main').getByRole('link', { name: 'วางแผนทริป' }).click();
+    await expect(page).toHaveURL(/\/plan$/);
+    await page.getByLabel('ไปจังหวัดไหน').selectOption('chiang-mai');
+    await page.getByLabel('งบรวมทุกคน (บาท)').fill('9000');
+    await page.getByRole('button', { name: 'จัดทริปให้เลย' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('ทริปเชียงใหม่');
+    await expect(page.getByRole('heading', { name: /วันที่ 1/ })).toBeVisible();
+    const budget = page.getByRole('region', { name: 'งบประมาณ' });
+    await expect(budget).toContainText('บาท');
+
+    // Removing a stop rewrites the URL into the full, shareable form.
+    const stops = page.locator('ol > li');
+    const before = await stops.count();
+    await page.getByRole('link', { name: /^เอา .* ออก$/ }).first().click();
+    await expect(stops).toHaveCount(before - 1);
+    const total = await budget.innerText();
+    const copy = await context.newPage();
+    await copy.goto(page.url());
+    await expect(copy.locator('ol > li')).toHaveCount(before - 1);
+    expect(await copy.getByRole('region', { name: 'งบประมาณ' }).innerText()).toBe(total);
+  });
+
+  test('events link into a plan for that province', async ({ page }) => {
+    await page.goto('/events');
+    await page.getByRole('link', { name: 'จัดทริปไปงานนี้' }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('ทริป');
+  });
+
+  test('stays filter by province and price', async ({ page }) => {
+    await page.goto('/stays?province=krabi&max=1000');
+    await expect(page.getByRole('heading', { name: /พบ .* แห่งในกระบี่/ })).toBeVisible();
   });
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { EventRow } from '@/components/events/event-card';
 import { SkyDecor } from '@/components/scenery/scenery';
+import { AiHelper, DemoUnlock } from '@/components/trip/ai-helper';
 import { BudgetCard } from '@/components/trip/budget-card';
 import { PlanActions, SavedPlans } from '@/components/trip/plan-actions';
 import { PlanDayCard } from '@/components/trip/plan-day-card';
@@ -50,6 +51,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
           <p className="mb-6 mt-1 max-w-2xl text-[16px] leading-relaxed text-fg-muted">
             บอกจังหวัด วัน งบ และสไตล์ที่ชอบ แล้วรับแผนรายวันพร้อมที่พัก งานที่ตรงวัน และงบรวม
           </p>
+          <DemoUnlock />
           <TripForm provinces={provincesSorted} trip={null} dates={defaultDates(today)} today={today} />
           <SavedPlans />
           <section className="mt-10 max-w-2xl">
@@ -99,6 +101,11 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
               stay={stay && stay.lat !== null && stay.lng !== null ? { name: stay.nameTh, lat: stay.lat, lng: stay.lng } : null}
             />
           </div>
+          <AiHelper
+            key={tripHref(plan.trip)}
+            href={tripHref(plan.trip)}
+            placeNames={Object.fromEntries(plan.days.flatMap((d) => d.stops.map((s) => [s.place.slug, s.place.nameTh])))}
+          />
           {plan.days.map((day, index) => (
             <PlanDayCard key={day.date} plan={plan} dayIndex={index} />
           ))}

@@ -79,3 +79,19 @@ written and the places snapshot honestly reports `providerError` in its stats (t
 "no places yet" rather than stale or fabricated content). Commit the refreshed snapshots and
 redeploy to update the site; a scheduled refresh (Vercel Cron / GitHub Action) is documented
 in FUTURE_FEATURES.md, not required by the current cadence.
+
+## Stays and events (added December 2026)
+
+```bash
+npm run data:stays    # → src/data/stays.json.gz  (~470 KB)
+npm run data:events   # → src/data/events.json    (~95 KB)
+```
+
+- **Stays**: `ACC_STATUS` 1 is open, 2 temporarily closed, 3 and 4 are records TAT marked as
+  duplicates (read from their remarks). Kept: status 1, updated since 2024, rate ≥ 150 baht.
+- **Events**: the TAT file was last refreshed in June 2026 and held only 6 activities still to
+  come, so most dated events are in `src/data/events-curated.json`, entered by hand. Every
+  entry needs `url` (the page the date was read from) and `checkedAt`. Do not add an event
+  whose date you could not read on a page.
+- **Yearly events** (held in ≥ 3 years, last in 2025 or later) show a month only.
+

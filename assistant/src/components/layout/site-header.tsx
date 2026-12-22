@@ -109,8 +109,8 @@ export function SiteFooter() {
             Siam<span className="text-orange">Atlas</span>
           </p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-surface-2">
-            แผนที่เดินทางของทั้งประเทศจากข้อมูลเปิดที่ตรวจสอบแล้ว — ทุกจุดใช้พิกัดจริง
-            ทุกรายการระบุแหล่งที่มา
+            บอกงบกับวันว่าง ได้ทริปทั่วไทยพร้อมที่พัก งานเทศกาล และงบรวม
+            จากข้อมูลจริงที่กดดูที่มาได้
           </p>
         </div>
         <div>
@@ -151,7 +151,7 @@ export function SiteFooter() {
       <div className="border-t border-white/25 px-4 py-4 text-center text-[11.5px] leading-relaxed text-surface-2 sm:px-6">
         แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ภาพดาวเทียม Imagery © Esri, Maxar · ขอบเขตประเทศจาก Natural Earth 50m (public domain)
         <br />
-        ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่มีฐานข้อมูล ไม่มีบัญชีผู้ใช้ ไม่มี AI
+        ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่ต้องสมัครสมาชิก · AI ใช้ช่วยเรียงแผนทริปเท่านั้น ไม่ได้แต่งข้อมูลสถานที่
       </div>
     </footer>
   );

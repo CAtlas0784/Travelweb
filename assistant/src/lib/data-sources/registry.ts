@@ -39,6 +39,32 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
       'Verified live 2026-11-27 via CKAN package_show; 8,634 attraction records covering all 77 provinces. Fetched at dataset-build time and served from the committed snapshot.',
   },
   {
+    slug: 'tat-accommodation',
+    name: 'TAT Open Data Catalog — Accommodation',
+    homepageUrl: 'https://datacatalog.tat.or.th',
+    docsUrl: 'https://datacatalog.tat.or.th/dataset/accommodation',
+    license: 'Open Data Common',
+    attribution: 'Tourism Authority of Thailand (TAT) Open Data Catalog, dataset "accommodation" (Open Data Common).',
+    datasetUrl: 'https://datacatalog.tat.or.th/dataset/accommodation',
+    updateFrequency: 'irregular (last: June 2026)',
+    status: 'active',
+    notes:
+      'Open properties updated since 2024 with a price range. Prices are what each property reported to TAT, not live rates.',
+  },
+  {
+    slug: 'tat-activities',
+    name: 'TAT Open Data Catalog — Tourism Activities, plus linked news pages',
+    homepageUrl: 'https://datacatalog.tat.or.th',
+    docsUrl: 'https://datacatalog.tat.or.th/dataset/tourismactivity',
+    license: 'Open Data Common',
+    attribution: 'Tourism Authority of Thailand (TAT) Open Data Catalog, dataset "tourismactivity" (Open Data Common).',
+    datasetUrl: 'https://datacatalog.tat.or.th/dataset/tourismactivity',
+    updateFrequency: 'irregular (last: June 2026)',
+    status: 'active',
+    notes:
+      'Yearly events come from this history. Dates of upcoming events were mostly read by hand from the page linked on each event card.',
+  },
+  {
     slug: 'wikimedia-commons',
     name: 'Wikimedia Commons — place photographs',
     homepageUrl: 'https://commons.wikimedia.org',

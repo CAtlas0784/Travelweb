@@ -4,9 +4,9 @@ import { getSnapshotMeta, getAllSources } from '@/lib/data-sources/store';
 import { Card, Badge, Separator } from '@/components/ui/primitives';
 
 export const metadata: Metadata = {
-  title: 'About & data sources',
+  title: 'เกี่ยวกับเว็บและแหล่งข้อมูล',
   description:
-    'How SiamAtlas works, where the data comes from, licensing and attribution, and current limitations.',
+    'SiamAtlas ทำงานอย่างไร ข้อมูลมาจากไหน สิทธิ์การใช้งาน และข้อจำกัดที่ควรรู้',
 };
 
 export default async function AboutPage() {
@@ -21,35 +21,30 @@ export default async function AboutPage() {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight">About SiamAtlas</h1>
-      <p className="mt-4 text-base leading-relaxed text-fg-muted">
-        SiamAtlas is a nationwide discovery website for places across Thailand — attractions,
-        natural sites, cultural locations, and activities. It aggregates information from
-        independent, verified open-data sources and presents it through one normalized interface,
-        with the origin, license, and limitations of every record preserved.
+      <h1 className="font-display text-[32px] font-bold leading-[1.5] text-fg">เกี่ยวกับ SiamAtlas</h1>
+      <p className="mt-3 text-base leading-relaxed text-fg-muted">
+        เว็บวางแผนเที่ยวไทยที่ให้ทริปสำเร็จรูปแทนรายการผลค้นหา บอกจังหวัด วัน และงบ
+        แล้วได้แผนรายวัน ที่พัก งานที่ตรงวัน และงบรวมในหน้าเดียว จากข้อมูลเปิดที่ตามกลับไปดูต้นทางได้
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <h2 className="font-semibold">No database</h2>
+          <h2 className="font-display font-bold">ไม่ต้องสมัครสมาชิก</h2>
           <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-            Content comes from a build-time snapshot of the connected providers, refreshed with{' '}
-            <code className="font-mono text-xs">npm run data:refresh</code>. No SQL, no persistence
-            layer, no server state.
+            แผนทั้งหมดเก็บอยู่ในลิงก์ ส่งต่อให้เพื่อนได้ทันที แผนที่บันทึกไว้อยู่ในเครื่องคุณเท่านั้น
           </p>
         </Card>
         <Card className="p-5">
-          <h2 className="font-semibold">No accounts</h2>
+          <h2 className="font-display font-bold">AI เลือกได้ แต่แต่งไม่ได้</h2>
           <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-            Everything on the site is public and requires no registration. Personal features
-            (favorites, collections) are documented as future work, not shipped half-broken.
+            ผู้ช่วย AI (DeepSeek) จัดเรียงแผนจากสถานที่จริงในเว็บเท่านั้น ส่วนงบระบบคิดเอง
+            เราส่งเฉพาะรายละเอียดทริปกับข้อความที่คุณพิมพ์ ไม่ส่งตำแหน่งของคุณ
           </p>
         </Card>
         <Card className="p-5">
-          <h2 className="font-semibold">No AI</h2>
+          <h2 className="font-display font-bold">ไม่รู้ก็บอกว่าไม่รู้</h2>
           <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-            Descriptions come from the sources themselves. The site generates no text — so it also
-            invents none.
+            ค่าเข้าที่ไม่มีข้อมูลจะไม่ถูกนับเป็นศูนย์ และงานที่ยังไม่ประกาศวันจะติดป้ายว่ายังไม่ยืนยัน
           </p>
         </Card>
       </div>
@@ -136,6 +131,16 @@ export default async function AboutPage() {
         <li>
           • Map tiles © OpenStreetMap contributors and satellite imagery © Esri, Maxar — used
           under their attribution terms with low-volume demo traffic.
+        </li>
+        <li>
+          • ราคาที่พักเป็นช่วงราคาอ้างอิงที่ผู้ประกอบการแจ้ง ททท. ไม่ใช่ราคาหรือห้องว่างวันนี้ และเว็บไม่มีระบบจอง
+        </li>
+        <li>
+          • รายการงานเทศกาลไม่ใช่ข้อมูลสด รวบรวมจากไฟล์ ททท. และหน้าข่าวที่ลิงก์ไว้ในแต่ละงาน
+          ควรเช็กกับผู้จัดก่อนเดินทาง
+        </li>
+        <li>
+          • ระยะทางในแผนเป็นเส้นตรง ถนนจริงไกลกว่านี้
         </li>
         <li>
           • Place photographs come from Wikimedia Commons by exact-title search; each photo

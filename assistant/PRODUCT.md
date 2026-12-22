@@ -18,15 +18,15 @@ Inferred from repository evidence (docs/, README), not a live interview; treated
 
 ## Product Purpose
 
-SiamAtlas is a nationwide Thailand discovery website: search, filter, and read about 8,634 real places across all 77 provinces. It exists to prove that a discovery site can run entirely on verified open data — every record carries its source, license, and last-updated date; missing facts stay unknown. Success = a visitor finds a place they want to visit and trusts what they read.
+SiamAtlas turns "I have these days and this much money" into a finished Thailand trip: a day-by-day plan, a stay, events on those dates, and a total budget on one page. Success = a visitor leaves with a plan they can send to friends.
 
 ## Positioning
 
-The mechanism a competitor cannot copy without changing its data practices: zero-database, zero-trust-content architecture — a committed open-data snapshot with per-record provenance rendered as part of the interface, and an honesty policy (unknown ≠ invented) visible on every page. Government-grade provenance presented as a consumer product.
+Google answers one question at a time and leaves the assembling to the traveller; SiamAtlas hands over the assembled trip, and shows where every fact came from. It does not compete on reviews, live prices or booking — it links to Google Maps and the property for those.
 
 ## Constraints
 
-- Database-free, account-free, AI-free by owner decision (documented in docs/FUTURE_FEATURES.md) — no login, no personalized state, no generated content.
+- Database-free and account-free by owner decision — a trip lives in its URL. AI (DeepSeek) is limited to rearranging a trip among real places; it never writes place facts and never does the budget arithmetic. The site must work fully without it.
 - No image assets exist in the dataset (TAT export carries no photos): the visual world cannot rely on photography of the places themselves; maps, typography, and data-derived visuals carry it instead.
 - Deploys on Vercel free tier; snapshot loaded in memory; content is Thai-first with English fallback fields.
 - OpenStreetMap tiles available (attribution required); Leaflet already integrated.

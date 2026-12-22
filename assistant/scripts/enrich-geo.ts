@@ -31,10 +31,10 @@ import { join } from 'node:path';
 import { removeAmbiguousImages } from '../src/lib/data-sources/image-clean';
 import type { PlaceImage, PlaceRecord, PlacesSnapshot } from '../src/lib/data-sources/types';
 import {
-  COMMONS,
   api,
   enTokens,
   fileInfos,
+  filesNear,
   norm,
   photoMentionsPlace,
   thDistinct,
@@ -122,18 +122,6 @@ async function wikiMatch(place: PlaceRecord, lang: 'th' | 'en'): Promise<WikiHit
   return null;
 }
 
-async function commonsNear(place: PlaceRecord): Promise<Array<{ title: string; dist: number }>> {
-  const body = await api(COMMONS, {
-    action: 'query',
-    list: 'geosearch',
-    gscoord: `${place.latitude}|${place.longitude}`,
-    gsradius: '1200',
-    gslimit: '50',
-    gsnamespace: '6',
-  });
-  return ((body.query?.geosearch ?? []) as Json[]).map((g) => ({ title: g.title as string, dist: g.dist as number }));
-}
-
 export interface EnrichResult {
   images: PlaceImage[];
   wiki: WikiHit | null;
@@ -144,11 +132,13 @@ export async function enrichPlace(place: PlaceRecord): Promise<EnrichResult> {
   const seen = new Set<string>();
   const wiki = (await wikiMatch(place, 'th')) ?? (place.nameEn ? await wikiMatch(place, 'en') : null);
 
-  // Candidates: the matched article's lead photo first, then the nearest geotagged files.
-  const near = (await commonsNear(place)).sort((a, b) => a.dist - b.dist).slice(0, NEAR_CANDIDATES);
+  // Candidates: the matched article's lead photo first, then the nearest geotagged
+  // files. The lead photo usually is one of those, so it rarely costs a request.
+  const near = await filesNear(place.latitude as number, place.longitude as number, NEAR_CANDIDATES);
+  const infos = new Map(near.map((f) => [f.title, f]));
   const leadTitle = wiki?.pageImage ?? null;
-  const titles = [...new Set([...(leadTitle ? [leadTitle] : []), ...near.map((n) => n.title)])].slice(0, 40);
-  const infos = await fileInfos(titles);
+  if (leadTitle && !infos.has(leadTitle)) for (const [k, v] of await fileInfos([leadTitle])) infos.set(k, v);
+  const titles = [...new Set([...(leadTitle ? [leadTitle] : []), ...near.map((f) => f.title)])];
 
   for (const title of titles) {
     const f = infos.get(title);

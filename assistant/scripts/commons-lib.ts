@@ -91,33 +91,48 @@ export interface FileInfo {
   context: string;
 }
 
+const FILE_PROPS = { prop: 'imageinfo', iiprop: 'url|mime|size|extmetadata', iiurlwidth: '800' };
+
+function toFileInfos(body: Json): FileInfo[] {
+  const pages = ((body.query?.pages ?? []) as Json[]).sort((x, y) => (x.index ?? 0) - (y.index ?? 0));
+  return pages.flatMap((page) => {
+    const info = page.imageinfo?.[0];
+    if (!info?.thumburl) return [];
+    const meta = info.extmetadata ?? {};
+    return [
+      {
+        title: page.title as string,
+        url: info.thumburl as string,
+        width: info.width ?? 0,
+        height: info.height ?? 0,
+        mime: info.mime ?? '',
+        license: stripHtml(meta.LicenseShortName?.value) || '',
+        artist: stripHtml(meta.Artist?.value) || 'Wikimedia Commons contributor',
+        desc: stripHtml(meta.ImageDescription?.value),
+        context: `${stripHtml(meta.Categories?.value).replace(/\|/g, ' ')} ${stripHtml(meta.ObjectName?.value)}`,
+      },
+    ];
+  });
+}
+
 export async function fileInfos(titles: string[]): Promise<Map<string, FileInfo>> {
-  const out = new Map<string, FileInfo>();
-  if (titles.length === 0) return out;
+  if (titles.length === 0) return new Map();
+  const body = await api(COMMONS, { action: 'query', titles: titles.join('|'), ...FILE_PROPS });
+  return new Map(toFileInfos(body).map((f) => [f.title, f]));
+}
+
+/** Files geotagged around a point with their metadata, nearest first — one request. */
+export async function filesNear(lat: number, lng: number, limit: number): Promise<FileInfo[]> {
   const body = await api(COMMONS, {
     action: 'query',
-    titles: titles.join('|'),
-    prop: 'imageinfo',
-    iiprop: 'url|mime|size|extmetadata',
-    iiurlwidth: '800',
+    generator: 'geosearch',
+    ggscoord: `${lat}|${lng}`,
+    ggsradius: '1200',
+    ggslimit: String(limit),
+    ggsnamespace: '6',
+    ...FILE_PROPS,
   });
-  for (const page of (body.query?.pages ?? []) as Json[]) {
-    const info = page.imageinfo?.[0];
-    if (!info?.thumburl) continue;
-    const meta = info.extmetadata ?? {};
-    out.set(page.title as string, {
-      title: page.title,
-      url: info.thumburl,
-      width: info.width ?? 0,
-      height: info.height ?? 0,
-      mime: info.mime ?? '',
-      license: stripHtml(meta.LicenseShortName?.value) || '',
-      artist: stripHtml(meta.Artist?.value) || 'Wikimedia Commons contributor',
-      desc: stripHtml(meta.ImageDescription?.value),
-      context: `${stripHtml(meta.Categories?.value).replace(/\|/g, ' ')} ${stripHtml(meta.ObjectName?.value)}`,
-    });
-  }
-  return out;
+  return toFileInfos(body);
 }
 
 const EN_LOCATION_WORDS = new Set(
