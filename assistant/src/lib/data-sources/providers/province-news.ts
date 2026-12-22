@@ -107,11 +107,22 @@ export function parseOfficePage(html: string, host: string, provinceSlug: string
   return [...out.values()];
 }
 
-/** One page at a time per office, four offices at once; an office that is down is skipped. */
+/**
+ * Two offices at a time with a pause between pages: they share one server, which stops
+ * answering when asked faster. Random order, so a slow day never always hits the same
+ * provinces; offices that failed get one more try at the end.
+ */
 export async function fetchProvinceNews(today: string, slugs: string[]): Promise<EventRecord[]> {
-  const queue = slugs.filter((slug) => slug !== 'bangkok');
+  const pause = (ms: number) => new Promise((resume) => setTimeout(resume, ms));
+  let queue = slugs
+    .filter((slug) => slug !== 'bangkok')
+    .map((slug) => ({ slug, at: Math.random() }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ slug }) => slug);
+  let failed: string[] = [];
   const pages: Array<{ html: string; host: string; slug: string }> = [];
   let reached = 0;
+  let retrying = false;
   async function worker() {
     for (let slug = queue.shift(); slug; slug = queue.shift()) {
       const host = officeHost(slug);
@@ -119,15 +130,25 @@ export async function fetchProvinceNews(today: string, slugs: string[]): Promise
         for (const page of PAGES) {
           const response = await fetch(host + page, { headers: UA, signal: AbortSignal.timeout(30_000) });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          await pause(700);
           pages.push({ html: await response.text(), host, slug });
         }
         reached += 1;
       } catch (error) {
-        console.error(`[events] ${slug} office skipped: ${error instanceof Error ? error.message : error}`);
+        failed.push(slug);
+        await pause(5_000);
+        if (retrying) console.error(`[events] ${slug} office skipped: ${error instanceof Error ? error.message : error}`);
       }
     }
   }
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(), worker()]);
+  if (failed.length > 0) {
+    retrying = true;
+    [queue, failed] = [failed, []];
+    await pause(30_000);
+    await Promise.all([worker(), worker()]);
+  }
+  console.log(`[events] ${reached} provincial offices read`);
   if (reached < 30) throw new Error(`only ${reached} offices answered`);
   const newest = Math.max(...pages.map((p) => newestPost(p.html)));
   const events = pages.flatMap((p) => parseOfficePage(p.html, p.host, p.slug, today, newest));
