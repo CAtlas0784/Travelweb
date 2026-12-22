@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import geo from '../src/data/geo.json';
 import { todayInThailand } from '../src/lib/dates';
 import { fetchAllThaiEvent, fetchEventpop, fetchMculture } from '../src/lib/data-sources/providers/live-events';
+import { fetchProvinceNews } from '../src/lib/data-sources/providers/province-news';
 import type { EventRecord, LiveEventsSnapshot } from '../src/lib/data-sources/types';
 
 const PATH = join(process.cwd(), 'src', 'data', 'events-live.json');
@@ -33,11 +34,15 @@ async function main(): Promise<void> {
     mculture: () => fetchMculture(today, resolve),
     allthaievent: () => fetchAllThaiEvent(today, resolve),
     eventpop: () => fetchEventpop(today, resolve),
+    provinces: () => fetchProvinceNews(today, geo.provinces.map((p) => p.slug)),
   };
   for (const [name, load] of Object.entries(sources)) {
     const before = (previous.sources[name]?.events ?? []).filter((e) => e.end >= today);
     try {
-      const events = (await load()).sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
+      const found = await load();
+      // Offices push old headlines off the page before the event is over: keep those.
+      if (name === 'provinces') found.push(...before.filter((e) => !found.some((f) => f.id === e.id)));
+      const events = found.sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
       if (events.length === 0 || (before.length >= 10 && events.length < before.length / 2)) {
         throw new Error(`only ${events.length} events, had ${before.length}`);
       }

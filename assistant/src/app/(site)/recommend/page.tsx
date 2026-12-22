@@ -1,3 +1,4 @@
+import { ThemeIcon } from '@/components/ui/topic-icon';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
@@ -83,9 +84,9 @@ export default async function RecommendPage({
             <Link
               key={t.id}
               href={`/recommend?q=${encodeURIComponent(t.words[0])}`}
-              className="press rounded-full bg-white px-4 py-2 text-sm font-medium text-fg shadow-[0_3px_0_rgba(80,50,30,0.12)] hover:bg-orange-soft"
+              className="press inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-fg shadow-[0_3px_0_rgba(80,50,30,0.12)] hover:bg-orange-soft"
             >
-              <span aria-hidden>{t.emoji}</span> {t.label}
+              <ThemeIcon id={t.id} /> {t.label}
             </Link>
           ))}
         </div>

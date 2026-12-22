@@ -14,6 +14,10 @@ export interface PlanMapProps {
   stay: { name: string; lat: number; lng: number } | null;
 }
 
+/** Lucide "bed-double", as text because Leaflet icons are HTML strings. */
+const BED =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg>';
+
 function pin(text: string, color: string): L.DivIcon {
   return L.divIcon({
     className: 'siamatlas-marker',
@@ -61,7 +65,7 @@ export function PlanMap({ days, stay }: PlanMapProps) {
         </React.Fragment>
       ))}
       {stay && (
-        <Marker position={[stay.lat, stay.lng]} icon={pin('🛏', '#5b2c25')} title={stay.name}>
+        <Marker position={[stay.lat, stay.lng]} icon={pin(BED, '#5b2c25')} title={stay.name}>
           <Popup>ที่พัก: {stay.name}</Popup>
         </Marker>
       )}

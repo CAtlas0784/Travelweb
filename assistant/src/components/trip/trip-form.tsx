@@ -1,3 +1,4 @@
+import { ThemeIcon } from '@/components/ui/topic-icon';
 import { THEMES } from '@/lib/recommend';
 import type { ProvinceRecord } from '@/lib/data-sources/types';
 import type { TripRequest } from '@/lib/trip/request';
@@ -69,7 +70,7 @@ export function TripForm({
           {THEMES.map((theme) => (
             <label
               key={theme.id}
-              className="cursor-pointer rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-[14px] text-fg has-checked:border-accent has-checked:bg-accent has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-orange"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3.5 py-1.5 text-[14px] text-fg has-checked:border-accent has-checked:bg-accent has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-orange"
             >
               <input
                 type="checkbox"
@@ -78,7 +79,7 @@ export function TripForm({
                 defaultChecked={trip?.styles.includes(theme.id)}
                 className="sr-only"
               />
-              <span aria-hidden>{theme.emoji}</span> {theme.label}
+              <ThemeIcon id={theme.id} /> {theme.label}
             </label>
           ))}
         </div>

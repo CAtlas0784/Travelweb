@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { TiltShell } from '@/components/motion/tilt-shell';
-import { MapPin } from 'lucide-react';
+import { Check, MapPin } from 'lucide-react';
 import {
   THAILAND_ATTRIBUTION,
   THAILAND_PATH,
@@ -101,7 +101,9 @@ export function PlaceCard({
           <div className="flex flex-1 flex-col px-1.5 pt-3">
             <h3 className="font-display text-[17px] font-bold leading-snug text-fg">{name}</h3>
             {note && (
-              <p className="mt-1 text-[12px] font-medium text-jade">✓ {note}</p>
+              <p className="mt-1 flex items-center gap-1 text-[12px] font-medium text-jade">
+                <Check className="h-3.5 w-3.5 shrink-0" aria-hidden /> {note}
+              </p>
             )}
             {description && (
               <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-fg-muted">

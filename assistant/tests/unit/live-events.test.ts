@@ -3,6 +3,7 @@ import live from '@/data/events-live.json';
 import marketData from '@/data/markets.json';
 import { mergeEvents, nameSimilarity } from '@/lib/data-sources/merge-events';
 import { isClass, isTradeShow, normalizeEventpop, normalizeMculture, parseSchemaEvent } from '@/lib/data-sources/providers/live-events';
+import { parseHeadline, parseThaiDates } from '@/lib/data-sources/providers/province-news';
 import { kindFor } from '@/lib/data-sources/providers/tat-events';
 import type { EventRecord, LiveEventsSnapshot } from '@/lib/data-sources/types';
 import { clockText, daysText, isOpenAt, parseOsmHours, parseThaiHours, thaiClock } from '@/lib/markets/hours';
@@ -54,6 +55,32 @@ describe('Eventpop', () => {
   it('ignores placeholder years, undated and online events', () => {
     const bad = [{ ...row, start_at: '2125-03-21T16:00:00+07:00', end_at: null }, { ...row, start_at: null }, { ...row, location: { kind: 'online', province: 'Bangkok' } }];
     expect(normalizeEventpop(bad, today, resolve)).toHaveLength(0);
+  });
+});
+
+describe('provincial office headlines', () => {
+  it.each([
+    ['✨✨ขอเชิญร่วมงานเทศกาลควายไทยอุทัยธานี ครั้งที่ 15 📍📍ระหว่างวันที่ 16-17 มกราคม 2570 ณ แก้มลิงเขื่อนวังร่มเกล้า จังหวัดอุทัยธานี', 'งานเทศกาลควายไทยอุทัยธานี ครั้งที่ 15', '2027-01-16', '2027-01-17'],
+    ['🌈🎈ขอเชิญร่วมงาน Balloon Festival Uthaithani 2026 🌈🎈 📍📍ระหว่างวันที่ 26-27 ธันวาคม 2569 เข้าชมฟรี !! เวลา 12.00-23.00 น. ณ เดอะซีโร่ แคมป์', 'Balloon Festival Uthaithani 2026', '2026-12-26', '2026-12-27'],
+    ['วัดศรีสุพรรณเตรียมจัดเทศกาลเครื่องเงินเครื่องเขินเชียงใหม่ ครั้งที่ 9 ชูเสน่ห์หัตถศิลป์ล้านนา ส่งท้ายปีเก่าต้อนรับปีใหม่ 30 ธ.ค. 69 – 1 ม.ค. 70', 'เทศกาลเครื่องเงินเครื่องเขินเชียงใหม่ ครั้งที่ 9', '2026-12-30', '2027-01-01'],
+    ['ยโสธร เตรียมเปิดม่าน ประเพณีแห่ดาวคริสต์มาส 2569 เนรมิตอุโมงค์ดาวกว่า 4,000 ดวง สว่างไสวรับศรัทธาทั่วซ่งแย้ 23-25 ธ.ค. นี้', 'ประเพณีแห่ดาวคริสต์มาส 2569', '2026-12-23', '2026-12-25'],
+    ['3 จังหวัดกลุ่ม “สนุก” แถลงข่าวจัดใหญ่ “เทศกาลอาหารจังหวัดสนุก” เสิร์ฟของดีพื้นถิ่น 26–28 ธ.ค. นี้ ณ สกลนคร', 'เทศกาลอาหารจังหวัดสนุก', '2026-12-26', '2026-12-28'],
+  ])('reads %s', (title, nameTh, start, end) => expect(parseHeadline(title, today, true)).toMatchObject({ nameTh, start, end }));
+  it.each([
+    'จังหวัดสตูล ปล่อยแถวระดมกวาดล้างอาชญากรรม รับเทศกาลคริสต์มาสและปีใหม่ 2570',
+    'ให้บริการดูแลประชาชน ในช่วงเทศกาลปีใหม่ 2570 ระหว่างวันที่ 26 ธันวาคม 2569 ถึงวันที่ 4 มกราคม 2570 ตลอด 24 ชั่วโมง',
+    'เที่ยวงานปีใหม่และงานกาชาดจังหวัดกระบี่ ประจำปี 2570 จัดเต็ม 10 วัน 10 คืน',
+    'งานวันมรดกโลกห้วยขาแข้ง 1-9 ธันวาคม 2569',
+  ])('ignores %s', (title) => expect(parseHeadline(title, today, true)).toBeNull());
+  it('does not take a yearless date from an old post for next year', () => {
+    const title = 'ขอเชิญเที่ยวงานประเพณีปราสาทเมืองต่ำ 28-30 ธ.ค. นี้';
+    expect(parseHeadline(title, today, true)).toMatchObject({ start: '2026-12-28' });
+    expect(parseHeadline(title, today, false)).toBeNull();
+    expect(parseHeadline(title.replace('ธ.ค.', 'มี.ค.'), today, true)).toBeNull();
+  });
+  it('reads Thai digits and rejects impossible dates', () => {
+    expect(parseThaiDates('๕ มกราคม ๒๕๗๐', today)).toMatchObject({ start: '2027-01-05', end: '2027-01-05' });
+    expect(parseThaiDates('31 กุมภาพันธ์ 2570', today)).toBeNull();
   });
 });
 

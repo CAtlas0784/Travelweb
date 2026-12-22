@@ -20,7 +20,6 @@ import type { PlaceRecord } from '@/lib/data-sources/types';
 export interface Theme {
   id: string;
   label: string;
-  emoji: string;
   /** Words (lower-case, Thai or English) that select this theme. */
   words: string[];
   /** TAT category slugs that satisfy the theme. */
@@ -28,18 +27,18 @@ export interface Theme {
 }
 
 export const THEMES: Theme[] = [
-  { id: 'sea', label: 'ทะเล เกาะ หาด', emoji: '🏝️', words: ['ทะเล', 'เกาะ', 'หาด', 'ชายหาด', 'ดำน้ำ', 'beach', 'sea', 'island'], categories: ['tat-type-19', 'tat-type-1'] },
-  { id: 'mountain', label: 'ภูเขา จุดชมวิว', emoji: '⛰️', words: ['ภูเขา', 'ดอย', 'วิว', 'หมอก', 'ทะเลหมอก', 'เดินป่า', 'mountain', 'view', 'hike', 'trek'], categories: ['tat-type-13', 'tat-type-4'] },
-  { id: 'waterfall', label: 'น้ำตก ธารน้ำ', emoji: '💦', words: ['น้ำตก', 'ธาร', 'น้ำพุร้อน', 'waterfall', 'hot spring'], categories: ['tat-type-9', 'tat-type-10', 'tat-type-14'] },
-  { id: 'temple', label: 'วัด ศาสนสถาน', emoji: '🛕', words: ['วัด', 'ไหว้พระ', 'ทำบุญ', 'โบสถ์', 'มัสยิด', 'temple', 'shrine', 'pray'], categories: ['tat-type-36'] },
-  { id: 'history', label: 'ประวัติศาสตร์ โบราณสถาน', emoji: '🏛️', words: ['ประวัติศาสตร์', 'โบราณ', 'วัง', 'พระราชวัง', 'อนุสาวรีย์', 'history', 'ancient', 'palace'], categories: ['tat-type-32', 'tat-type-39', 'tat-type-34', 'tat-type-38', 'tat-type-33'] },
-  { id: 'museum', label: 'พิพิธภัณฑ์ เรียนรู้', emoji: '🖼️', words: ['พิพิธภัณฑ์', 'เรียนรู้', 'ศิลปะ', 'museum', 'art', 'learn'], categories: ['tat-type-35', 'tat-type-40', 'tat-type-17'] },
-  { id: 'market', label: 'ตลาด ช้อปปิ้ง', emoji: '🛍️', words: ['ตลาด', 'ช้อป', 'ของฝาก', 'ถนนคนเดิน', 'market', 'shopping'], categories: ['tat-type-73'] },
-  { id: 'family', label: 'ครอบครัว สวนสนุก สวนสัตว์', emoji: '🎡', words: ['ครอบครัว', 'เด็ก', 'สวนสนุก', 'สวนน้ำ', 'สวนสัตว์', 'family', 'kids', 'zoo', 'theme park'], categories: ['tat-type-68', 'tat-type-67', 'tat-type-69'] },
-  { id: 'nature', label: 'ธรรมชาติ อุทยาน', emoji: '🌳', words: ['ธรรมชาติ', 'อุทยาน', 'ป่า', 'สัตว์ป่า', 'nature', 'national park', 'forest'], categories: ['tat-type-16', 'tat-type-2', 'tat-type-15', 'tat-type-12', 'tat-type-18', 'tat-type-7'] },
-  { id: 'flowers', label: 'ทุ่งดอกไม้ ไร่สวน', emoji: '🌻', words: ['ดอกไม้', 'ไร่', 'สวน', 'ฟาร์ม', 'เกษตร', 'flower', 'farm', 'garden'], categories: ['tat-type-8', 'tat-type-65', 'tat-type-66'] },
-  { id: 'wellness', label: 'สปา สุขภาพ', emoji: '🧘', words: ['สปา', 'นวด', 'พักผ่อน', 'สุขภาพ', 'เงียบ', 'spa', 'relax', 'wellness', 'quiet'], categories: ['tat-type-74', 'tat-type-10'] },
-  { id: 'community', label: 'ชุมชน วิถีชีวิต', emoji: '🏘️', words: ['ชุมชน', 'วิถีชีวิต', 'หมู่บ้าน', 'โฮมสเตย์', 'community', 'village', 'local'], categories: ['tat-type-43', 'tat-type-44'] },
+  { id: 'sea', label: 'ทะเล เกาะ หาด', words: ['ทะเล', 'เกาะ', 'หาด', 'ชายหาด', 'ดำน้ำ', 'beach', 'sea', 'island'], categories: ['tat-type-19', 'tat-type-1'] },
+  { id: 'mountain', label: 'ภูเขา จุดชมวิว', words: ['ภูเขา', 'ดอย', 'วิว', 'หมอก', 'ทะเลหมอก', 'เดินป่า', 'mountain', 'view', 'hike', 'trek'], categories: ['tat-type-13', 'tat-type-4'] },
+  { id: 'waterfall', label: 'น้ำตก ธารน้ำ', words: ['น้ำตก', 'ธาร', 'น้ำพุร้อน', 'waterfall', 'hot spring'], categories: ['tat-type-9', 'tat-type-10', 'tat-type-14'] },
+  { id: 'temple', label: 'วัด ศาสนสถาน', words: ['วัด', 'ไหว้พระ', 'ทำบุญ', 'โบสถ์', 'มัสยิด', 'temple', 'shrine', 'pray'], categories: ['tat-type-36'] },
+  { id: 'history', label: 'ประวัติศาสตร์ โบราณสถาน', words: ['ประวัติศาสตร์', 'โบราณ', 'วัง', 'พระราชวัง', 'อนุสาวรีย์', 'history', 'ancient', 'palace'], categories: ['tat-type-32', 'tat-type-39', 'tat-type-34', 'tat-type-38', 'tat-type-33'] },
+  { id: 'museum', label: 'พิพิธภัณฑ์ เรียนรู้', words: ['พิพิธภัณฑ์', 'เรียนรู้', 'ศิลปะ', 'museum', 'art', 'learn'], categories: ['tat-type-35', 'tat-type-40', 'tat-type-17'] },
+  { id: 'market', label: 'ตลาด ช้อปปิ้ง', words: ['ตลาด', 'ช้อป', 'ของฝาก', 'ถนนคนเดิน', 'market', 'shopping'], categories: ['tat-type-73'] },
+  { id: 'family', label: 'ครอบครัว สวนสนุก สวนสัตว์', words: ['ครอบครัว', 'เด็ก', 'สวนสนุก', 'สวนน้ำ', 'สวนสัตว์', 'family', 'kids', 'zoo', 'theme park'], categories: ['tat-type-68', 'tat-type-67', 'tat-type-69'] },
+  { id: 'nature', label: 'ธรรมชาติ อุทยาน', words: ['ธรรมชาติ', 'อุทยาน', 'ป่า', 'สัตว์ป่า', 'nature', 'national park', 'forest'], categories: ['tat-type-16', 'tat-type-2', 'tat-type-15', 'tat-type-12', 'tat-type-18', 'tat-type-7'] },
+  { id: 'flowers', label: 'ทุ่งดอกไม้ ไร่สวน', words: ['ดอกไม้', 'ไร่', 'สวน', 'ฟาร์ม', 'เกษตร', 'flower', 'farm', 'garden'], categories: ['tat-type-8', 'tat-type-65', 'tat-type-66'] },
+  { id: 'wellness', label: 'สปา สุขภาพ', words: ['สปา', 'นวด', 'พักผ่อน', 'สุขภาพ', 'เงียบ', 'spa', 'relax', 'wellness', 'quiet'], categories: ['tat-type-74', 'tat-type-10'] },
+  { id: 'community', label: 'ชุมชน วิถีชีวิต', words: ['ชุมชน', 'วิถีชีวิต', 'หมู่บ้าน', 'โฮมสเตย์', 'community', 'village', 'local'], categories: ['tat-type-43', 'tat-type-44'] },
 ];
 
 const REGION_WORDS: Array<{ slug: string; words: string[] }> = [

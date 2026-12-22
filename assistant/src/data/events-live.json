@@ -1,7 +1,7 @@
 {
  "sources": {
   "mculture": {
-   "checkedAt": "2026-12-22T20:23:31.830Z",
+   "checkedAt": "2026-12-22T20:36:43.401Z",
    "events": [
     {
      "id": "mc-105478",
@@ -202,7 +202,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-22T20:24:56.649Z",
+   "checkedAt": "2026-12-22T20:37:49.159Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1257,7 +1257,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-22T20:25:58.182Z",
+   "checkedAt": "2026-12-22T20:38:32.763Z",
    "events": [
     {
      "id": "ep-186597",
@@ -2632,6 +2632,123 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 1100,
+     "checkedAt": "2026-12-23"
+    }
+   ]
+  },
+  "provinces": {
+   "checkedAt": "2026-12-22T20:39:11.082Z",
+   "events": [
+    {
+     "id": "prd-566298",
+     "nameTh": "งานเทศกาล วันพริก และของดีขามสะแกแสง",
+     "start": "2026-12-21",
+     "end": "2026-12-25",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "nakhon-ratchasima",
+     "kind": "festival",
+     "url": "https://nakhonratchasima.prd.go.th/th/content/category/detail/id/33/iid/566298",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-23"
+    },
+    {
+     "id": "prd-569978",
+     "nameTh": "ประเพณีแห่ดาวคริสต์มาส 2569",
+     "start": "2026-12-23",
+     "end": "2026-12-25",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "yasothon",
+     "kind": "festival",
+     "url": "https://yasothon.prd.go.th/th/content/category/detail/id/9/iid/569978",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-23"
+    },
+    {
+     "id": "prd-569984",
+     "nameTh": "มหกรรมกุ้งก้ามกราม ครั้งที่ 2",
+     "start": "2026-12-25",
+     "end": "2026-12-27",
+     "venue": "บึงอร่าม อำเภอยางตลาด",
+     "free": null,
+     "provinceSlug": "kalasin",
+     "kind": "festival",
+     "url": "https://kalasin.prd.go.th/th/content/category/detail/id/57/iid/569984",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-23"
+    },
+    {
+     "id": "prd-569806",
+     "nameTh": "Balloon Festival Uthaithani 2026",
+     "start": "2026-12-26",
+     "end": "2026-12-27",
+     "venue": "เดอะซีโร่ แคมป์ หุบป่าตาด อำเภอลานสัก จังหวัดอุทัยธานี",
+     "free": true,
+     "provinceSlug": "uthai-thani",
+     "kind": "festival",
+     "url": "https://uthaithani.prd.go.th/th/content/category/detail/id/9/iid/569806",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-23"
+    },
+    {
+     "id": "prd-570025",
+     "nameTh": "เทศกาลอาหารจังหวัดสนุก",
+     "start": "2026-12-26",
+     "end": "2026-12-28",
+     "venue": "สกลนคร",
+     "free": null,
+     "provinceSlug": "sakon-nakhon",
+     "kind": "food",
+     "url": "https://sakonnakhon.prd.go.th/th/content/category/detail/id/57/iid/570025",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-23"
+    },
+    {
+     "id": "prd-570778",
+     "nameTh": "เทศกาลเครื่องเงินเครื่องเขินเชียงใหม่ ครั้งที่ 9",
+     "start": "2026-12-30",
+     "end": "2027-01-01",
+     "venue": "วัดศรีสุพรรณ ถนนวัวลาย",
+     "free": null,
+     "provinceSlug": "chiang-mai",
+     "kind": "festival",
+     "url": "https://chiangmai.prd.go.th/th/content/category/detail/id/9/iid/570778",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-23"
+    },
+    {
+     "id": "prd-570874",
+     "nameTh": "เทศกาลเครื่องเงินเครื่องเขินเชียงใหม่ ครั้งที่ 9",
+     "start": "2026-12-30",
+     "end": "2027-01-01",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "chiang-mai",
+     "kind": "festival",
+     "url": "https://chiangmai.prd.go.th/th/content/category/detail/id/9/iid/570874",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-23"
+    },
+    {
+     "id": "prd-569807",
+     "nameTh": "งานเทศกาลควายไทยอุทัยธานี ครั้งที่ 15",
+     "start": "2027-01-16",
+     "end": "2027-01-17",
+     "venue": "แก้มลิงเขื่อนวังร่มเกล้า จังหวัดอุทัยธานี",
+     "free": null,
+     "provinceSlug": "uthai-thani",
+     "kind": "festival",
+     "url": "https://uthaithani.prd.go.th/th/content/category/detail/id/9/iid/569807",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
      "checkedAt": "2026-12-23"
     }
    ]

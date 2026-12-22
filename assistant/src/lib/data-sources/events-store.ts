@@ -23,7 +23,7 @@ const bySource = (name: string) => live.sources[name]?.events ?? [];
 /** Official first: the first list to mention an event decides its dates and link. */
 function combine(ministry: EventRecord[]): EventRecord[] {
   return mergeEvents(
-    [ministry, bySource('allthaievent'), bySource('eventpop'), curatedJson as unknown as EventRecord[], snapshot.dated],
+    [ministry, bySource('allthaievent'), bySource('eventpop'), bySource('provinces'), curatedJson as unknown as EventRecord[], snapshot.dated],
     provinceNames,
   );
 }

@@ -92,6 +92,19 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
       'Public API without a key. Asked by the site itself, with the last committed list as backup.',
   },
   {
+    slug: 'province-pr-offices',
+    name: 'Provincial Public Relations Offices',
+    homepageUrl: 'https://www.prd.go.th',
+    docsUrl: 'https://uthaithani.prd.go.th/th/content/category/index/id/9',
+    license: 'No licence stated; facts only',
+    attribution: 'Event names, dates and venues from provincial public relations offices; each event links to its post.',
+    datasetUrl: null,
+    updateFrequency: 'twice a day',
+    status: 'active',
+    notes:
+      'Headlines of 76 office websites. Only headlines that name an event and give its dates are used.',
+  },
+  {
     slug: 'all-thai-event',
     name: 'All Thai Event',
     homepageUrl: 'https://allthaievent.com',

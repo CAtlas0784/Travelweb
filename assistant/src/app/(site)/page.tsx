@@ -1,3 +1,5 @@
+import { ShoppingBag } from 'lucide-react';
+import { ThemeIcon } from '@/components/ui/topic-icon';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -123,8 +125,8 @@ export default async function HomePage() {
                     />
                   ))}
                 </ul>
-                <Link href="/events/markets" className="mt-1 block border-t border-border pt-2.5 text-[14px] font-medium text-fg hover:text-accent">
-                  <span aria-hidden>🛍️</span> วันนี้มีถนนคนเดินและตลาดนัดที่ไหนบ้าง →
+                <Link href="/events/markets" className="mt-1 flex items-center gap-1.5 border-t border-border pt-2.5 text-[14px] font-medium text-fg hover:text-accent">
+                  <ShoppingBag className="h-4 w-4 shrink-0 text-accent" aria-hidden /> วันนี้มีถนนคนเดินและตลาดนัดที่ไหนบ้าง →
                 </Link>
               </div>
             )}
@@ -173,8 +175,8 @@ export default async function HomePage() {
                 href={`/recommend?q=${encodeURIComponent(theme.words[0])}`}
                 className="press flex flex-col items-center gap-1 rounded-3xl bg-white px-3 py-5 text-center shadow-[0_8px_20px_rgba(80,50,30,0.12)] hover:bg-orange-soft"
               >
-                <span className="text-[34px]" aria-hidden>
-                  {theme.emoji}
+                <span className="mb-1 grid h-14 w-14 place-items-center rounded-2xl bg-orange-soft text-accent">
+                  <ThemeIcon id={theme.id} className="h-7 w-7" />
                 </span>
                 <span className="font-display text-[14.5px] font-bold text-fg">{theme.label}</span>
               </Link>

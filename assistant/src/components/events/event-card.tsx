@@ -1,17 +1,18 @@
 import Link from 'next/link';
 import { ExternalLink, MapPin } from 'lucide-react';
 import { THAI_MONTHS, addDays, daysBetween, formatThaiRange, todayInThailand } from '@/lib/dates';
+import { EventIcon } from '@/components/ui/topic-icon';
 import type { EventKind, EventRecord, RecurringEvent } from '@/lib/data-sources/types';
 
-export const KIND_LABEL: Record<EventKind, { label: string; emoji: string }> = {
-  countdown: { label: 'เคานต์ดาวน์', emoji: '🎆' },
-  festival: { label: 'เทศกาล ประเพณี', emoji: '🎪' },
-  flower: { label: 'ดอกไม้', emoji: '🌷' },
-  food: { label: 'อาหาร', emoji: '🍜' },
-  music: { label: 'คอนเสิร์ต ปาร์ตี้', emoji: '🎵' },
-  sport: { label: 'วิ่ง กีฬา', emoji: '🏃' },
-  art: { label: 'ศิลปะ', emoji: '🎨' },
-  other: { label: 'กิจกรรม', emoji: '📌' },
+export const KIND_LABEL: Record<EventKind, { label: string }> = {
+  countdown: { label: 'เคานต์ดาวน์' },
+  festival: { label: 'เทศกาล ประเพณี' },
+  flower: { label: 'ดอกไม้' },
+  food: { label: 'อาหาร' },
+  music: { label: 'คอนเสิร์ต ปาร์ตี้' },
+  sport: { label: 'วิ่ง กีฬา' },
+  art: { label: 'ศิลปะ' },
+  other: { label: 'กิจกรรม' },
 };
 
 /** "กำลังจัด · เหลือ 3 วัน", "เริ่มพรุ่งนี้", "อีก 12 วัน". */
@@ -33,12 +34,11 @@ export function planHref(event: EventRecord, today = todayInThailand()): string 
 }
 
 export function EventCard({ event, provinceName }: { event: EventRecord; provinceName: string }) {
-  const kind = KIND_LABEL[event.kind];
   const running = event.start <= todayInThailand();
   return (
     <article className="flex h-full gap-4 rounded-2xl bg-white p-4 shadow-[0_8px_20px_rgba(80,50,30,0.12)]">
-      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-orange-soft text-[28px]" aria-hidden>
-        {kind.emoji}
+      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-orange-soft text-accent" aria-hidden>
+        <EventIcon kind={event.kind} className="h-7 w-7" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
@@ -81,7 +81,7 @@ export function EventRow({ event, provinceName }: { event: EventRecord; province
     <li>
       <Link href={planHref(event)} className="group flex items-center gap-3 py-2">
         <span className="text-[20px]" aria-hidden>
-          {KIND_LABEL[event.kind].emoji}
+          <EventIcon kind={event.kind} className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14.5px] font-medium text-fg group-hover:text-accent">{event.nameTh}</span>
@@ -99,7 +99,7 @@ export function RecurringRow({ event, provinceName }: { event: RecurringEvent; p
   return (
     <li className="flex items-start gap-3 rounded-2xl border border-dashed border-border-strong bg-white/60 px-4 py-3">
       <span className="text-[20px]" aria-hidden>
-        {KIND_LABEL[event.kind].emoji}
+        <EventIcon kind={event.kind} className="h-5 w-5" />
       </span>
       <div className="min-w-0">
         <p className="text-[14.5px] font-medium leading-snug text-fg">{event.nameTh}</p>

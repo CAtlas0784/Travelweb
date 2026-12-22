@@ -67,6 +67,8 @@ Source of the look: the project presentation "การพัฒนาเว็�
 polaroid photos, kraft paper, grass hills). Mood and layout ideas only — all scenery is
 self-drawn SVG (`src/components/scenery/scenery.tsx`); no artwork is copied from the deck.
 
+**Icons:** Lucide SVGs, or one drawn on the same 24 px grid (`components/ui/topic-icon.tsx`). Never emoji in the interface.
+
 ## Colors
 
 - Page = a fixed sky gradient (`sky-top` → `horizon-cream`). Cards are white or cream.

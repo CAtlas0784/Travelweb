@@ -1,4 +1,4 @@
-import { ExternalLink, MapPin, Phone } from 'lucide-react';
+import { ExternalLink, MapPin, Phone, Star } from 'lucide-react';
 import type { StayRecord } from '@/lib/data-sources/types';
 
 type StayWithDistance = StayRecord & { distanceKm?: number };
@@ -46,7 +46,13 @@ export function StayCard({ stay, provinceName }: { stay: StayWithDistance; provi
       <h3 className="font-display text-[16.5px] font-bold leading-snug text-fg">{stay.nameTh}</h3>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] text-fg-muted">
         {stay.typeTh && <span>{stay.typeTh}</span>}
-        {stay.star && <span aria-label={`${stay.star} ดาว`}>{'★'.repeat(stay.star)}</span>}
+        {stay.star && (
+          <span className="inline-flex" role="img" aria-label={`${stay.star} ดาว`}>
+            {Array.from({ length: stay.star }, (_, i) => (
+              <Star key={i} className="h-3.5 w-3.5 fill-current" aria-hidden />
+            ))}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1">
           <MapPin className="h-3.5 w-3.5" aria-hidden />
           {[stay.districtTh, provinceName].filter(Boolean).join(', ')}

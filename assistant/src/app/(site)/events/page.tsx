@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EventCard, KIND_LABEL, RecurringRow } from '@/components/events/event-card';
+import { EventIcon } from '@/components/ui/topic-icon';
 import { EventsTabs } from '@/components/events/events-tabs';
 import { SkyDecor } from '@/components/scenery/scenery';
 import { THAI_MONTHS, formatThaiRange, todayInThailand } from '@/lib/dates';
@@ -97,9 +98,9 @@ export default async function EventsPage({
               key={k}
               href={href({ month, kind: kind === k ? undefined : k })}
               aria-current={kind === k ? 'true' : undefined}
-              className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-medium ${kind === k ? 'bg-fg text-white' : 'bg-white/70 text-fg hover:bg-white'}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium ${kind === k ? 'bg-fg text-white' : 'bg-white/70 text-fg hover:bg-white'}`}
             >
-              <span aria-hidden>{KIND_LABEL[k].emoji}</span> {KIND_LABEL[k].label}
+              <EventIcon kind={k} /> {KIND_LABEL[k].label}
             </Link>
           ))}
         </div>
@@ -130,7 +131,7 @@ export default async function EventsPage({
           </section>
         )}
         <p className="mt-8 text-[12px] text-fg-muted">
-          รวบรวมอัตโนมัติจากปฏิทินวัฒนธรรม กระทรวงวัฒนธรรม, All Thai Event, Eventpop และ ททท. งานที่ประกาศเฉพาะในเพจหรือกลุ่มปิดจะไม่อยู่ในนี้
+          รวบรวมอัตโนมัติจากปฏิทินวัฒนธรรม กระทรวงวัฒนธรรม, สำนักงานประชาสัมพันธ์จังหวัด, All Thai Event, Eventpop และ ททท. งานที่ประกาศเฉพาะในเพจหรือกลุ่มปิดจะไม่อยู่ในนี้
         </p>
       </div>
     </div>

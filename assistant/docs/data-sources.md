@@ -105,6 +105,7 @@ event tests on the result, and pushes (which deploys).
 | Ministry of Culture calendar | `calendar.m-culture.go.th/api/events` (documented public API) | Also asked by the site itself: cached 1 h, 3 s limit, falls back to the committed list |
 | All Thai Event | sitemap → schema.org `Event` data on each page, 700 ms apart | Facts only (name, dates, venue, province); no text or posters; links back |
 | Eventpop | public search endpoint, about 19 search words | Facts and lowest price only; needs a search word, so coverage is not complete |
+| Provincial PR offices (`*.prd.go.th`) | headlines on two pages of each office's site | `province-news.ts` keeps a headline only if it names an event and gives dates; kept until the event ends |
 | OpenStreetMap | one Overpass query for named markets with `opening_hours` | ODbL: "© OpenStreetMap contributors" is shown on the page |
 | TAT places | opening text already in our snapshot | `src/lib/markets/hours.ts` reads the Thai weekdays |
 

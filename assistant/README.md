@@ -18,7 +18,9 @@ cannot add places or do the budget, and the site works fully without it.
 - **Stays:** 8,764 open properties from TAT's accommodation catalog with a reference price range
   (what each property reported, not a live rate).
 - **Events update themselves, without AI:** the site asks the Ministry of Culture's public API
-  for its calendar hourly, and a GitHub Action reads All Thai Event and Eventpop twice a day.
+  for its calendar hourly, and a GitHub Action reads All Thai Event,
+  Eventpop and 76 provincial public-relations offices twice a day. Those offices post the local
+  events they also announce on Facebook.
   Duplicates are merged, courses and trade fairs are left out, and every event links to its
   source. ~200 yearly events from TAT's history are labelled as unconfirmed.
 - **Walking streets and weekly markets:** ~240 places with readable opening days (TAT and

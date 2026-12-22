@@ -1,6 +1,7 @@
 name: Update events
 
-# Reads the Ministry of Culture calendar, All Thai Event, Eventpop and
+# Reads the Ministry of Culture calendar, All Thai Event, Eventpop,
+# the provincial public-relations offices and
 # OpenStreetMap markets twice a day and commits the result; the push deploys the site. No AI, no keys.
 # The site also asks the Ministry's API itself every hour, so this file is
 # mainly the other sources plus the backup for when an API is down.
