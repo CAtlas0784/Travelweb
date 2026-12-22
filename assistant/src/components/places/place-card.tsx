@@ -7,23 +7,17 @@ import {
   THAILAND_VIEWBOX,
   projectPoint,
 } from '@/lib/geo/thailand';
+import { thumb } from '@/lib/images';
 import type { PlaceRecord } from '@/lib/data-sources/types';
 
 /**
- * How many degrees a polaroid is rotated so a grid looks hand-placed.
- * Must be deterministic (same card -> same angle on server and client,
- * otherwise hydration mismatches) and small (about ±3°) so text stays easy
- * to read.
- *
- * @param slug  stable identity of the place
- * @param index position of the card in its grid (0 when unknown)
+ * Small rotation that makes a grid look hand-placed. Hashed from the slug, so
+ * it is identical on server and client and a place always leans the same way.
  */
-function polaroidTilt(slug: string, index: number): number {
-  // TODO(human): derive a stable angle in degrees from `slug` and/or `index`
-  // (e.g. alternate by index, or hash the slug into a small range).
-  void slug;
-  void index;
-  return 0;
+function polaroidTilt(slug: string): number {
+  let hash = 0;
+  for (const char of slug) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return ((hash % 9) - 4) * 0.4; // -1.6° … +1.6°
 }
 
 /**
@@ -37,15 +31,12 @@ export function PlaceCard({
   place,
   provinceName,
   locale = 'th',
-  index = 0,
   note,
 }: {
   place: PlaceRecord;
   /** Resolved province display name (store lookups stay out of this component). */
   provinceName?: string | null;
   locale?: 'th' | 'en';
-  /** Position in the grid; only used to vary the polaroid tilt. */
-  index?: number;
   /** Why this card is shown (e.g. recommender reasons). */
   note?: string;
 }) {
@@ -56,7 +47,7 @@ export function PlaceCard({
     ? projectPoint(place.longitude as number, place.latitude as number)
     : null;
   const photo = place.images?.[0] ?? null;
-  const tilt = polaroidTilt(place.slug, index);
+  const tilt = polaroidTilt(place.slug);
 
   return (
     <div
@@ -71,7 +62,7 @@ export function PlaceCard({
           <div className="relative h-40 w-full overflow-hidden rounded-[3px] bg-[#bfe6fb]">
             {photo ? (
               <img
-                src={photo.url}
+                src={thumb(photo.url, 500)}
                 alt={photo.alt ?? name}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"

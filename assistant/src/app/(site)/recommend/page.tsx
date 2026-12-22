@@ -123,11 +123,10 @@ export default async function RecommendPage({
             </div>
             {result.recommendations.length > 0 && (
               <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {result.recommendations.map((r, i) => (
+                {result.recommendations.map((r) => (
                   <PlaceCard
                     key={r.place.id}
                     place={r.place}
-                    index={i}
                     note={r.reasons.slice(0, 3).join(' · ')}
                     provinceName={null}
                   />
@@ -153,8 +152,8 @@ export default async function RecommendPage({
               <>
                 <h2 className="mt-10 font-display text-[18px] font-bold text-fg">หรือเริ่มจากที่เราชอบ</h2>
                 <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {picks.map((p, i) => (
-                    <PlaceCard key={p.id} place={p} index={i} provinceName={null} />
+                  {picks.map((p) => (
+                    <PlaceCard key={p.id} place={p} provinceName={null} />
                   ))}
                 </div>
               </>

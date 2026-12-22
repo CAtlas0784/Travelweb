@@ -308,6 +308,36 @@ export function getFeaturedPlaces(limit: number, perProvince = 2): PlaceRecord[]
   return out;
 }
 
+export interface MapPoint {
+  slug: string;
+  nameTh: string;
+  lat: number;
+  lng: number;
+  /** First photo URL; null when the place has none. */
+  img: string | null;
+  provinceName: string | null;
+}
+
+/**
+ * Every place with coordinates, most complete first (a real photo, then a long
+ * description...). The homepage map shows them in this order as the user zooms
+ * in, so the best places appear first and more appear as there is room.
+ */
+export function getMapPoints(): MapPoint[] {
+  const provinces = new Map(geoSnapshot.provinces.map((p) => [p.slug, p.nameTh]));
+  return loadPlacesSnapshot()
+    .places.filter((p) => p.latitude !== null && p.longitude !== null)
+    .sort((a, b) => completeness(b) - completeness(a) || a.slug.localeCompare(b.slug))
+    .map((p) => ({
+      slug: p.slug,
+      nameTh: p.nameTh,
+      lat: Math.round((p.latitude as number) * 10_000) / 10_000,
+      lng: Math.round((p.longitude as number) * 10_000) / 10_000,
+      img: p.images[0]?.url.split('?')[0] ?? null,
+      provinceName: p.provinceSlug ? (provinces.get(p.provinceSlug) ?? null) : null,
+    }));
+}
+
 export function countPlacesWithPhotos(): number {
   return loadPlacesSnapshot().places.filter((p) => p.images.length > 0).length;
 }

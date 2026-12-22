@@ -53,9 +53,9 @@ export default async function HomePage() {
       {/* ---------- sky + docked panel + framed map ---------- */}
       <section className="relative overflow-hidden">
         <SkyDecor />
-        <div className="relative min-h-[540px] lg:h-[calc(100vh-58px)]">
+        <div className="relative lg:grid lg:min-h-[calc(100vh-58px)] lg:grid-cols-[500px_1fr] lg:items-stretch">
           {/* docked panel */}
-          <div className="relative z-10 flex flex-col justify-center px-6 py-10 sm:px-10 lg:absolute lg:inset-y-0 lg:left-0 lg:w-[520px] lg:px-12 lg:py-0">
+          <div className="relative z-10 flex flex-col justify-center px-6 py-10 sm:px-10 lg:py-6">
             <p className="rise pill-heading self-start text-[17px]">ท่องเที่ยวทั่วประเทศไทย</p>
             <h1 className="rise rise-2 mt-4 font-display text-[36px] font-bold leading-[1.55] text-fg [text-shadow:0_2px_0_#fff,0_0_14px_rgba(255,255,255,0.7)] sm:text-[42px]">
               แผนที่เดินทาง
@@ -124,7 +124,7 @@ export default async function HomePage() {
           </div>
 
           {/* real data map, framed like a photo */}
-          <div className="chart-plate relative mx-4 mb-6 h-[440px] overflow-hidden rounded-3xl border-4 border-white shadow-[0_14px_34px_rgba(80,50,30,0.24)] sm:mx-8 lg:absolute lg:inset-y-5 lg:left-[520px] lg:right-5 lg:m-0 lg:h-auto">
+          <div className="chart-plate relative mx-4 mb-6 h-[440px] overflow-hidden rounded-3xl border-4 border-white shadow-[0_14px_34px_rgba(80,50,30,0.24)] sm:mx-8 lg:my-5 lg:ml-0 lg:mr-5 lg:h-auto">
             <HeroMapView />
           </div>
         </div>
@@ -195,11 +195,10 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {(featured.length > 0 ? featured : (recent?.places ?? [])).map((place, index) => (
+            {(featured.length > 0 ? featured : (recent?.places ?? [])).map((place) => (
               <PlaceCard
                 key={place.id}
                 place={place}
-                index={index}
                 provinceName={place.provinceSlug ? (provinceNames.get(place.provinceSlug) ?? null) : null}
               />
             ))}

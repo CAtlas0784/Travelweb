@@ -11,7 +11,10 @@ name: Enrich places with photos
 # place has been processed. A manual run with until_noon=false does one ~5 h pass.
 on:
   schedule:
-    - cron: '0 17 * * *' # daily, 00:00 Thailand time (UTC+7)
+    # GitHub often starts scheduled jobs hours late, so several start times are
+    # listed (00:07-08:07 Thailand time). `concurrency` keeps one run at a time.
+    - cron: '7 17,19,21,23 * * *'
+    - cron: '7 1 * * *'
   workflow_dispatch:
     inputs:
       until_noon:
@@ -59,14 +62,19 @@ jobs:
             if [ "$NOW" -ge "$NOON" ]; then NOON=$(date -d "tomorrow 12:00" +%s); fi
             LEFT=$(( (NOON - NOW) / 60 ))
             if [ "$LEFT" -lt "$MINS" ]; then MINS=$LEFT; fi
+            # A late scheduled run must not work through the afternoon.
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$(date +%-H)" -ge 12 ]; then MINS=0; fi
+            if [ "$MINS" -lt 10 ]; then MINS=0; fi
             echo "Minutes until noon (Thailand): $LEFT"
           fi
           echo "mins=$MINS" >> "$GITHUB_OUTPUT"
 
       - name: Enrich (stops itself before the time budget ends)
+        if: ${{ steps.budget.outputs.mins != '0' }}
         run: npm run data:enrich -- --max-minutes "${{ steps.budget.outputs.mins }}"
 
       - name: Commit updated snapshot
+        if: ${{ steps.budget.outputs.mins != '0' }}
         working-directory: .
         run: |
           git config user.name "github-actions[bot]"
@@ -86,7 +94,7 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Chain the next run (until_noon mode)
-        if: ${{ env.UNTIL_NOON == 'true' }}
+        if: ${{ env.UNTIL_NOON == 'true' && steps.budget.outputs.mins != '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
