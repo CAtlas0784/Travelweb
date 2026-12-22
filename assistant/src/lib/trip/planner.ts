@@ -15,6 +15,8 @@ import { THEMES } from '@/lib/recommend';
 import { getUpcomingEvents } from '@/lib/data-sources/events-store';
 import { getStay, getStaysNear, listStays, type NearbyStay } from '@/lib/data-sources/stays-store';
 import { completeness, getAllPlaces, getPlaceBySlug } from '@/lib/data-sources/store';
+import type { Market } from '@/lib/markets/build';
+import { marketsNear } from '@/lib/markets/store';
 import type { EventRecord, PlaceRecord, StayRecord } from '@/lib/data-sources/types';
 import { nightlyRate, roomsFor, tripBudget, type TripBudget } from './budget';
 import { PER_DAY, type TripRequest } from './request';
@@ -41,6 +43,8 @@ export interface PlanDay {
   date: string;
   stops: PlanStop[];
   events: EventRecord[];
+  /** Walking streets and markets held that weekday near the day's stops. */
+  markets: Array<Market & { km: number }>;
 }
 
 export interface TripPlan {
@@ -153,12 +157,16 @@ export function buildPlan(trip: TripRequest): TripPlan {
     : chooseDays(candidates, dayCount, PER_DAY[trip.pace]);
 
   const all = chosen.flat();
-  const events = getUpcomingEvents({ provinceSlug: trip.province, from: trip.start, to: trip.end });
+  const events = getUpcomingEvents({ provinceSlug: trip.province, from: trip.start, to: trip.end, highlights: true });
   const days: PlanDay[] = chosen.map((places, i) => {
     const date = addDays(trip.start, i);
     return {
       date,
       events: events.filter((e) => e.start <= date && e.end >= date),
+      markets: marketsNear(
+        places.map((p) => ({ lat: p.latitude as number, lng: p.longitude as number })),
+        new Date(Date.parse(date)).getUTCDay(),
+      ).filter((m) => !places.some((p) => p.slug === m.id)),
       stops: places.map((place, n) => ({
         place,
         matched: matchedBySlug.get(place.slug) ?? [],

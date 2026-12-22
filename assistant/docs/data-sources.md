@@ -90,8 +90,27 @@ npm run data:events   # → src/data/events.json    (~95 KB)
 - **Stays**: `ACC_STATUS` 1 is open, 2 temporarily closed, 3 and 4 are records TAT marked as
   duplicates (read from their remarks). Kept: status 1, updated since 2024, rate ≥ 150 baht.
 - **Events**: the TAT file was last refreshed in June 2026 and held only 6 activities still to
-  come, so most dated events are in `src/data/events-curated.json`, entered by hand. Every
+  come, so other dated events come from the live sources below and `src/data/events-curated.json`, entered by hand. Every
   entry needs `url` (the page the date was read from) and `checkedAt`. Do not add an event
   whose date you could not read on a page.
 - **Yearly events** (held in ≥ 3 years, last in 2025 or later) show a month only.
 
+## Live events and weekly markets (added 23 December 2026)
+
+No AI and no keys. `.github/workflows/update-events.yml` runs both scripts twice a day, runs the
+event tests on the result, and pushes (which deploys).
+
+| Source | How | Notes |
+|---|---|---|
+| Ministry of Culture calendar | `calendar.m-culture.go.th/api/events` (documented public API) | Also asked by the site itself: cached 1 h, 3 s limit, falls back to the committed list |
+| All Thai Event | sitemap → schema.org `Event` data on each page, 700 ms apart | Facts only (name, dates, venue, province); no text or posters; links back |
+| Eventpop | public search endpoint, about 19 search words | Facts and lowest price only; needs a search word, so coverage is not complete |
+| OpenStreetMap | one Overpass query for named markets with `opening_hours` | ODbL: "© OpenStreetMap contributors" is shown on the page |
+| TAT places | opening text already in our snapshot | `src/lib/markets/hours.ts` reads the Thai weekdays |
+
+- `npm run data:events:live` → `src/data/events-live.json`. A source that fails, or suddenly
+  returns under half of what it had, keeps its previous list.
+- `merge-events.ts` joins duplicates by province, dates and name; the Ministry wins, then All
+  Thai Event, Eventpop, `events-curated.json`, TAT.
+- `npm run data:markets` → `src/data/markets.json`. Text that cannot be read with confidence
+  ("first Sunday of the month", "closed temporarily") is skipped, not guessed.

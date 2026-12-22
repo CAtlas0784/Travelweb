@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProvinceBySlug, listPlaces } from '@/lib/data-sources/store';
-import { getRecurringEvents, getUpcomingEvents } from '@/lib/data-sources/events-store';
+import { getRecurringEvents, getUpcomingEvents, refreshEvents } from '@/lib/data-sources/events-store';
 import { EventCard, RecurringRow } from '@/components/events/event-card';
 import { todayInThailand } from '@/lib/dates';
 import { Card, Badge } from '@/components/ui/primitives';
@@ -35,6 +35,7 @@ export default async function ProvincePage({ params }: ProvincePageProps) {
 
   const { province, region, districts, placeCount } = data;
   const listing = placeCount > 0 ? listPlaces({ provinceSlug: slug, sort: 'relevance', pageSize: 24 }) : null;
+  await refreshEvents();
   const events = getUpcomingEvents({ provinceSlug: slug, limit: 6 });
   const month = Number(todayInThailand().slice(5, 7));
   const yearly = getRecurringEvents([month, (month % 12) + 1, ((month + 1) % 12) + 1], slug, 6);

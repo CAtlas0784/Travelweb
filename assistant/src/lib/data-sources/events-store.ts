@@ -4,15 +4,60 @@
  */
 
 import curatedJson from '@/data/events-curated.json';
+import liveJson from '@/data/events-live.json';
 import eventsJson from '@/data/events.json';
+import geoJson from '@/data/geo.json';
 import { todayInThailand } from '@/lib/dates';
+import { mergeEvents } from './merge-events';
+import { fetchMculture } from './providers/live-events';
 import { editionlessName } from './providers/tat-events';
-import type { EventRecord, EventsSnapshot, RecurringEvent } from './types';
+import type { EventRecord, EventsSnapshot, LiveEventsSnapshot, RecurringEvent } from './types';
 
 const snapshot = eventsJson as unknown as EventsSnapshot;
-const curated = curatedJson as unknown as EventRecord[];
+const live = liveJson as unknown as LiveEventsSnapshot;
+const provinceNames = new Map(geoJson.provinces.map((p) => [p.slug, p.nameTh]));
+const slugByName = new Map(geoJson.provinces.map((p) => [p.nameTh.replace(/\s+/g, ''), p.slug]));
 
-export const eventsSourceUpdated = snapshot.sourceUpdated;
+const bySource = (name: string) => live.sources[name]?.events ?? [];
+
+/** Official first: the first list to mention an event decides its dates and link. */
+function combine(ministry: EventRecord[]): EventRecord[] {
+  return mergeEvents(
+    [ministry, bySource('allthaievent'), bySource('eventpop'), curatedJson as unknown as EventRecord[], snapshot.dated],
+    provinceNames,
+  );
+}
+
+let dated = combine(bySource('mculture'));
+let checkedAt = Object.values(live.sources)
+  .map((s) => s.checkedAt)
+  .sort()
+  .at(-1);
+let asked = 0;
+
+/**
+ * Asks the Ministry of Culture's API for its current list, at most every ten
+ * minutes per server and hourly overall (Next's fetch cache). Pages that show
+ * events await this first; on any failure the committed list simply stays.
+ */
+export async function refreshEvents(): Promise<void> {
+  if (Date.now() - asked < 600_000) return;
+  asked = Date.now();
+  try {
+    const ministry = await fetchMculture(todayInThailand(), (name) => slugByName.get(name.replace(/\s+/g, '')) ?? null, {
+      signal: AbortSignal.timeout(3_000),
+      next: { revalidate: 3_600 },
+    } as RequestInit);
+    if (ministry.length === 0) return;
+    dated = combine(ministry);
+    checkedAt = new Date().toISOString();
+  } catch (error) {
+    console.error(`[events] ministry API unavailable: ${error instanceof Error ? error.message : error}`);
+  }
+}
+
+/** When any source was last read successfully (ISO time). */
+export const eventsCheckedAt = () => checkedAt ?? null;
 
 export interface EventFilters {
   provinceSlug?: string;
@@ -22,6 +67,9 @@ export interface EventFilters {
   /** Calendar month 1–12. */
   month?: number;
   limit?: number;
+  kind?: EventRecord['kind'];
+  /** Big public events first and fun runs last, for short lists. */
+  highlights?: boolean;
 }
 
 function touchesMonth(event: EventRecord, month: number): boolean {
@@ -38,16 +86,19 @@ function touchesMonth(event: EventRecord, month: number): boolean {
   return false;
 }
 
+const RANK: Record<EventRecord['kind'], number> = { countdown: 0, festival: 0, flower: 0, food: 0, art: 1, music: 2, other: 2, sport: 3 };
+
 /** Dated events that have not ended, soonest first. */
 export function getUpcomingEvents(filters: EventFilters = {}, today = todayInThailand()): EventRecord[] {
-  return [...curated, ...snapshot.dated]
+  return dated
     .filter((e) => e.end >= today)
     .filter((e) => !filters.provinceSlug || e.provinceSlug === filters.provinceSlug)
     .filter((e) => !filters.from || e.end >= filters.from)
     .filter((e) => !filters.to || e.start <= filters.to)
     .filter((e) => !filters.month || touchesMonth(e, filters.month))
-    .sort((a, b) => sortKey(a, today).localeCompare(sortKey(b, today)) || a.end.localeCompare(b.end))
-    .slice(0, filters.limit ?? 200);
+    .filter((e) => !filters.kind || e.kind === filters.kind)
+    .sort((a, b) => (filters.highlights ? RANK[a.kind] - RANK[b.kind] : 0) || sortKey(a, today).localeCompare(sortKey(b, today)) || a.end.localeCompare(b.end))
+    .slice(0, filters.limit ?? 400);
 }
 
 /** Already-running events count as "today", then the ones ending first lead. */
@@ -67,7 +118,7 @@ export function getRecurringEvents(
 ): RecurringEvent[] {
   const thisMonth = Number(today.slice(5, 7));
   const datedKeys = new Set(
-    [...curated, ...snapshot.dated].map((e) => `${editionlessName(e.nameTh)}|${e.provinceSlug}`),
+    dated.map((e) => `${editionlessName(e.nameTh)}|${e.provinceSlug}`),
   );
   return snapshot.recurring
     .filter((e) => months.includes(e.month))

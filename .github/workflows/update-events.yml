@@ -1,0 +1,56 @@
+name: Update events
+
+# Reads the Ministry of Culture calendar, All Thai Event, Eventpop and
+# OpenStreetMap markets twice a day and commits the result; the push deploys the site. No AI, no keys.
+# The site also asks the Ministry's API itself every hour, so this file is
+# mainly the other sources plus the backup for when an API is down.
+on:
+  schedule:
+    - cron: '23 22 * * *' # about 05:23 Thailand time (GitHub is often late)
+    - cron: '23 10 * * *' # about 17:23
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-events
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: assistant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: assistant/package-lock.json
+      - run: npm ci
+      - name: Fetch events
+        run: |
+          npm run data:events:live 2>&1 | tee "$RUNNER_TEMP/events.log"
+          npm run data:markets 2>&1 | tee -a "$RUNNER_TEMP/events.log"
+        shell: bash # with pipefail, so a failed fetch fails the step
+      - name: Check the result
+        run: npx vitest run tests/unit/events.test.ts tests/unit/live-events.test.ts
+      - name: Commit
+        working-directory: .
+        run: |
+          { echo "### Events"; cat "$RUNNER_TEMP/events.log"; } >> "$GITHUB_STEP_SUMMARY"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assistant/src/data/events-live.json assistant/src/data/markets.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: update events (automated)"
+          # The photo job pushes to the same branch: retry if it got there first.
+          for i in 1 2 3; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          exit 1

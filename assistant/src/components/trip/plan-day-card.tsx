@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { RefreshCw, X } from 'lucide-react';
+import { marketTime } from '@/components/events/market-card';
 import { formatThaiRange } from '@/lib/dates';
 import { thumb } from '@/lib/images';
 import { THEMES } from '@/lib/recommend';
@@ -95,6 +96,24 @@ export function PlanDayCard({ plan, dayIndex }: { plan: TripPlan; dayIndex: numb
           );
         })}
       </ol>
+      {day.markets.length > 0 && (
+        <div className="mt-2 rounded-2xl bg-jade-soft px-4 py-3">
+          <p className="font-display text-[14.5px] font-bold text-fg">ถนนคนเดินและตลาดที่เปิดวันนี้ ใกล้แผน</p>
+          <ul className="mt-1 space-y-1">
+            {day.markets.map((market) => (
+              <li key={market.id} className="text-[14px] text-fg">
+                <a href={market.href} className="font-medium underline decoration-fg/30 underline-offset-2 hover:text-accent">
+                  {market.nameTh}
+                </a>
+                <span className="text-fg-muted">
+                  {' '}
+                  · {marketTime(market)} · ห่าง {market.km} กม.
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {day.events.length > 0 && (
         <div className="mt-2 rounded-2xl bg-orange-soft px-4 py-3">
           <p className="font-display text-[14.5px] font-bold text-fg">งานในจังหวัดที่ตรงวันนี้</p>

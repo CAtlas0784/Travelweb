@@ -13,6 +13,8 @@
     "data:images": "node --import tsx scripts/fetch-images.ts",
     "data:enrich": "node --import tsx scripts/enrich-geo.ts",
     "data:events": "node --import tsx scripts/build-events.ts",
+    "data:markets": "node --import tsx scripts/build-markets.ts",
+    "data:events:live": "node --import tsx scripts/update-events.ts",
     "data:stays": "node --import tsx scripts/build-stays.ts",
     "ai:check": "node --import tsx scripts/ai-check.ts"
   },

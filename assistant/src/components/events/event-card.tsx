@@ -8,6 +8,7 @@ export const KIND_LABEL: Record<EventKind, { label: string; emoji: string }> = {
   festival: { label: 'เทศกาล ประเพณี', emoji: '🎪' },
   flower: { label: 'ดอกไม้', emoji: '🌷' },
   food: { label: 'อาหาร', emoji: '🍜' },
+  music: { label: 'คอนเสิร์ต ปาร์ตี้', emoji: '🎵' },
   sport: { label: 'วิ่ง กีฬา', emoji: '🏃' },
   art: { label: 'ศิลปะ', emoji: '🎨' },
   other: { label: 'กิจกรรม', emoji: '📌' },
@@ -51,6 +52,7 @@ export function EventCard({ event, provinceName }: { event: EventRecord; provinc
           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           {[event.venue, provinceName].filter(Boolean).join(' · ')}
           {event.free === true && <span className="ml-1 font-semibold text-jade">เข้าฟรี</span>}
+          {event.priceFrom && <span className="ml-1 font-semibold text-fg">เริ่ม {event.priceFrom.toLocaleString('th-TH')} บาท</span>}
         </p>
         {event.descriptionTh && (
           <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-fg-muted">{event.descriptionTh}</p>

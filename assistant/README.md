@@ -17,9 +17,12 @@ cannot add places or do the budget, and the site works fully without it.
   hidden from lists (`src/lib/data-sources/dedupe.ts`); they stay reachable by their own URL.
 - **Stays:** 8,764 open properties from TAT's accommodation catalog with a reference price range
   (what each property reported, not a live rate).
-- **Events:** dated events with a link to the page each date was read from, plus ~200 yearly
-  events from TAT's 20,000-activity history, labelled as unconfirmed. **Not a live feed:** new
-  events are added to `src/data/events-curated.json` by hand.
+- **Events update themselves, without AI:** the site asks the Ministry of Culture's public API
+  for its calendar hourly, and a GitHub Action reads All Thai Event and Eventpop twice a day.
+  Duplicates are merged, courses and trade fairs are left out, and every event links to its
+  source. ~200 yearly events from TAT's history are labelled as unconfirmed.
+- **Walking streets and weekly markets:** ~240 places with readable opening days (TAT and
+  OpenStreetMap). "Open now" is worked out from the clock, not reported by the market.
 - **Photos and summaries:** the TAT catalog has no photos. Real, freely-licensed photos (with
   author + license credit) and Wikipedia summaries are added from Wikimedia Commons / Wikipedia by
   geo-search around each place's coordinates. **Coverage is partial** — as of 2026-12-22, 1,060
@@ -37,7 +40,8 @@ cannot add places or do the budget, and the site works fully without it.
 |---|---|
 | `/` | Homepage: plan button, upcoming events, map of every place (more pins as you zoom), themes |
 | `/plan` | **Trip planner**: province, dates, people, budget, styles → daily plan, map, stay, events, budget; swap or remove stops; share, save, print; optional AI helper |
-| `/events` | Upcoming events with a countdown, by month and province; finished ones disappear on their own |
+| `/events` | Upcoming events with a countdown, by month, province and kind; finished ones disappear on their own |
+| `/events/markets` | Walking streets, night and weekend markets open today or any day this week, by province |
 | `/stays` | Stays by province and price, or near the visitor (location asked on click, rounded, never stored) |
 | `/recommend` | "Tell us what you like" — free-text request → matching real places with the reasons they matched |
 | `/explore` | Place listing with keyword search, category/region/province filters, sorting, pagination |
@@ -66,6 +70,8 @@ no services. To rebuild or enrich the snapshot:
 npm run data:refresh                 # download + normalize TAT + geography datasets (~2 min)
 npm run data:stays                   # rebuild accommodation (~1 min)
 npm run data:events                  # rebuild the events history (~1 min)
+npm run data:events:live             # read the live event sources (~3 min; the Action does this twice a day)
+npm run data:markets                 # rebuild walking streets and weekly markets
 npm run data:enrich                  # add Wikimedia photos + Wikipedia summaries (slow, resumable)
 npm run data:enrich -- --sample 20   # dry run on 20 random places, writes nothing
 node --import tsx scripts/clean-images.ts   # drop photos shared by unrelated places
@@ -118,7 +124,7 @@ See [docs/deployment.md](docs/deployment.md) for the full guide and free-tier no
 - [docs/architecture.md](docs/architecture.md) — provider layer, snapshot store, rendering
 - [docs/data-sources.md](docs/data-sources.md) — sources, licensing, refresh process
 - [docs/deployment.md](docs/deployment.md) — local setup + Vercel
-- [docs/FUTURE_FEATURES.md](docs/FUTURE_FEATURES.md) — accounts, database, live prices, automatic event discovery (documented, not implemented)
+- [docs/FUTURE_FEATURES.md](docs/FUTURE_FEATURES.md) — accounts, database, live prices (documented, not implemented)
 
 ## Known limitations
 
@@ -127,7 +133,10 @@ See [docs/deployment.md](docs/deployment.md) for the full guide and free-tier no
 - The dataset is an open-data snapshot and can be out of date; newly opened venues (cafés, new
   attractions) are not included.
 - Stay prices are reference ranges; there is no live availability or booking.
-- Events are not a live feed; check the linked page before travelling.
+- Events announced only on Facebook pages or in closed groups are not found; no source lists every
+  event in Thailand. Check the linked page before travelling.
+- Market times are the usual ones on record, some several years old; a market may skip a week or
+  have closed for good.
 - Distances in a plan are straight-line; roads are longer.
 - `/recommend` matches stated preferences against existing records; it does not generate text.
 

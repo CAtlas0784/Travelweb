@@ -166,7 +166,7 @@ export interface SourceProvider {
 // Events (src/data/events.json + events-curated.json)
 // ---------------------------------------------------------------------------
 
-export type EventKind = 'countdown' | 'festival' | 'flower' | 'food' | 'sport' | 'art' | 'other';
+export type EventKind = 'countdown' | 'festival' | 'flower' | 'food' | 'music' | 'sport' | 'art' | 'other';
 
 /** An event with a published date for this edition. */
 export interface EventRecord {
@@ -184,6 +184,8 @@ export interface EventRecord {
   /** true/false only when the source says so; null = unknown. */
   free: boolean | null;
   descriptionTh: string | null;
+  /** Cheapest ticket in baht, when the source sells tickets. */
+  priceFrom?: number;
   checkedAt: string;
 }
 
@@ -228,4 +230,9 @@ export interface StayRecord {
   website: string | null;
   /** When TAT last updated the record (YYYY-MM-DD). */
   updated: string;
+}
+
+/** src/data/events-live.json, written by scripts/update-events.ts. */
+export interface LiveEventsSnapshot {
+  sources: Record<string, { checkedAt: string; events: EventRecord[] }>;
 }

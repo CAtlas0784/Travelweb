@@ -9,7 +9,7 @@ import { PlanMapView } from '@/components/trip/plan-map-view';
 import { PlanStayCard } from '@/components/trip/plan-stay-card';
 import { TripForm } from '@/components/trip/trip-form';
 import { formatThaiRange, todayInThailand } from '@/lib/dates';
-import { getUpcomingEvents } from '@/lib/data-sources/events-store';
+import { getUpcomingEvents, refreshEvents } from '@/lib/data-sources/events-store';
 import { getProvinceList } from '@/lib/data-sources/store';
 import { buildPlan } from '@/lib/trip/planner';
 import { defaultDates, parseTrip, tripHref } from '@/lib/trip/request';
@@ -41,6 +41,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function PlanPage({ searchParams }: { searchParams: SearchParams }) {
   const today = todayInThailand();
   const trip = parseTrip(await searchParams, provinceSlugs, today);
+  await refreshEvents();
 
   if (!trip) {
     return (
@@ -57,7 +58,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
           <section className="mt-10 max-w-2xl">
             <h2 className="font-display text-[20px] font-bold text-fg">หรือเริ่มจากงานที่อยากไป</h2>
             <ul className="mt-3 divide-y divide-border rounded-3xl bg-white/85 px-5 py-2">
-              {getUpcomingEvents({ limit: 6 }).map((event) => (
+              {getUpcomingEvents({ limit: 6, highlights: true }).map((event) => (
                 <EventRow key={event.id} event={event} provinceName={provinceNames.get(event.provinceSlug) ?? ''} />
               ))}
             </ul>

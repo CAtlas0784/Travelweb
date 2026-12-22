@@ -41,10 +41,12 @@ export function editionlessName(name: string): string {
 
 export function kindFor(name: string, typeName: string | null | undefined): EventKind {
   if (/countdown|เคาน?ท?์?ดาวน์|เคานต์ดาวน์/i.test(name)) return 'countdown';
-  if (/ดอกไม้|ไม้ดอก|ทุ่ง|บาน/.test(name)) return 'flower';
-  if (/วิ่ง|มาราธอน|marathon|run\b|จักรยาน|กีฬา|ไตรกีฬา/i.test(name)) return 'sport';
-  if (/อาหาร|กุ้ง|ปู|ปลา|ผลไม้|กิน|ชิม|food/i.test(name)) return 'food';
-  return /เทศกาล|ประเพณี/.test(typeName ?? '') || /เทศกาล|ประเพณี|งานกาชาด/.test(name) ? 'festival' : 'other';
+  if (/วิ่ง|มาราธอน|ไนท์รัน|เทรล|จักรยาน|กีฬา|ไตรกีฬา|marathon|\brun\b|\brun(?=20)|trail|hyrox|cross country|^\D+(?:10|21|42|50)(?:[-\s]*20\d\d)?$/i.test(name)) return 'sport';
+  if (/คอนเสิร์ต|ดนตรี|concert|music|live in|\btour\b|fansign|fan ?meet|\bdj\b|party/i.test(name)) return 'music';
+  if (/ดอกไม้|ไม้ดอก|พืชสวน|ทุ่ง(?!ศรี)|flower/i.test(name)) return 'flower';
+  if (/อาหาร|กินกุ้ง|กุ้งเผา|ปูทะเล|ปูม้า|กินปู|ปูชัก|ปลาทู|ปลาไหล|ผลไม้|ทุเรียน|ลิ้นจี่|กาแฟ|ข้าวใหม่|ชิม|food|coffee|rice fest/i.test(name)) return 'food';
+  if (/ศิลป|\bart\b|biennale|เบียนนาเล่|ออกแบบ|design|นิทรรศการ|exhibition/i.test(name)) return 'art';
+  return /เทศกาล|ประเพณี/.test(typeName ?? '') || /เทศกาล|ประเพณี|งานกาชาด|งานประจำปี|งานบุญ|festival|เนรมิต|illumination/i.test(name) ? 'festival' : 'other';
 }
 
 const days = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;

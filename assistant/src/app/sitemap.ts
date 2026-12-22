@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url('/'), changeFrequency: 'daily', priority: 1 },
     { url: url('/plan'), priority: 0.9 },
     { url: url('/events'), changeFrequency: 'daily', priority: 0.9 },
+    { url: url('/events/markets'), changeFrequency: 'daily', priority: 0.8 },
     { url: url('/stays'), priority: 0.7 },
     { url: url('/recommend'), priority: 0.6 },
     { url: url('/explore'), priority: 0.6 },
