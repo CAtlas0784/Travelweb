@@ -164,6 +164,7 @@ export function AiHelper({ href, placeNames }: { href: string; placeNames: Recor
             ))}
           </div>
           <form
+            method="post" // sent by script; "get" would look like a page change to NavProgress
             className="mt-3 flex gap-2"
             onSubmit={(event) => {
               event.preventDefault();

@@ -86,10 +86,10 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
     license: 'Public API; no licence stated',
     attribution: 'Event dates from the Cultural Calendar, Ministry of Culture, Thailand.',
     datasetUrl: null,
-    updateFrequency: 'hourly',
+    updateFrequency: 'four times a day',
     status: 'active',
     notes:
-      'Public API without a key. Asked by the site itself, with the last committed list as backup.',
+      'Public API without a key. When it does not answer, the last list stays.',
   },
   {
     slug: 'province-pr-offices',
@@ -99,10 +99,23 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
     license: 'No licence stated; facts only',
     attribution: 'Event names, dates and venues from provincial public relations offices; each event links to its post.',
     datasetUrl: null,
-    updateFrequency: 'twice a day',
+    updateFrequency: 'four times a day',
     status: 'active',
     notes:
       'Headlines of 76 office websites. Only headlines that name an event and give its dates are used.',
+  },
+  {
+    slug: 'tat-thailand-festival',
+    name: 'Thailand Festival (TAT)',
+    homepageUrl: 'https://www.thailandfestival.org',
+    docsUrl: 'https://www.thailandfestival.org/events',
+    license: 'No licence stated; facts only',
+    attribution: 'Event names, dates and venues from Thailand Festival, Tourism Authority of Thailand; each event links to its page.',
+    datasetUrl: null,
+    updateFrequency: 'four times a day',
+    status: 'active',
+    notes:
+      'The calendar kept by the Tourism Authority, all provinces. Posters and descriptions are not copied.',
   },
   {
     slug: 'all-thai-event',
@@ -112,7 +125,7 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
     license: 'No licence stated; facts only',
     attribution: 'Event names, dates and venues from All Thai Event; each event links to its page.',
     datasetUrl: null,
-    updateFrequency: 'twice a day',
+    updateFrequency: 'four times a day',
     status: 'active',
     notes:
       'Reads the schema.org data on public event pages. Descriptions and posters are not copied.',
@@ -125,7 +138,7 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
     license: 'No licence stated; facts only',
     attribution: 'Event names, dates, venues and lowest prices from Eventpop; each event links to its page.',
     datasetUrl: null,
-    updateFrequency: 'twice a day',
+    updateFrequency: 'four times a day',
     status: 'active',
     notes:
       'Public search endpoint. Courses and online events are left out; coverage is not complete.',
@@ -138,7 +151,7 @@ export const DATA_SOURCE_REGISTRY: SourceInfo[] = [
     license: 'ODbL 1.0',
     attribution: '© OpenStreetMap contributors, Open Database License.',
     datasetUrl: null,
-    updateFrequency: 'twice a day',
+    updateFrequency: 'four times a day',
     status: 'active',
     notes:
       'Named markets with opening hours, used for the walking street and market list.',

@@ -97,21 +97,22 @@ npm run data:events   # → src/data/events.json    (~95 KB)
 
 ## Live events and weekly markets (added 23 December 2026)
 
-No AI and no keys. `.github/workflows/update-events.yml` runs both scripts twice a day, runs the
+No AI and no keys. `.github/workflows/update-events.yml` runs both scripts four times a day, runs the
 event tests on the result, and pushes (which deploys).
 
 | Source | How | Notes |
 |---|---|---|
-| Ministry of Culture calendar | `calendar.m-culture.go.th/api/events` (documented public API) | Also asked by the site itself: cached 1 h, 3 s limit, falls back to the committed list |
+| Ministry of Culture calendar | `calendar.m-culture.go.th/api/events` (documented public API) | Often gives HTTP 522 to servers abroad (seen from Vercel and GitHub), so the job tries 4 times and otherwise keeps the last list |
+| Thailand Festival (TAT) | `thailandfestival.org/api/blogs`, the list its own page loads; this month and the next five | Every province, small local events included. Undocumented, so its format may change: the job then keeps the last list |
 | All Thai Event | sitemap → schema.org `Event` data on each page, 700 ms apart | Facts only (name, dates, venue, province); no text or posters; links back |
 | Eventpop | public search endpoint, about 19 search words | Facts and lowest price only; needs a search word, so coverage is not complete |
-| Provincial PR offices (`*.prd.go.th`) | headlines on two pages of each office's site | `province-news.ts` keeps a headline only if it names an event and gives dates; kept until the event ends |
+| Provincial PR offices (`*.prd.go.th`) | headlines on two pages of each office's site | `province-news.ts` keeps a headline only if it names an event and gives dates. If the dates are only in the article, they must follow "ระหว่างวันที่" and include the year. Kept until the event ends |
 | OpenStreetMap | one Overpass query for named markets with `opening_hours` | ODbL: "© OpenStreetMap contributors" is shown on the page |
 | TAT places | opening text already in our snapshot | `src/lib/markets/hours.ts` reads the Thai weekdays |
 
 - `npm run data:events:live` → `src/data/events-live.json`. A source that fails, or suddenly
   returns under half of what it had, keeps its previous list.
-- `merge-events.ts` joins duplicates by province, dates and name; the Ministry wins, then All
+- `merge-events.ts` joins duplicates by province, dates and name; the Ministry wins, then Thailand Festival, All
   Thai Event, Eventpop, `events-curated.json`, TAT.
 - `npm run data:markets` → `src/data/markets.json`. Text that cannot be read with confidence
   ("first Sunday of the month", "closed temporarily") is skipped, not guessed.

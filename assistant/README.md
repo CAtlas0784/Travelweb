@@ -17,10 +17,9 @@ cannot add places or do the budget, and the site works fully without it.
   hidden from lists (`src/lib/data-sources/dedupe.ts`); they stay reachable by their own URL.
 - **Stays:** 8,764 open properties from TAT's accommodation catalog with a reference price range
   (what each property reported, not a live rate).
-- **Events update themselves, without AI:** the site asks the Ministry of Culture's public API
-  for its calendar hourly, and a GitHub Action reads All Thai Event,
-  Eventpop and 76 provincial public-relations offices twice a day. Those offices post the local
-  events they also announce on Facebook.
+- **Events update themselves, without AI:** a GitHub Action reads the Ministry of Culture's
+  public API, the Tourism Authority's Thailand Festival calendar, All Thai Event, Eventpop and 76
+  provincial public-relations offices four times a day. Those offices post the local events they also announce on Facebook.
   Duplicates are merged, courses and trade fairs are left out, and every event links to its
   source. ~200 yearly events from TAT's history are labelled as unconfirmed.
 - **Walking streets and weekly markets:** ~240 places with readable opening days (TAT and
@@ -72,7 +71,7 @@ no services. To rebuild or enrich the snapshot:
 npm run data:refresh                 # download + normalize TAT + geography datasets (~2 min)
 npm run data:stays                   # rebuild accommodation (~1 min)
 npm run data:events                  # rebuild the events history (~1 min)
-npm run data:events:live             # read the live event sources (~3 min; the Action does this twice a day)
+npm run data:events:live             # read the live event sources (~3 min; the Action does this 4 times a day)
 npm run data:markets                 # rebuild walking streets and weekly markets
 npm run data:enrich                  # add Wikimedia photos + Wikipedia summaries (slow, resumable)
 npm run data:enrich -- --sample 20   # dry run on 20 random places, writes nothing
@@ -135,7 +134,7 @@ See [docs/deployment.md](docs/deployment.md) for the full guide and free-tier no
 - The dataset is an open-data snapshot and can be out of date; newly opened venues (cafés, new
   attractions) are not included.
 - Stay prices are reference ranges; there is no live availability or booking.
-- Events announced only on Facebook pages or in closed groups are not found; no source lists every
+- Events announced only on Facebook are not found; no source lists every
   event in Thailand. Check the linked page before travelling.
 - Market times are the usual ones on record, some several years old; a market may skip a week or
   have closed for good.

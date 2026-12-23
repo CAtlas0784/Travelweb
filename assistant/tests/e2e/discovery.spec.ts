@@ -187,3 +187,12 @@ test.describe('trip planner', () => {
     await expect(page.getByRole('heading', { name: /พบ .* แห่งในกระบี่/ })).toBeVisible();
   });
 });
+
+test.describe('markets', () => {
+  test('markets page lists markets for a chosen day', async ({ page }) => {
+    await page.goto('/events/markets?day=3');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('ตลาดที่เปิดวัน');
+    await expect(page.getByRole('link', { name: 'เปิดแผนที่' }).first()).toBeVisible();
+  });
+
+});

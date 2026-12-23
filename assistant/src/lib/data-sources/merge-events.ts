@@ -16,7 +16,7 @@ function pairs(text: string): Set<string> {
 /** 0–1: how much two names share, ignoring words every listing uses. */
 export function nameSimilarity(a: string, b: string, provinceTh = ''): number {
   const clean = (name: string) =>
-    editionlessName(name.replaceAll(provinceTh || '\0', '')).replace(/จังหวัด|ขอเชิญ|กิจกรรม|เทศกาล|ประเพณี|งาน|countdown|เคา(?:น)?[ทต]์?ดาวน์|เคาน์?ต์?ดาวน์|celebration|bangkok|thailand|20\d\d/gi, '');
+    editionlessName(name.replaceAll(provinceTh || '\0', '')).replace(/จังหวัด|ขอเชิญ|กิจกรรม|เทศกาล|ประเพณี|งาน|countdown|เคา(?:น)?[ทต]์?ดาวน์|เคาน์?ต์?ดาวน์|celebration|christmas|bangkok|thailand|20\d\d/gi, '');
   const x = clean(a);
   const y = clean(b);
   if (x.length < 3 || y.length < 3) return x === y ? 1 : 0;
@@ -39,6 +39,15 @@ export function sameEvent(a: EventRecord, b: EventRecord, provinceTh = ''): bool
   if (a.provinceSlug !== b.provinceSlug) return false;
   // One-day ceremonies share a name across temples: same date AND venue needed.
   if (/สวดมนต์ข้ามปี|ตักบาตร/.test(a.nameTh) && /สวดมนต์ข้ามปี|ตักบาตร/.test(b.nameTh) && a.venue !== b.venue) return false;
+  // Exactly the same run of days in one province outside Bangkok is strong evidence by
+  // itself, so names written differently by two sources need to share less.
+  const sameRun = a.start === b.start && a.end === b.end && a.start < a.end && a.sourceName !== b.sourceName;
+  if (sameRun && a.provinceSlug !== 'bangkok') {
+    if (COUNTDOWN.test(a.nameTh) && COUNTDOWN.test(b.nameTh)) return true;
+    if (nameSimilarity(a.nameTh, b.nameTh, provinceTh) >= 0.35) return true;
+  }
+  // In Bangkok many things share a weekend, but not a run of a week or more.
+  if (sameRun && daysBetween(a.start, a.end) >= 7 && nameSimilarity(a.nameTh, b.nameTh, provinceTh) >= 0.45) return true;
   // A mall's countdown is not the mall's Christmas show.
   if (COUNTDOWN.test(a.nameTh) !== COUNTDOWN.test(b.nameTh)) return false;
   if (a.start > b.end || b.start > a.end) return false;

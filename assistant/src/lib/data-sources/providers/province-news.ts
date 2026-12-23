@@ -51,9 +51,9 @@ export function parseThaiDates(raw: string, today: string): { start: string; end
 }
 
 const NOT_AN_OUTING =
-  /ประชุม|ประกาศ|รับสมัคร|สมัครเข้าร่วม|อุบัติเหตุ|ความปลอดภัย|กวาดล้าง|พระบรมศพ|จันทน์|พระราชพิธี|ถวายพระพร|บำเพ็ญกุศล|job ?fair|งบประมาณ|ขายทอดตลาด|ประมูล|สำรวจ|ตรวจเยี่ยม|อบรม|สัมมนา|otop city|ลงพื้นที่|บริจาค|นายก(?:ฯ|รัฐมนตรี)|เลื่อน|ยกเลิก/i;
+  /ประชุม|ประกาศ|รับสมัคร|สมัครเข้าร่วม|อุบัติเหตุ|ความปลอดภัย|กวาดล้าง|พระบรมศพ|จันทน์|พระราชพิธี|ถวายพระพร|บำเพ็ญกุศล|job ?fair|งบประมาณ|ขายทอดตลาด|ประมูล|สำรวจ|ตรวจเยี่ยม|อบรม|สัมมนา|otop city|ลงพื้นที่|บริจาค|นายก(?:ฯ|รัฐมนตรี)|รวมน้ำใจ|เลื่อน|ยกเลิก/i;
 const STRONG =
-  /(?:งาน\s*)?(?:มหกรรม|เทศกาล|ประเพณี|ถนนคนเดิน|ตลาดย้อนยุค)|งาน\s*[“"]?\s*(?:กาชาด|ประจำปี|ปีใหม่|บุญ|วัด|ฤดูหนาว|ของดี|แสดงแสง|ย้อนยุค|วัน)|[A-Za-z][A-Za-z0-9 '&-]*(?:festival|fest|fair|market|run|marathon|countdown|carnival)\b/i;
+  /(?:งาน\s*)?(?:มหกรรม|เทศกาล|ประเพณี(?!ทาง|อัน|และ|วัฒนธรรม)|ถนนคนเดิน|ตลาดย้อนยุค)|งาน\s*[“"]?\s*(?:กาชาด|ประจำปี|ปีใหม่|บุญ|วัด|ฤดูหนาว|ของดี|แสดงแสง|ย้อนยุค|วัน)|[A-Za-z][A-Za-z0-9 '&-]*(?:festival|fest|fair|market|run|marathon|countdown|carnival)\b/i;
 /** Where the name stops and the news writer's sentence goes on. */
 const NAME_ENDS =
   /\s*(?:ระหว่าง|ในวันที่|วันที่|ณ\s|\s(?:เตรียม|ชู|ชวน|เชิญ|เนรมิต|เสิร์ฟ|จัดเต็ม|จัดใหญ่|จัดขึ้น|ขับเคลื่อน|กระตุ้น|ส่งท้าย|สืบสาน|เปิดพื้นที่|พร้อม|ภายใต้|โดย|เริ่ม|ที่|เพื่อ|เข้าชม)|[”"!]|\p{Extended_Pictographic}|\d{1,2}\s*(?:[-–—]\s*\d{1,2}\s*)?(?:ธ\.|ม\.|ก\.|มี\.|เม\.|พ\.|มิ\.|ส\.|ต\.|มกรา|กุมภา|มีนา|เมษา|พฤษภา|มิถุนา|กรกฎา|สิงหา|กันยา|ตุลา|พฤศจิกา|ธันวา))/u;
@@ -79,30 +79,61 @@ export function parseHeadline(title: string, today: string, recent: boolean): Pi
   const nameTh = eventName(title);
   if (dates && !dates.yearGiven && !(recent && Date.parse(dates.start) - Date.parse(today) < 60 * 86_400_000)) return null;
   if (!dates || !nameTh || dates.end < today || Date.parse(dates.end) - Date.parse(dates.start) > 125 * 86_400_000) return null;
-  const venue = title.match(/(?:^|\s)ณ\s*([^\p{Extended_Pictographic}!]{4,90})/u)?.[1]?.trim() ?? null;
+  const venue = title.match(/(?:^|\s)ณ\s*([^\p{Extended_Pictographic}!]{4,90})/u)?.[1]?.replace(/\s(?:เพื่อ|โดย|ตลอดจน|ซึ่ง|และมี).*$/, '').trim() ?? null;
   return { nameTh, start: dates.start, end: dates.end, venue, free: /เข้าชมฟรี|ชมฟรี|ฟรีตลอดงาน/.test(title) ? true : null };
 }
 
+type Found = NonNullable<ReturnType<typeof parseHeadline>>;
+const record = (id: string, event: Found, provinceSlug: string, url: string, today: string): EventRecord => ({
+  id: `prd-${id}`,
+  ...event,
+  provinceSlug,
+  kind: kindFor(event.nameTh, 'เทศกาล'),
+  url,
+  sourceName: 'ประชาสัมพันธ์จังหวัด',
+  descriptionTh: null,
+  checkedAt: today,
+});
+
+/** Articles opened per run; keeps the job short on a busy news day. */
+const MAX_ARTICLES = 80;
 /** Post numbers are shared by all offices and only go up: roughly 9,000 a month in 2026. */
 const RECENT_POSTS = 12_000;
 const POST = /<a[^>]+href="[^"]*(\/th\/content\/category\/detail\/id\/\d+\/iid\/(\d+))"[^>]*>([\s\S]*?)<\/a>/g;
 export const newestPost = (html: string) => Math.max(0, ...[...html.matchAll(POST)].map((m) => Number(m[2])));
+
+/**
+ * Some posts name the event in the headline and give its dates only in the text:
+ * "…จัดขึ้นระหว่างวันที่ 30 ธันวาคม 2569 ถึง 8 มกราคม 2570 ณ …". Only that wording,
+ * with a year, is trusted; other dates in the text are often of press meetings.
+ */
+export function parseArticle(title: string, html: string, today: string): ReturnType<typeof parseHeadline> {
+  if (NOT_AN_OUTING.test(title) || !eventName(title)) return null;
+  const text = (stripHtml(html.replace(/&[nm]dash;/g, '–').replace(/&nbsp;/g, ' ')) ?? '').replace(/\s+/g, ' ');
+  const at = text.search(/ระหว่างวันที่\s*[\d๐-๙]/);
+  if (at < 0) return null;
+  const phrase = text.slice(at, at + 160).replace(/^ระหว่างวันที่\s*/, '');
+  const dates = parseThaiDates(phrase.slice(0, 60), today);
+  return dates?.yearGiven ? parseHeadline(`${title.replace(/ระหว่างวันที่.*$/, '')} ระหว่างวันที่ ${phrase}`, today, true) : null;
+}
+
+/** Recent posts that name an event but give no date in the headline: worth opening. */
+export function undatedPosts(html: string, today: string, newest: number): Array<{ path: string; id: string; title: string }> {
+  const out = new Map<string, { path: string; id: string; title: string }>();
+  for (const m of html.matchAll(POST)) {
+    const title = (stripHtml(m[3]) ?? '').replace(/\s+/g, ' ').trim();
+    if (Number(m[2]) <= newest - RECENT_POSTS || NOT_AN_OUTING.test(title) || !eventName(title) || parseThaiDates(title, today)) continue;
+    out.set(m[2], { path: m[1], id: m[2], title });
+  }
+  return [...out.values()];
+}
 
 export function parseOfficePage(html: string, host: string, provinceSlug: string, today: string, newest: number): EventRecord[] {
   const out = new Map<string, EventRecord>();
   for (const m of html.matchAll(POST)) {
     const event = parseHeadline((stripHtml(m[3]) ?? '').replace(/\s+/g, ' ').trim(), today, Number(m[2]) > newest - RECENT_POSTS);
     if (!event || out.has(m[2])) continue;
-    out.set(m[2], {
-      id: `prd-${m[2]}`,
-      ...event,
-      provinceSlug,
-      kind: kindFor(event.nameTh, 'เทศกาล'),
-      url: `${host}${m[1]}`,
-      sourceName: 'ประชาสัมพันธ์จังหวัด',
-      descriptionTh: null,
-      checkedAt: today,
-    });
+    out.set(m[2], record(m[2], event, provinceSlug, `${host}${m[1]}`, today));
   }
   return [...out.values()];
 }
@@ -156,5 +187,19 @@ export async function fetchProvinceNews(today: string, slugs: string[]): Promise
   if (reached < 30) throw new Error(`only ${reached} offices answered`);
   const newest = Math.max(...pages.map((p) => newestPost(p.html)));
   const events = pages.flatMap((p) => parseOfficePage(p.html, p.host, p.slug, today, newest));
+  const toOpen = new Map(pages.flatMap((p) => undatedPosts(p.html, today, newest).map((post) => [post.id, { ...post, host: p.host, slug: p.slug }] as const)));
+  let opened = 0;
+  for (const post of [...toOpen.values()].slice(0, MAX_ARTICLES)) {
+    const url = post.host + post.path;
+    const html = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15_000) })
+      .then((r) => (r.ok ? r.text() : null))
+      .catch(() => null);
+    await pause(700);
+    if (!html) continue;
+    opened += 1;
+    const event = parseArticle(post.title, html, today);
+    if (event) events.push(record(post.id, event, post.slug, url, today));
+  }
+  console.log(`[events] ${opened} of ${toOpen.size} undated posts opened`);
   return [...new Map(events.map((e) => [e.id, e])).values()];
 }

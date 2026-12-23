@@ -5,7 +5,7 @@
  * A source that fails, or suddenly returns far fewer events than last time
  * (usually a changed page layout), keeps its previous list instead of wiping it.
  *
- * Usage: npm run data:events:live
+ * Usage: npm run data:events:live [-- <source> …]
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import geo from '../src/data/geo.json';
 import { todayInThailand } from '../src/lib/dates';
-import { fetchAllThaiEvent, fetchEventpop, fetchMculture } from '../src/lib/data-sources/providers/live-events';
+import { fetchAllThaiEvent, fetchEventpop, fetchMculture, fetchTatFestival } from '../src/lib/data-sources/providers/live-events';
 import { fetchProvinceNews } from '../src/lib/data-sources/providers/province-news';
 import type { EventRecord, LiveEventsSnapshot } from '../src/lib/data-sources/types';
 
@@ -32,11 +32,14 @@ async function main(): Promise<void> {
   let failures = 0;
   const sources: Record<string, () => Promise<EventRecord[]>> = {
     mculture: () => fetchMculture(today, resolve),
+    tatfestival: () => fetchTatFestival(today, resolve),
     allthaievent: () => fetchAllThaiEvent(today, resolve),
     eventpop: () => fetchEventpop(today, resolve),
     provinces: () => fetchProvinceNews(today, geo.provinces.map((p) => p.slug)),
   };
-  for (const [name, load] of Object.entries(sources)) {
+  const only = process.argv.slice(2);
+  const wanted = Object.entries(sources).filter(([name]) => only.length === 0 || only.includes(name));
+  for (const [name, load] of wanted) {
     const before = (previous.sources[name]?.events ?? []).filter((e) => e.end >= today);
     try {
       const found = await load();
@@ -56,7 +59,7 @@ async function main(): Promise<void> {
   }
   writeFileSync(PATH, `${JSON.stringify(next, null, 1)}\n`, 'utf8');
   // Every source down at once is worth a red run; one is not.
-  if (failures === Object.keys(sources).length) process.exit(1);
+  if (failures === wanted.length) process.exit(1);
 }
 
 main().catch((error) => {

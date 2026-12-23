@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import live from '@/data/events-live.json';
 import marketData from '@/data/markets.json';
 import { mergeEvents, nameSimilarity } from '@/lib/data-sources/merge-events';
-import { isClass, isTradeShow, normalizeEventpop, normalizeMculture, parseSchemaEvent } from '@/lib/data-sources/providers/live-events';
-import { parseHeadline, parseThaiDates } from '@/lib/data-sources/providers/province-news';
+import { isClass, isTradeShow, normalizeEventpop, normalizeMculture, normalizeTatFestival, parseSchemaEvent } from '@/lib/data-sources/providers/live-events';
+import { parseArticle, parseHeadline, parseThaiDates } from '@/lib/data-sources/providers/province-news';
 import { kindFor } from '@/lib/data-sources/providers/tat-events';
 import type { EventRecord, LiveEventsSnapshot } from '@/lib/data-sources/types';
 import { clockText, daysText, isOpenAt, parseOsmHours, parseThaiHours, thaiClock } from '@/lib/markets/hours';
@@ -58,7 +58,26 @@ describe('Eventpop', () => {
   });
 });
 
+describe('Thailand Festival', () => {
+  const row = { uuid: 'e561a225-23ba-4d28-8ffa-6755c4062119', startDate: '2027-01-04', endDate: '2027-01-14', ticketType: 'free', name: 'งานประเพณีปีใหม่ม้ง', location: 'พบพระ', provinceName: 'สิงห์บุรี (เกาะ ก เกาะ ข)' };
+  const read = (over: object) => normalizeTatFestival({ blog: [{ ...row, ...over }] }, today, resolve);
+  it('reads an event, ignoring island names after the province', () => {
+    expect(read({})[0]).toMatchObject({ provinceSlug: 'sing-buri', start: '2027-01-04', end: '2027-01-14', free: true, kind: 'festival' });
+  });
+  it('drops finished events, unknown provinces and odd ids, and rejects a changed format', () => {
+    for (const over of [{ startDate: '2026-12-01', endDate: '2026-12-22' }, { provinceName: 'Atlantis' }, { uuid: '../x' }]) expect(read(over)).toHaveLength(0);
+    expect(() => normalizeTatFestival({ items: [] }, today, resolve)).toThrow();
+  });
+});
+
 describe('provincial office headlines', () => {
+  it('takes the dates from the article when the headline has none', () => {
+    const title = 'แล้วมาเที่ยวงานปีใหม่และงานกาชาดจังหวัดกระบี่ ประจำปี 2570 จัดเต็ม 10 วัน 10 คืน';
+    const html = '<p>วันที่ 20 ธันวาคม 2569 แถลงข่าว</p><p>จัดขึ้นระหว่างวันที่ 30 ธันวาคม 2569 &ndash; 8 มกราคม 2570 ณ ศาลากลางจังหวัด</p>';
+    expect(parseArticle(title, html, today)).toMatchObject({ start: '2026-12-30', end: '2027-01-08' });
+    expect(parseArticle(title, '<p>วันที่ 26 ธันวาคม 2569 แถลงข่าว</p>', today)).toBeNull();
+    expect(parseArticle('ประชุมเตรียมงานกาชาดจังหวัดกระบี่', html, today)).toBeNull();
+  });
   it.each([
     ['✨✨ขอเชิญร่วมงานเทศกาลควายไทยอุทัยธานี ครั้งที่ 15 📍📍ระหว่างวันที่ 16-17 มกราคม 2570 ณ แก้มลิงเขื่อนวังร่มเกล้า จังหวัดอุทัยธานี', 'งานเทศกาลควายไทยอุทัยธานี ครั้งที่ 15', '2027-01-16', '2027-01-17'],
     ['🌈🎈ขอเชิญร่วมงาน Balloon Festival Uthaithani 2026 🌈🎈 📍📍ระหว่างวันที่ 26-27 ธันวาคม 2569 เข้าชมฟรี !! เวลา 12.00-23.00 น. ณ เดอะซีโร่ แคมป์', 'Balloon Festival Uthaithani 2026', '2026-12-26', '2026-12-27'],
@@ -104,6 +123,11 @@ describe('merging sources', () => {
     expect(mergeEvents([countdowns.map((nameTh, i) => event({ id: String(i), nameTh, provinceSlug: 'bangkok', url: `https://x/${i}` }))])).toHaveLength(8);
     expect(mergeEvents([[event({ nameTh: 'สวดมนต์ข้ามปี', venue: 'วัดเจ็ดยอด' }), event({ nameTh: 'สวดมนต์ข้ามปี', venue: 'วัดพระธาตุดอยสุเทพ', url: 'https://x/2' })]])).toHaveLength(2);
     expect(nameSimilarity('กรุงเทพมาราธอน ครั้งที่ 37', 'บุรีรัมย์ มาราธอน 2027')).toBeLessThan(0.6);
+  });
+  it('joins differently written names when province and dates are identical', () => {
+    const run = (nameTh: string, sourceName: string) => event({ nameTh, sourceName, provinceSlug: 'chon-buri', url: `https://x/${sourceName}` });
+    expect(mergeEvents([[run('มหกรรมความบันเทิงส่งท้ายปีเก่า “PATTAYA COUNTDOWN FESTIVAL 2027”', 'A')], [run('พัทยาเคานต์ดาวน์ 2027', 'B')]])).toHaveLength(1);
+    expect(mergeEvents([[run('งานบุญเดือนอ้าย ไหว้พระธาตุ', 'A')], [run('เทศกาลแห่ดาวคริสต์มาส', 'B')]])).toHaveLength(2);
   });
   it('labels kinds sensibly', () => {
     expect(kindFor('๑๐๓ ปี แห่งศรัทธาน้อมบูชาหลวงปู่ศุข', null)).not.toBe('food');

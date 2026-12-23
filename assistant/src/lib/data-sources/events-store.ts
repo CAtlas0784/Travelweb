@@ -3,85 +3,45 @@
  * Thailand, so finished events drop off by themselves without a rebuild.
  */
 
-import { after } from 'next/server';
 import curatedJson from '@/data/events-curated.json';
 import liveJson from '@/data/events-live.json';
 import eventsJson from '@/data/events.json';
 import geoJson from '@/data/geo.json';
 import { todayInThailand } from '@/lib/dates';
 import { mergeEvents } from './merge-events';
-import { fetchMculture } from './providers/live-events';
 import { editionlessName } from './providers/tat-events';
 import type { EventRecord, EventsSnapshot, LiveEventsSnapshot, RecurringEvent } from './types';
 
 const snapshot = eventsJson as unknown as EventsSnapshot;
 const live = liveJson as unknown as LiveEventsSnapshot;
 const provinceNames = new Map(geoJson.provinces.map((p) => [p.slug, p.nameTh]));
-const slugByName = new Map(geoJson.provinces.map((p) => [p.nameTh.replace(/\s+/g, ''), p.slug]));
 
 const bySource = (name: string) => live.sources[name]?.events ?? [];
 
 /** Official first: the first list to mention an event decides its dates and link. */
-function combine(ministry: EventRecord[]): EventRecord[] {
-  return mergeEvents(
-    [ministry, bySource('allthaievent'), bySource('eventpop'), bySource('provinces'), curatedJson as unknown as EventRecord[], snapshot.dated],
-    provinceNames,
-  );
-}
-
-let dated = combine(bySource('mculture'));
-let checkedAt = Object.values(live.sources)
-  .map((s) => s.checkedAt)
-  .sort()
-  .at(-1);
-let asked = 0;
-/** Outcome of the site's own last call to the Ministry, for /api/health. */
-let ministryStatus: { triedAt: string | null; ok: boolean | null; detail: string } = { triedAt: null, ok: null, detail: 'not asked yet' };
-export const getMinistryStatus = () => ministryStatus;
+const dated = mergeEvents(
+  [
+    bySource('mculture'),
+    bySource('tatfestival'),
+    bySource('allthaievent'),
+    bySource('eventpop'),
+    bySource('provinces'),
+    curatedJson as unknown as EventRecord[],
+    snapshot.dated,
+  ],
+  provinceNames,
+);
 
 /**
- * Asks the Ministry of Culture's API for its current list, at most every ten
- * minutes per server and hourly overall (Next's fetch cache). A cached answer is
- * ready at once and used for this page; a slow one finishes after the page has
- * been sent and serves the next visitor. On failure the committed list stays.
+ * When the sources were last read (ISO time). The site does not call them itself:
+ * the Ministry of Culture's API often answers HTTP 522 to servers abroad after 20
+ * seconds (2026-12-23), too slow for a page, so update-events.yml reads everything.
  */
-export async function refreshEvents(maxWaitMs = 800): Promise<void> {
-  if (Date.now() - asked < 600_000) return;
-  asked = Date.now();
-  const job = askMinistry();
-  after(() => job);
-  await Promise.race([job, new Promise((resume) => setTimeout(resume, maxWaitMs))]);
-}
-
-async function askMinistry(): Promise<void> {
-  const started = Date.now();
-  const triedAt = new Date(started).toISOString();
-  let answeredAt: string | null = null;
-  try {
-    const ministry = await fetchMculture(
-      todayInThailand(),
-      (name) => slugByName.get(name.replace(/\s+/g, '')) ?? null,
-      { signal: AbortSignal.timeout(25_000), next: { revalidate: 3_600 } } as RequestInit,
-      (response) => {
-        answeredAt = response.headers.get('date');
-      },
-    );
-    ministryStatus = { triedAt, ok: true, detail: `${ministry.length} events in ${Date.now() - started} ms, answered ${answeredAt}` };
-    if (ministry.length === 0) return;
-    dated = combine(ministry);
-    // The answer may come from the hourly cache: show when the Ministry really gave it.
-    const answered = Date.parse(answeredAt ?? '');
-    if (answered > Date.parse(checkedAt ?? '1970-01-01')) checkedAt = new Date(answered).toISOString();
-  } catch (error) {
-    const cause = error instanceof Error ? ((error.cause as { code?: string } | undefined)?.code ?? error.message) : 'failed';
-    ministryStatus = { triedAt, ok: false, detail: `${cause} after ${Date.now() - started} ms` };
-    asked = Date.now() - 540_000; // try again in a minute, not ten
-    console.error(`[events] ministry API unavailable: ${cause}`);
-  }
-}
-
-/** When any source was last read successfully (ISO time). */
-export const eventsCheckedAt = () => checkedAt ?? null;
+export const eventsCheckedAt = () =>
+  Object.values(live.sources)
+    .map((s) => s.checkedAt)
+    .sort()
+    .at(-1) ?? null;
 
 export interface EventFilters {
   provinceSlug?: string;

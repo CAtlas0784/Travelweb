@@ -5,7 +5,7 @@ This repository contains one active product and an archived predecessor.
 ```
 ├── assistant/   ← ACTIVE: SiamAtlas — Thailand trip planner (Next.js)
 │     Plans a Thailand trip from dates and a budget: daily plan, stay,
-│     festivals and total cost. Live at https://siamatlas.vercel.app
+│     festivals and total cost. Events update four times a day. Live at https://siamatlas.vercel.app
 │     See assistant/README.md for setup, tests, and Vercel deployment.
 │
 └── legacy/      ← ARCHIVED: โครงงาน Ai แนะนำสถานที่ท่องเที่ยวจังหวัดอุทัยธานี

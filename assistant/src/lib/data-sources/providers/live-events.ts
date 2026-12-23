@@ -9,6 +9,8 @@
  *    card links back to the page.
  * 3. Eventpop — the public search endpoint the site itself declares for machines
  *    (schema.org SearchAction): concerts, parties and small ticketed events.
+ * 4. Thailand Festival — the Tourism Authority's own calendar, through the list
+ *    its page loads. Covers every province, small local events included.
  */
 
 import { stripHtml } from '../normalizers/text';
@@ -102,16 +104,18 @@ export function normalizeMculture(body: unknown, today: string, resolve: Resolve
   });
 }
 
-export async function fetchMculture(
-  today: string,
-  resolve: ResolveProvince,
-  init: RequestInit = {},
-  onAnswer?: (response: Response) => void,
-): Promise<EventRecord[]> {
-  const response = await fetch(MCULTURE_API, { headers: UA, signal: AbortSignal.timeout(20_000), ...init });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  onAnswer?.(response);
-  return normalizeMculture(await response.json(), today, resolve);
+/** Its server often refuses foreign networks for a while (HTTP 522), so ask a few times. */
+export async function fetchMculture(today: string, resolve: ResolveProvince, tries = 4): Promise<EventRecord[]> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(MCULTURE_API, { headers: UA, signal: AbortSignal.timeout(25_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return normalizeMculture(await response.json(), today, resolve);
+    } catch (error) {
+      if (attempt >= tries) throw error;
+      await new Promise((resume) => setTimeout(resume, 20_000));
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -269,4 +273,72 @@ export async function fetchEventpop(today: string, resolve: ResolveProvince): Pr
     }
   }
   return normalizeEventpop([...byId.values()], today, resolve);
+}
+
+// ---------------------------------------------------------------------------
+// Thailand Festival (Tourism Authority of Thailand)
+// ---------------------------------------------------------------------------
+
+const TAT_FESTIVAL = 'https://www.thailandfestival.org';
+const TAT_MONTHS_AHEAD = 5;
+
+interface TatFestivalEvent {
+  uuid: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  ticketType?: string | null;
+  name?: string | null;
+  location?: string | null;
+  categoryName?: string | null;
+  provinceName?: string | null;
+}
+
+export function normalizeTatFestival(body: unknown, today: string, resolve: ResolveProvince): EventRecord[] {
+  const { blog, total } = (body ?? {}) as { blog?: unknown; total?: number };
+  const rows = total === 0 ? [] : blog; // an empty month has blog: null
+  if (!Array.isArray(rows)) throw new Error('unexpected calendar response');
+  return (rows as TatFestivalEvent[]).flatMap((row) => {
+    const name = tidy(row.name, 140);
+    // "สุราษฎร์ธานี (เกาะสมุย เกาะเต่า เกาะพงัน)" → the province alone
+    const provinceSlug = resolve((row.provinceName ?? '').replace(/\(.*$/, '').trim());
+    if (!name || !provinceSlug || !/^[0-9a-f-]{36}$/.test(row.uuid) || !isDate(row.startDate)) return [];
+    const start = row.startDate.slice(0, 10);
+    const end = isDate(row.endDate) ? row.endDate.slice(0, 10) : start;
+    // Hand-checked by TAT, so long ones (a four-month garden expo) are real events.
+    if (end < start || end < today || spanDays(start, end) > 190 || isTradeShow(name)) return [];
+    return [
+      {
+        id: `tf-${row.uuid}`,
+        nameTh: name,
+        provinceSlug,
+        start,
+        end,
+        venue: tidy(row.location, 120),
+        kind: kindFor(name, row.categoryName),
+        url: `${TAT_FESTIVAL}/events/${row.uuid}`,
+        sourceName: 'ททท. Thailand Festival',
+        free: row.ticketType === 'free' ? true : null,
+        descriptionTh: null,
+        checkedAt: today,
+      },
+    ];
+  });
+}
+
+export async function fetchTatFestival(today: string, resolve: ResolveProvince): Promise<EventRecord[]> {
+  const byId = new Map<string, EventRecord>();
+  const [year, month] = today.split('-').map(Number);
+  for (let ahead = 0; ahead <= TAT_MONTHS_AHEAD; ahead++) {
+    const at = new Date(Date.UTC(year, month - 1 + ahead, 1));
+    for (let page = 1; page <= 5; page++) {
+      const query = new URLSearchParams({ type: 'event', year: String(at.getUTCFullYear()), month: String(at.getUTCMonth() + 1), perPage: '100', page: String(page) });
+      const response = await fetch(`${TAT_FESTIVAL}/api/blogs?${query}`, { headers: UA, signal: AbortSignal.timeout(20_000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const body = (await response.json()) as { total?: number };
+      for (const event of normalizeTatFestival(body, today, resolve)) byId.set(event.id, event);
+      await new Promise((resume) => setTimeout(resume, 700));
+      if (page * 100 >= (body.total ?? 0)) break;
+    }
+  }
+  return [...byId.values()];
 }

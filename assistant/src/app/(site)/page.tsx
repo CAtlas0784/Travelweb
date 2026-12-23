@@ -10,7 +10,7 @@ import {
   getProvinceList,
   listPlaces,
 } from '@/lib/data-sources/store';
-import { getUpcomingEvents, refreshEvents } from '@/lib/data-sources/events-store';
+import { getUpcomingEvents } from '@/lib/data-sources/events-store';
 import { EventRow } from '@/components/events/event-card';
 import { THEMES } from '@/lib/recommend';
 import { PlaceCard } from '@/components/places/place-card';
@@ -39,7 +39,6 @@ export default async function HomePage() {
   let sources: ReturnType<typeof getActiveSources> = [];
   let setupError: string | null = null;
   const provinceNames = new Map<string, string>();
-  await refreshEvents();
   const events = getUpcomingEvents({ limit: 4, highlights: true });
 
   try {

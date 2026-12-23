@@ -37,8 +37,8 @@ the integration boundary that already exists.
 
 ## AI
 - Shipped (December 2026): the trip helper on `/plan` — see `docs/AI_COST.md`.
-- **Events from social media** — events now update automatically from four sources, but ones
-  announced only on Facebook pages are missed. Reading those needs Meta's permission.
+- **Events from social media** — events now update automatically from several sources, but ones
+  announced only on Facebook are missed. Reading them needs Meta's permission.
 
 ## Trip planning
 - **Road distances and travel time** — plans use straight-line distance; a routing service

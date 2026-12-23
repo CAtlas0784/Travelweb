@@ -1,14 +1,12 @@
 name: Update events
 
-# Reads the Ministry of Culture calendar, All Thai Event, Eventpop,
-# the provincial public-relations offices and
-# OpenStreetMap markets twice a day and commits the result; the push deploys the site. No AI, no keys.
-# The site also asks the Ministry's API itself every hour, so this file is
-# mainly the other sources plus the backup for when an API is down.
+# Reads the Ministry of Culture calendar, TAT's Thailand Festival calendar, All
+# Thai Event, Eventpop, the provincial public-relations offices and OpenStreetMap markets four times a day and commits
+# the result; the push deploys the site. No AI, no keys. A source that does not
+# answer keeps its previous list.
 on:
-  schedule:
-    - cron: '23 22 * * *' # about 05:23 Thailand time (GitHub is often late)
-    - cron: '23 10 * * *' # about 17:23
+  schedule: # Thailand time about 05:23, 11:23, 17:23, 23:23 (GitHub is often late)
+    - cron: '23 4,10,16,22 * * *'
   workflow_dispatch: {}
 
 permissions:

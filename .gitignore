@@ -8,3 +8,4 @@ coverage
 .DS_Store
 .scratch/
 legacy/apps/api/prisma/dev.db
+assistant/test-results/

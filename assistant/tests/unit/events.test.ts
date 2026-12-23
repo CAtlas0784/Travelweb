@@ -27,15 +27,15 @@ describe('dates', () => {
 
 describe('upcoming events', () => {
   it('keeps an event through its last day and drops it the day after', () => {
-    // Hand-entered and in no live source, so its id stays put.
-    const ids = (day: string) => getUpcomingEvents({}, day).map((e) => e.id);
-    expect(ids('2026-12-31')).toContain('phayao-origins-2027');
-    expect(ids('2027-01-01')).not.toContain('phayao-origins-2027');
+    // By name: which source's id wins changes as sources come and go.
+    const listed = (day: string) => getUpcomingEvents({}, day).some((e) => /phayao origins/i.test(e.nameTh)); // 29–31 Dec
+    expect(listed('2026-12-31')).toBe(true);
+    expect(listed('2027-01-01')).toBe(false);
   });
   it('matches every month an event touches, across new year', () => {
     const jan = getUpcomingEvents({ month: 1 }, '2026-12-23');
-    expect(jan.map((e) => e.nameTh.toLowerCase())).toContain('korat countdown 2027'); // 24 Dec – 4 Jan
-    expect(jan.map((e) => e.id)).not.toContain('phayao-origins-2027');
+    expect(jan.some((e) => /korat countdown/i.test(e.nameTh))).toBe(true); // 24 Dec – 4 Jan
+    expect(jan.some((e) => /phayao origins/i.test(e.nameTh))).toBe(false);
   });
   it('curated entries all carry a source link, valid dates and a real province', () => {
     const provinces = new Set(geo.provinces.map((p) => p.slug));

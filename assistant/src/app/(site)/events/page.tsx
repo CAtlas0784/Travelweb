@@ -5,7 +5,7 @@ import { EventIcon } from '@/components/ui/topic-icon';
 import { EventsTabs } from '@/components/events/events-tabs';
 import { SkyDecor } from '@/components/scenery/scenery';
 import { THAI_MONTHS, formatThaiRange, todayInThailand } from '@/lib/dates';
-import { eventsCheckedAt, getRecurringEvents, getUpcomingEvents, refreshEvents } from '@/lib/data-sources/events-store';
+import { eventsCheckedAt, getRecurringEvents, getUpcomingEvents } from '@/lib/data-sources/events-store';
 import { getProvinceList } from '@/lib/data-sources/store';
 import type { EventKind } from '@/lib/data-sources/types';
 import { clockText } from '@/lib/markets/hours';
@@ -21,7 +21,6 @@ export default async function EventsPage({
   searchParams: Promise<{ month?: string; province?: string; kind?: string }>;
 }) {
   const params = await searchParams;
-  await refreshEvents();
   const provinces = [...getProvinceList()].sort((a, b) => a.nameTh.localeCompare(b.nameTh, 'th'));
   const names = new Map(provinces.map((p) => [p.slug, p.nameTh]));
   const province = params.province && names.has(params.province) ? params.province : undefined;
@@ -58,7 +57,7 @@ export default async function EventsPage({
           กดที่มาเพื่อเช็กกับผู้จัดก่อนเดินทาง
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="mt-5 flex flex-wrap items-center gap-2">
           <Link href={href({ kind })} className={chip(!month)} aria-current={!month ? 'true' : undefined}>
             ทั้งหมด
           </Link>
@@ -131,7 +130,7 @@ export default async function EventsPage({
           </section>
         )}
         <p className="mt-8 text-[12px] text-fg-muted">
-          รวบรวมอัตโนมัติจากปฏิทินวัฒนธรรม กระทรวงวัฒนธรรม, สำนักงานประชาสัมพันธ์จังหวัด, All Thai Event, Eventpop และ ททท. งานที่ประกาศเฉพาะในเพจหรือกลุ่มปิดจะไม่อยู่ในนี้
+          รวบรวมอัตโนมัติจากปฏิทินวัฒนธรรม กระทรวงวัฒนธรรม, สำนักงานประชาสัมพันธ์จังหวัด, ททท., All Thai Event และ Eventpop งานที่ประกาศเฉพาะใน Facebook จะไม่อยู่ในนี้
         </p>
       </div>
     </div>
