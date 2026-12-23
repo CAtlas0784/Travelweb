@@ -25,6 +25,8 @@ jobs:
         working-directory: assistant
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # the latest version, not the one from when this run was queued
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,9 +50,10 @@ jobs:
           git add assistant/src/data/events-live.json assistant/src/data/markets.json
           git diff --cached --quiet && exit 0
           git commit -m "data: update events (automated)"
-          # The photo job pushes to the same branch: retry if it got there first.
+          # The photo job pushes to the same branch: retry if it got there first. If another
+          # events run did, the data just fetched wins ("theirs" is this commit in a rebase).
           for i in 1 2 3; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep 5
           done
           exit 1
