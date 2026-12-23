@@ -189,12 +189,15 @@ export async function fetchProvinceNews(today: string, slugs: string[]): Promise
   const events = pages.flatMap((p) => parseOfficePage(p.html, p.host, p.slug, today, newest));
   const toOpen = new Map(pages.flatMap((p) => undatedPosts(p.html, today, newest).map((post) => [post.id, { ...post, host: p.host, slug: p.slug }] as const)));
   let opened = 0;
+  let missedInARow = 0;
   for (const post of [...toOpen.values()].slice(0, MAX_ARTICLES)) {
+    if (missedInARow >= 5) break;
     const url = post.host + post.path;
     const html = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15_000) })
       .then((r) => (r.ok ? r.text() : null))
       .catch(() => null);
     await pause(700);
+    missedInARow = html ? 0 : missedInARow + 1;
     if (!html) continue;
     opened += 1;
     const event = parseArticle(post.title, html, today);

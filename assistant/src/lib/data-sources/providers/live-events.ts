@@ -27,7 +27,10 @@ const MAX_DAYS = 125;
 
 const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v);
 const spanDays = (start: string, end: string) => (Date.parse(end) - Date.parse(start)) / 86_400_000;
-const tidy = (text: string | null | undefined, max: number) => stripHtml(text)?.replace(/\s+/g, ' ').trim().slice(0, max) || null;
+/** One clean line. Sellers fill titles with emoji; the site shows none. */
+const EMOJI = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\u{FE0F}\u{200D}\u{20E3}]/gu;
+const tidy = (text: string | null | undefined, max: number) =>
+  stripHtml(text)?.replace(EMOJI, (c) => (/[©®™]/.test(c) ? c : ' ')).replace(/\s+/g, ' ').trim().slice(0, max) || null;
 
 function usable(start: string, end: string, today: string): boolean {
   return end >= start && end >= today && spanDays(start, end) <= MAX_DAYS;

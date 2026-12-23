@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import live from '@/data/events-live.json';
-import marketData from '@/data/markets.json';
 import { mergeEvents, nameSimilarity } from '@/lib/data-sources/merge-events';
 import { isClass, isTradeShow, normalizeEventpop, normalizeMculture, normalizeTatFestival, parseSchemaEvent } from '@/lib/data-sources/providers/live-events';
 import { parseArticle, parseHeadline, parseThaiDates } from '@/lib/data-sources/providers/province-news';
 import { kindFor } from '@/lib/data-sources/providers/tat-events';
-import type { EventRecord, LiveEventsSnapshot } from '@/lib/data-sources/types';
+import type { EventRecord } from '@/lib/data-sources/types';
 import { clockText, daysText, isOpenAt, parseOsmHours, parseThaiHours, thaiClock } from '@/lib/markets/hours';
 
 const today = '2026-12-23';
@@ -51,6 +49,9 @@ describe('Eventpop', () => {
   it('leaves out courses but keeps shows', () => {
     for (const name of ['เวิร์กช็อป AI สำหรับมือใหม่', 'Docker for Developers', 'VET CAMP season 3']) expect(isClass(name)).toBe(true);
     for (const name of ['THAILAND Beer Fest', 'REGGAE RUMBLE FESTIVAL 2027', 'Sound Bath at Dusk']) expect(isClass(name)).toBe(false);
+  });
+  it('drops emoji from titles', () => {
+    expect(normalizeEventpop([{ ...row, title: '🎅✨ Sat T-Dance❤️ X™' }], today, resolve)[0].nameTh).toBe('Sat T-Dance X™');
   });
   it('ignores placeholder years, undated and online events', () => {
     const bad = [{ ...row, start_at: '2125-03-21T16:00:00+07:00', end_at: null }, { ...row, start_at: null }, { ...row, location: { kind: 'online', province: 'Bangkok' } }];
@@ -169,22 +170,5 @@ describe('market hours', () => {
     expect(clockText(1560)).toBe('02.00');
     expect(daysText([0, 5, 6])).toBe('ศ.–อา.');
     expect(daysText([1, 4])).toBe('จ. พฤ.');
-  });
-});
-
-// These two run on the freshly fetched files before the robot commits them.
-describe('fetched data', () => {
-  it('has complete, linked, correctly dated events', () => {
-    const events = Object.values((live as unknown as LiveEventsSnapshot).sources).flatMap((s) => s.events);
-    expect(events.length).toBeGreaterThan(20);
-    for (const e of events) {
-      expect(e.nameTh.length).toBeGreaterThan(1);
-      expect(e.url).toMatch(/^https:\/\//);
-      expect(e.start <= e.end && /^\d{4}-\d{2}-\d{2}$/.test(e.start)).toBe(true);
-      expect(e.provinceSlug).toBeTruthy();
-    }
-  });
-  it('has markets on every weekday', () => {
-    for (let day = 0; day < 7; day++) expect(marketData.markets.filter((m) => m.days.includes(day)).length).toBeGreaterThan(5);
   });
 });

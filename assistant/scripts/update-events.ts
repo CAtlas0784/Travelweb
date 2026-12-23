@@ -51,13 +51,14 @@ async function main(): Promise<void> {
       }
       const known = new Set(before.map((e) => e.id));
       next.sources[name] = { checkedAt: new Date().toISOString(), events };
+      // After each source, so a later one that hangs cannot lose this one.
+      writeFileSync(PATH, `${JSON.stringify(next, null, 1)}\n`, 'utf8');
       console.log(`[events] ${name}: ${events.length} upcoming, ${events.filter((e) => !known.has(e.id)).length} new`);
     } catch (error) {
       failures += 1;
       console.error(`[events] ${name} kept as it was (${before.length} upcoming): ${error instanceof Error ? error.message : error}`);
     }
   }
-  writeFileSync(PATH, `${JSON.stringify(next, null, 1)}\n`, 'utf8');
   // Every source down at once is worth a red run; one is not.
   if (failures === wanted.length) process.exit(1);
 }
