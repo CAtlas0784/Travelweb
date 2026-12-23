@@ -75,6 +75,7 @@ async function askMinistry(): Promise<void> {
   } catch (error) {
     const cause = error instanceof Error ? ((error.cause as { code?: string } | undefined)?.code ?? error.message) : 'failed';
     ministryStatus = { triedAt, ok: false, detail: `${cause} after ${Date.now() - started} ms` };
+    asked = Date.now() - 540_000; // try again in a minute, not ten
     console.error(`[events] ministry API unavailable: ${cause}`);
   }
 }
