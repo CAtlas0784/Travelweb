@@ -3,6 +3,7 @@
  * Thailand, so finished events drop off by themselves without a rebuild.
  */
 
+import { after } from 'next/server';
 import curatedJson from '@/data/events-curated.json';
 import liveJson from '@/data/events-live.json';
 import eventsJson from '@/data/events.json';
@@ -34,30 +35,47 @@ let checkedAt = Object.values(live.sources)
   .sort()
   .at(-1);
 let asked = 0;
+/** Outcome of the site's own last call to the Ministry, for /api/health. */
+let ministryStatus: { triedAt: string | null; ok: boolean | null; detail: string } = { triedAt: null, ok: null, detail: 'not asked yet' };
+export const getMinistryStatus = () => ministryStatus;
 
 /**
  * Asks the Ministry of Culture's API for its current list, at most every ten
- * minutes per server and hourly overall (Next's fetch cache). Pages that show
- * events await this first; on any failure the committed list simply stays.
+ * minutes per server and hourly overall (Next's fetch cache). A cached answer is
+ * ready at once and used for this page; a slow one finishes after the page has
+ * been sent and serves the next visitor. On failure the committed list stays.
  */
-export async function refreshEvents(): Promise<void> {
+export async function refreshEvents(maxWaitMs = 800): Promise<void> {
   if (Date.now() - asked < 600_000) return;
   asked = Date.now();
+  const job = askMinistry();
+  after(() => job);
+  await Promise.race([job, new Promise((resume) => setTimeout(resume, maxWaitMs))]);
+}
+
+async function askMinistry(): Promise<void> {
+  const started = Date.now();
+  const triedAt = new Date(started).toISOString();
   let answeredAt: string | null = null;
   try {
-    const ministry = await fetchMculture(todayInThailand(), (name) => slugByName.get(name.replace(/\s+/g, '')) ?? null, {
-      signal: AbortSignal.timeout(3_000),
-      next: { revalidate: 3_600 },
-    } as RequestInit, (response) => {
-      answeredAt = response.headers.get('date');
-    });
+    const ministry = await fetchMculture(
+      todayInThailand(),
+      (name) => slugByName.get(name.replace(/\s+/g, '')) ?? null,
+      { signal: AbortSignal.timeout(25_000), next: { revalidate: 3_600 } } as RequestInit,
+      (response) => {
+        answeredAt = response.headers.get('date');
+      },
+    );
+    ministryStatus = { triedAt, ok: true, detail: `${ministry.length} events in ${Date.now() - started} ms, answered ${answeredAt}` };
     if (ministry.length === 0) return;
     dated = combine(ministry);
     // The answer may come from the hourly cache: show when the Ministry really gave it.
     const answered = Date.parse(answeredAt ?? '');
     if (answered > Date.parse(checkedAt ?? '1970-01-01')) checkedAt = new Date(answered).toISOString();
   } catch (error) {
-    console.error(`[events] ministry API unavailable: ${error instanceof Error ? error.message : error}`);
+    const cause = error instanceof Error ? ((error.cause as { code?: string } | undefined)?.code ?? error.message) : 'failed';
+    ministryStatus = { triedAt, ok: false, detail: `${cause} after ${Date.now() - started} ms` };
+    console.error(`[events] ministry API unavailable: ${cause}`);
   }
 }
 
