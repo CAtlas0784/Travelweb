@@ -122,9 +122,11 @@ export async function fetchProvinceNews(today: string, slugs: string[]): Promise
   let failed: string[] = [];
   const pages: Array<{ html: string; host: string; slug: string }> = [];
   let reached = 0;
+  let missesInARow = 0;
   let retrying = false;
   async function worker() {
-    for (let slug = queue.shift(); slug; slug = queue.shift()) {
+    // All offices share a server: if it is down, stop asking instead of using up the job's time.
+    for (let slug = queue.shift(); slug && missesInARow < 8; slug = queue.shift()) {
       const host = officeHost(slug);
       try {
         for (const page of PAGES) {
@@ -134,15 +136,17 @@ export async function fetchProvinceNews(today: string, slugs: string[]): Promise
           pages.push({ html: await response.text(), host, slug });
         }
         reached += 1;
+        missesInARow = 0;
       } catch (error) {
         failed.push(slug);
+        missesInARow += 1;
         await pause(5_000);
         if (retrying) console.error(`[events] ${slug} office skipped: ${error instanceof Error ? error.message : error}`);
       }
     }
   }
   await Promise.all([worker(), worker()]);
-  if (failed.length > 0) {
+  if (failed.length > 0 && missesInARow < 8) {
     retrying = true;
     [queue, failed] = [failed, []];
     await pause(30_000);

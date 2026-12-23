@@ -102,9 +102,15 @@ export function normalizeMculture(body: unknown, today: string, resolve: Resolve
   });
 }
 
-export async function fetchMculture(today: string, resolve: ResolveProvince, init: RequestInit = {}): Promise<EventRecord[]> {
+export async function fetchMculture(
+  today: string,
+  resolve: ResolveProvince,
+  init: RequestInit = {},
+  onAnswer?: (response: Response) => void,
+): Promise<EventRecord[]> {
   const response = await fetch(MCULTURE_API, { headers: UA, signal: AbortSignal.timeout(20_000), ...init });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  onAnswer?.(response);
   return normalizeMculture(await response.json(), today, resolve);
 }
 

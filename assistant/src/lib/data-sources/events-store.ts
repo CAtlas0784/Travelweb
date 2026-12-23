@@ -43,14 +43,19 @@ let asked = 0;
 export async function refreshEvents(): Promise<void> {
   if (Date.now() - asked < 600_000) return;
   asked = Date.now();
+  let answeredAt: string | null = null;
   try {
     const ministry = await fetchMculture(todayInThailand(), (name) => slugByName.get(name.replace(/\s+/g, '')) ?? null, {
       signal: AbortSignal.timeout(3_000),
       next: { revalidate: 3_600 },
-    } as RequestInit);
+    } as RequestInit, (response) => {
+      answeredAt = response.headers.get('date');
+    });
     if (ministry.length === 0) return;
     dated = combine(ministry);
-    checkedAt = new Date().toISOString();
+    // The answer may come from the hourly cache: show when the Ministry really gave it.
+    const answered = Date.parse(answeredAt ?? '');
+    if (answered > Date.parse(checkedAt ?? '1970-01-01')) checkedAt = new Date(answered).toISOString();
   } catch (error) {
     console.error(`[events] ministry API unavailable: ${error instanceof Error ? error.message : error}`);
   }
