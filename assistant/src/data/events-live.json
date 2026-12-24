@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-24T02:51:29.245Z",
+   "checkedAt": "2026-12-24T11:46:13.775Z",
    "events": [
     {
      "id": "ate-50072",
@@ -466,7 +466,7 @@
      "kind": "other",
      "url": "https://allthaievent.com/event/50123/",
      "sourceName": "All Thai Event",
-     "free": null,
+     "free": true,
      "descriptionTh": null,
      "checkedAt": "2026-12-24"
     },
@@ -1341,7 +1341,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-24T02:52:21.500Z",
+   "checkedAt": "2026-12-24T11:47:04.976Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1526,7 +1526,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 1200,
+     "priceFrom": 500,
      "checkedAt": "2026-12-24"
     },
     {
@@ -1659,7 +1659,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 1500,
+     "priceFrom": 800,
      "checkedAt": "2026-12-24"
     },
     {
@@ -2677,7 +2677,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-24T02:59:44.495Z",
+   "checkedAt": "2026-12-24T11:53:24.556Z",
    "events": [
     {
      "id": "prd-570495",
@@ -2689,6 +2689,20 @@
      "provinceSlug": "chumphon",
      "kind": "festival",
      "url": "https://chumphon.prd.go.th/th/content/category/detail/id/33/iid/570495",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-24"
+    },
+    {
+     "id": "prd-571356",
+     "nameTh": "งานบุญนมัสการพระธาตุอิงฮัง ประจำปี ค.ศ. 2026",
+     "start": "2026-12-19",
+     "end": "2026-12-24",
+     "venue": "แขวงสะหวันนะเขต สปป.ลาว เสริมสร้างความสัมพันธ์อันดีและส่งเสริมการท่องเที่ยวสองฝั่งโขง ระหว",
+     "free": null,
+     "provinceSlug": "amnat-charoen",
+     "kind": "festival",
+     "url": "https://amnatcharoen.prd.go.th/th/content/category/detail/id/33/iid/571356",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-24"
@@ -2745,6 +2759,20 @@
      "provinceSlug": "maha-sarakham",
      "kind": "festival",
      "url": "https://mahasarakham.prd.go.th/th/content/category/detail/id/33/iid/571210",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-24"
+    },
+    {
+     "id": "prd-571456",
+     "nameTh": "มหกรรมไม้ดอกอาเซียน 2026 เติมสีสันการท่องเที่ยวช่วงปีใหม่",
+     "start": "2026-12-24",
+     "end": "2027-01-10",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "chiang-rai",
+     "kind": "flower",
+     "url": "https://chiangrai.prd.go.th/th/content/category/detail/id/9/iid/571456",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-24"
@@ -2834,6 +2862,20 @@
      "checkedAt": "2026-12-24"
     },
     {
+     "id": "prd-571527",
+     "nameTh": "First Light Fest 2570 @Takbai Narathiwat)",
+     "start": "2026-12-30",
+     "end": "2027-01-01",
+     "venue": "ชายหาดเกาะยาว อำเภอตากใบ จังหวัดนราธิวาส กิจกรรมภายในงาน... การแข่งขันกีฬา Koh Yao Sports",
+     "free": null,
+     "provinceSlug": "narathiwat",
+     "kind": "festival",
+     "url": "https://narathiwat.prd.go.th/th/content/category/detail/id/9/iid/571527",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-24"
+    },
+    {
      "id": "prd-571270",
      "nameTh": "งานฤดูหนาว นางสาวเชียงใหม่ และงาน OTOP ของดีเมืองเชียงใหม่ ประจำปี 2570",
      "start": "2027-01-08",
@@ -2878,7 +2920,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-24T02:50:05.326Z",
+   "checkedAt": "2026-12-24T11:44:53.987Z",
    "events": [
     {
      "id": "tf-e561a225-23ba-4d28-8ffa-6755c4062119",
