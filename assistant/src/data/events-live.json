@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-23T17:31:36.921Z",
+   "checkedAt": "2026-12-24T02:51:29.245Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1341,7 +1341,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-23T17:32:29.566Z",
+   "checkedAt": "2026-12-24T02:52:21.500Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1440,7 +1440,6 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 2000,
      "checkedAt": "2026-12-24"
     },
     {
@@ -1956,7 +1955,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 5200,
+     "priceFrom": 5700,
      "checkedAt": "2026-12-24"
     },
     {
@@ -2678,7 +2677,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-23T17:37:21.014Z",
+   "checkedAt": "2026-12-24T02:59:44.495Z",
    "events": [
     {
      "id": "prd-570495",
@@ -2879,7 +2878,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-23T17:30:12.955Z",
+   "checkedAt": "2026-12-24T02:50:05.326Z",
    "events": [
     {
      "id": "tf-e561a225-23ba-4d28-8ffa-6755c4062119",
