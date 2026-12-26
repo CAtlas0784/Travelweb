@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-26T02:29:43.170Z",
+   "checkedAt": "2026-12-26T11:10:10.902Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1257,7 +1257,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-26T02:30:33.640Z",
+   "checkedAt": "2026-12-26T11:10:59.413Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1653,6 +1653,20 @@
      "checkedAt": "2026-12-26"
     },
     {
+     "id": "ep-187453",
+     "nameTh": "DJ COMMUNITY - 30 Dec 2026",
+     "provinceSlug": "bangkok",
+     "start": "2026-12-30",
+     "end": "2026-12-31",
+     "venue": "Bangkok Island",
+     "kind": "music",
+     "url": "https://www.eventpop.me/e/187453",
+     "sourceName": "Eventpop",
+     "free": true,
+     "descriptionTh": null,
+     "checkedAt": "2026-12-26"
+    },
+    {
      "id": "ep-152872",
      "nameTh": "NYE Boat Party",
      "provinceSlug": "bangkok",
@@ -1827,6 +1841,21 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 2499,
+     "checkedAt": "2026-12-26"
+    },
+    {
+     "id": "ep-187486",
+     "nameTh": "Five Artists. One Night: NYE 2027 at ACES Night Club",
+     "provinceSlug": "bangkok",
+     "start": "2026-12-31",
+     "end": "2027-01-01",
+     "venue": "Aces Nightclub",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/187486",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 1200,
      "checkedAt": "2026-12-26"
     },
     {
@@ -2491,7 +2520,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-26T02:35:46.440Z",
+   "checkedAt": "2026-12-26T11:16:37.460Z",
    "events": [
     {
      "id": "prd-570495",
@@ -2592,6 +2621,20 @@
      "checkedAt": "2026-12-26"
     },
     {
+     "id": "prd-572086",
+     "nameTh": "ประเพณีไทย",
+     "start": "2026-12-24",
+     "end": "2027-01-01",
+     "venue": "วงเวียนศรีสุริโยทัย (วงเวียนสระแก้ว)",
+     "free": null,
+     "provinceSlug": "lop-buri",
+     "kind": "festival",
+     "url": "https://lopburi.prd.go.th/th/content/category/detail/id/57/iid/572086",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-26"
+    },
+    {
      "id": "prd-569984",
      "nameTh": "มหกรรมกุ้งก้ามกราม ครั้งที่ 2",
      "start": "2026-12-25",
@@ -2643,6 +2686,20 @@
      "provinceSlug": "lamphun",
      "kind": "festival",
      "url": "https://lamphun.prd.go.th/th/content/category/detail/id/33/iid/572066",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-26"
+    },
+    {
+     "id": "prd-572096",
+     "nameTh": "งานเทศกาลโคมลม ครั้งที่ 3 และเทศกาลว่าวดุ๊ยดุ่ย ครั้งที่ 1 ประจำปี 2570",
+     "start": "2026-12-25",
+     "end": "2026-12-26",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "lop-buri",
+     "kind": "festival",
+     "url": "https://lopburi.prd.go.th/th/content/category/detail/id/57/iid/572096",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-26"
@@ -2832,7 +2889,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-26T02:28:26.116Z",
+   "checkedAt": "2026-12-26T11:08:54.652Z",
    "events": [
     {
      "id": "tf-e561a225-23ba-4d28-8ffa-6755c4062119",
