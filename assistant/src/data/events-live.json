@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-26T20:15:15.310Z",
+   "checkedAt": "2026-12-27T01:45:17.435Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1243,7 +1243,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-26T20:16:06.264Z",
+   "checkedAt": "2026-12-27T01:46:09.970Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1357,21 +1357,6 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 2000,
-     "checkedAt": "2026-12-27"
-    },
-    {
-     "id": "ep-181615",
-     "nameTh": "DECEMBER 26TH, 2026 Waterfall Festival [2 Days After Full Moon Party]",
-     "provinceSlug": "surat-thani",
-     "start": "2026-12-26",
-     "end": "2026-12-27",
-     "venue": "Waterfall Festival",
-     "kind": "music",
-     "url": "https://www.eventpop.me/e/181615",
-     "sourceName": "Eventpop",
-     "free": null,
-     "descriptionTh": null,
-     "priceFrom": 950,
      "checkedAt": "2026-12-27"
     },
     {
@@ -2433,7 +2418,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-26T20:21:32.592Z",
+   "checkedAt": "2026-12-27T01:51:33.928Z",
    "events": [
     {
      "id": "prd-571210",
@@ -2774,7 +2759,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-26T20:13:55.007Z",
+   "checkedAt": "2026-12-27T01:43:54.671Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
