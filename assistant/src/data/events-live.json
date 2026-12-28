@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-28T02:16:55.546Z",
+   "checkedAt": "2026-12-28T13:29:21.455Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1173,7 +1173,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-28T02:17:45.288Z",
+   "checkedAt": "2026-12-28T13:30:14.548Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1438,21 +1438,6 @@
      "checkedAt": "2026-12-28"
     },
     {
-     "id": "ep-181116",
-     "nameTh": "Carnival NYE Fiesta 2026",
-     "provinceSlug": "krabi",
-     "start": "2026-12-31",
-     "end": "2027-01-01",
-     "venue": "Crazy Gringo's Tex Mex FUN-Dining",
-     "kind": "other",
-     "url": "https://www.eventpop.me/e/181116",
-     "sourceName": "Eventpop",
-     "free": null,
-     "descriptionTh": null,
-     "priceFrom": 800,
-     "checkedAt": "2026-12-28"
-    },
-    {
      "id": "ep-184154",
      "nameTh": "Viva Aviv's New Years Eve 2027",
      "provinceSlug": "bangkok",
@@ -1657,6 +1642,20 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 2500,
+     "checkedAt": "2026-12-28"
+    },
+    {
+     "id": "ep-187661",
+     "nameTh": "Queer on deck - 7 Jan 2027",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-07",
+     "end": "2027-01-08",
+     "venue": "Bangkok Island",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/187661",
+     "sourceName": "Eventpop",
+     "free": true,
+     "descriptionTh": null,
      "checkedAt": "2026-12-28"
     },
     {
@@ -2259,7 +2258,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-28T02:23:47.860Z",
+   "checkedAt": "2026-12-28T13:36:35.578Z",
    "events": [
     {
      "id": "prd-571815",
@@ -2304,6 +2303,20 @@
      "checkedAt": "2026-12-28"
     },
     {
+     "id": "prd-572589",
+     "nameTh": "มหกรรมไม้ดอกอาเซียนเชียงราย 2026",
+     "start": "2026-12-24",
+     "end": "2027-01-10",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "chiang-rai",
+     "kind": "flower",
+     "url": "https://chiangrai.prd.go.th/th/content/category/detail/id/3399/iid/572589",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-28"
+    },
+    {
      "id": "prd-572055",
      "nameTh": "JAPAN COUNTDOWN 2027",
      "start": "2026-12-25",
@@ -2327,6 +2340,20 @@
      "provinceSlug": "surin",
      "kind": "food",
      "url": "https://surin.prd.go.th/th/content/category/detail/id/171/iid/572140",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-28"
+    },
+    {
+     "id": "prd-572630",
+     "nameTh": "เทศกาลแห่งความสุขส่งท้ายปี",
+     "start": "2026-12-25",
+     "end": "2026-12-31",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "nakhon-phanom",
+     "kind": "festival",
+     "url": "https://nakhonphanom.prd.go.th/th/content/category/detail/id/6/iid/572630",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-28"
@@ -2368,7 +2395,7 @@
      "free": null,
      "provinceSlug": "kalasin",
      "kind": "festival",
-     "url": "https://kalasin.prd.go.th/th/content/category/detail/id/33/iid/572155",
+     "url": "https://kalasin.prd.go.th/th/content/category/detail/id/57/iid/572155",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-28"
@@ -2397,6 +2424,48 @@
      "provinceSlug": "trat",
      "kind": "festival",
      "url": "https://trat.prd.go.th/th/content/category/detail/id/57/iid/572028",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-28"
+    },
+    {
+     "id": "prd-572295",
+     "nameTh": "เทศกาลปีใหม่ 2570 ขอความร่วมมือประชาชนงดเผาในที่โล่งทุกประเภท",
+     "start": "2026-12-28",
+     "end": "2027-01-01",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "nakhon-phanom",
+     "kind": "festival",
+     "url": "https://nakhonphanom.prd.go.th/th/content/category/detail/id/6/iid/572295",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-28"
+    },
+    {
+     "id": "prd-572624",
+     "nameTh": "งานเทศกาลของขวัญ ของฝากปีใหม่ ปี 2570 ส่งเสริมสินค้า OTOP และผลิตภัณฑ์ชุมชน สร้างรายได้",
+     "start": "2026-12-28",
+     "end": "2027-01-06",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "chai-nat",
+     "kind": "festival",
+     "url": "https://chainat.prd.go.th/th/content/category/detail/id/1781/iid/572624",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-28"
+    },
+    {
+     "id": "prd-572667",
+     "nameTh": "เทศกาลปีใหม่จังหวัดตราด",
+     "start": "2026-12-28",
+     "end": "2027-01-03",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "trat",
+     "kind": "festival",
+     "url": "https://trat.prd.go.th/th/content/category/detail/id/57/iid/572667",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-28"
@@ -2470,6 +2539,20 @@
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-25"
+    },
+    {
+     "id": "prd-572316",
+     "nameTh": "งานปีใหม่และงานกาชาดจ.กระบี่",
+     "start": "2026-12-30",
+     "end": "2027-01-08",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "krabi",
+     "kind": "festival",
+     "url": "https://krabi.prd.go.th/th/content/category/detail/id/57/iid/572316",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-28"
     },
     {
      "id": "prd-571270",
@@ -2558,7 +2641,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-28T02:15:45.267Z",
+   "checkedAt": "2026-12-28T13:28:06.605Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
