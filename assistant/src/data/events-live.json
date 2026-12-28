@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-27T20:50:31.684Z",
+   "checkedAt": "2026-12-28T02:16:55.546Z",
    "events": [
     {
      "id": "ate-50072",
@@ -717,6 +717,20 @@
      "venue": "สวนวชิรเบญจทัศ (สวนรถไฟ) กรุงเทพฯ",
      "kind": "sport",
      "url": "https://allthaievent.com/event/60014/",
+     "sourceName": "All Thai Event",
+     "free": null,
+     "descriptionTh": null,
+     "checkedAt": "2026-12-28"
+    },
+    {
+     "id": "ate-90041",
+     "nameTh": "บุรีรัมย์ มาราธอน 2027",
+     "provinceSlug": "buri-ram",
+     "start": "2027-01-23",
+     "end": "2027-01-23",
+     "venue": "สนามช้าง อินเตอร์เนชั่นแนล เซอร์กิต จังหวัดบุรีรัมย์",
+     "kind": "sport",
+     "url": "https://allthaievent.com/event/90041/",
      "sourceName": "All Thai Event",
      "free": null,
      "descriptionTh": null,
@@ -1159,7 +1173,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-27T20:51:18.979Z",
+   "checkedAt": "2026-12-28T02:17:45.288Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1258,21 +1272,6 @@
      "sourceName": "Eventpop",
      "free": true,
      "descriptionTh": null,
-     "checkedAt": "2026-12-28"
-    },
-    {
-     "id": "ep-174611",
-     "nameTh": "DECEMBER 27TH, 2026 Hii Festival Koh Tao",
-     "provinceSlug": "surat-thani",
-     "start": "2026-12-27",
-     "end": "2026-12-28",
-     "venue": "Hii Festival Koh Tao",
-     "kind": "music",
-     "url": "https://www.eventpop.me/e/174611",
-     "sourceName": "Eventpop",
-     "free": null,
-     "descriptionTh": null,
-     "priceFrom": 950,
      "checkedAt": "2026-12-28"
     },
     {
@@ -2260,7 +2259,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-27T20:56:51.395Z",
+   "checkedAt": "2026-12-28T02:23:47.860Z",
    "events": [
     {
      "id": "prd-571815",
@@ -2559,7 +2558,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-27T20:49:14.416Z",
+   "checkedAt": "2026-12-28T02:15:45.267Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
