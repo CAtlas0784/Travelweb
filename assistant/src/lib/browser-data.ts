@@ -25,8 +25,12 @@ async function getJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-export const loadPlaces = once(async () => setPlacesSnapshot(await getJson<PlacesSnapshot>('/data/places.json')));
-export const loadStays = once(async () => setStays((await getJson<{ stays: StayRecord[] }>('/data/stays.json')).stays));
+export const loadPlaces = once(async () => {
+  setPlacesSnapshot(await getJson<PlacesSnapshot>('/data/places.json'));
+});
+export const loadStays = once(async () => {
+  setStays((await getJson<{ stays: StayRecord[] }>('/data/stays.json')).stays);
+});
 export const loadPlacesAndStays = async (): Promise<void> => {
   await Promise.all([loadPlaces(), loadStays()]);
 };

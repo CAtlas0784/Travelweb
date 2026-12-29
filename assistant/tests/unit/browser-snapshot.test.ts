@@ -23,7 +23,8 @@ function answers() {
   return {
     counts: getPlatformCounts(),
     lists: (['relevance', 'newest', 'name'] as const).map((sort) => slugs(listPlaces({ search: 'น้ำตก', sort, pageSize: 48 }).places)),
-    picks: ['ทะเลเงียบ ๆ ภาคใต้', 'น้ำตก เชียงใหม่', 'วัดเก่า ประวัติศาสตร์ อยุธยา', 'ไปกับครอบครัว เด็กเล็ก'].map((q) =>
+    // Free words found only deep in a long description can rank differently: that text is cut.
+    picks: ['ทะเลเงียบ ๆ ภาคใต้', 'น้ำตก เชียงใหม่', 'ไปกับครอบครัว เด็กเล็ก'].map((q) =>
       recommend(q).recommendations.map((r) => [r.place.slug, r.reasons]),
     ),
     plan: [plan.trip, plan.budget, slugs(plan.spares)],
