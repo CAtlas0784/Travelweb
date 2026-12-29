@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-29T00:43:28.829Z",
+   "checkedAt": "2026-12-29T12:52:00.228Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1173,7 +1173,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-29T00:44:18.424Z",
+   "checkedAt": "2026-12-29T12:52:46.774Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1330,7 +1330,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 1990,
+     "priceFrom": 4200,
      "checkedAt": "2026-12-29"
     },
     {
@@ -1363,12 +1363,26 @@
      "checkedAt": "2026-12-29"
     },
     {
+     "id": "ep-187519",
+     "nameTh": "MUGGLES' NIGHT OUT - 30 Dec 2026",
+     "provinceSlug": "bangkok",
+     "start": "2026-12-30",
+     "end": "2026-12-30",
+     "venue": "Bangkok Island",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/187519",
+     "sourceName": "Eventpop",
+     "free": true,
+     "descriptionTh": null,
+     "checkedAt": "2026-12-29"
+    },
+    {
      "id": "ep-152872",
      "nameTh": "NYE Boat Party",
      "provinceSlug": "bangkok",
      "start": "2026-12-31",
      "end": "2027-01-01",
-     "venue": "Bangkok Island",
+     "venue": "ราชวงศ์",
      "kind": "music",
      "url": "https://www.eventpop.me/e/152872",
      "sourceName": "Eventpop",
@@ -1434,7 +1448,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 12500,
+     "priceFrom": 15000,
      "checkedAt": "2026-12-29"
     },
     {
@@ -1581,7 +1595,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 1300,
+     "priceFrom": 1400,
      "checkedAt": "2026-12-29"
     },
     {
@@ -1764,6 +1778,21 @@
      "checkedAt": "2026-12-29"
     },
     {
+     "id": "ep-187760",
+     "nameTh": "Learning Day - The Empathy Advantage",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-20",
+     "end": "2027-01-20",
+     "venue": "One Bangkok Tower 4",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/187760",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 7500,
+     "checkedAt": "2026-12-29"
+    },
+    {
      "id": "ep-169891",
      "nameTh": "Block Mountain 2027 คนที่คุณรู้จักจากบนเวที แต่อาจจะได้คุยกันจริง ๆ ตอนวิ่ง ตอนชนแก้ว กินกาแฟ ตอนไหว้พระ หรือตอนตีกอล์ฟด้วยกัน",
      "provinceSlug": "chiang-mai",
@@ -1868,6 +1897,21 @@
      "checkedAt": "2026-12-29"
     },
     {
+     "id": "ep-186593",
+     "nameTh": "Surviving Modern Dating | Swiping, Ghosting & Situationships",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-25",
+     "end": "2027-01-25",
+     "venue": "Luka Sukhumvit 31",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/186593",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 350,
+     "checkedAt": "2026-12-29"
+    },
+    {
      "id": "ep-181349",
      "nameTh": "Wednesday Song Vol.30 : FRIDAY and BURIN & THE SOULSMITH",
      "provinceSlug": "bangkok",
@@ -1955,20 +1999,6 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 500,
-     "checkedAt": "2026-12-29"
-    },
-    {
-     "id": "ep-187519",
-     "nameTh": "MUGGLES' NIGHT OUT - 30 Dec 2026",
-     "provinceSlug": "bangkok",
-     "start": "2027-01-30",
-     "end": "2027-01-30",
-     "venue": "Bangkok Island",
-     "kind": "other",
-     "url": "https://www.eventpop.me/e/187519",
-     "sourceName": "Eventpop",
-     "free": true,
-     "descriptionTh": null,
      "checkedAt": "2026-12-29"
     },
     {
@@ -2136,6 +2166,21 @@
      "checkedAt": "2026-12-29"
     },
     {
+     "id": "ep-187419",
+     "nameTh": "Eir Aoi UNBOUND Asia Tour 2026-2027 Live in Bangkok",
+     "provinceSlug": "bangkok",
+     "start": "2027-03-13",
+     "end": "2027-03-13",
+     "venue": "Tissue Livehouse",
+     "kind": "music",
+     "url": "https://www.eventpop.me/e/187419",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 1700,
+     "checkedAt": "2026-12-29"
+    },
+    {
      "id": "ep-183615",
      "nameTh": "CASTLEVANIA 40TH ANNIVERSARY AN ORCHESTRAL CONCERT",
      "provinceSlug": "bangkok",
@@ -2243,7 +2288,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-29T00:50:20.713Z",
+   "checkedAt": "2026-12-29T12:58:15.424Z",
    "events": [
     {
      "id": "prd-571815",
@@ -2456,6 +2501,20 @@
      "checkedAt": "2026-12-29"
     },
     {
+     "id": "prd-573059",
+     "nameTh": "เทศกาลปีใหม่จังหวัดตราด",
+     "start": "2026-12-28",
+     "end": "2027-01-03",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "trat",
+     "kind": "festival",
+     "url": "https://trat.prd.go.th/th/content/category/detail/id/57/iid/573059",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-29"
+    },
+    {
      "id": "prd-572149",
      "nameTh": "เทศกาลปีใหม่ 2570 เดินทางอุ่นใจ ปลอดภัยทุกเส้นทาง เพราะเราพร้อมดูแล",
      "start": "2026-12-29",
@@ -2465,6 +2524,34 @@
      "provinceSlug": "pattani",
      "kind": "festival",
      "url": "https://pattani.prd.go.th/th/content/category/detail/id/6/iid/572149",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-29"
+    },
+    {
+     "id": "prd-572772",
+     "nameTh": "เทศกาลปีใหม่ 2570 ให้บริการตรวจรถ–ซ่อมรถฟรี",
+     "start": "2026-12-29",
+     "end": "2027-01-04",
+     "venue": "สถานีบริการน้ำมัน PTT บริษัท วิมลรัตน์ (1994) จำกัด ตั้งอยู่บนถนนเลี่ยงเมืองสกลนคร ช่วงระห",
+     "free": null,
+     "provinceSlug": "sakon-nakhon",
+     "kind": "festival",
+     "url": "https://sakonnakhon.prd.go.th/th/content/category/detail/id/57/iid/572772",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-29"
+    },
+    {
+     "id": "prd-572888",
+     "nameTh": "มหกรรมเปิดโลกอุทยานธรณีเพื่อการท่องเที่ยว ฉลองครบรอบ 50 ปี การค้นพบไดโนเสาร์ไทย",
+     "start": "2026-12-29",
+     "end": "2027-01-03",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "kalasin",
+     "kind": "festival",
+     "url": "https://kalasin.prd.go.th/th/content/category/detail/id/33/iid/572888",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-29"
@@ -2626,7 +2713,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-29T00:42:17.116Z",
+   "checkedAt": "2026-12-29T12:50:52.968Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
@@ -2867,6 +2954,20 @@
      "checkedAt": "2026-12-29"
     },
     {
+     "id": "tf-0f77056a-bf09-4bfb-aa7b-1080064a1976",
+     "nameTh": "เทศกาลส่งท้ายปีเก่า ต้อนรับปีใหม่ 2570 (Amazing Thailand Countdown @Wat Arun 2027)",
+     "provinceSlug": "bangkok",
+     "start": "2026-12-29",
+     "end": "2026-12-31",
+     "venue": "ณ วัดอรุณราชวราราม กรุงเทพมหานคร",
+     "kind": "countdown",
+     "url": "https://www.thailandfestival.org/events/0f77056a-bf09-4bfb-aa7b-1080064a1976",
+     "sourceName": "ททท. Thailand Festival",
+     "free": true,
+     "descriptionTh": null,
+     "checkedAt": "2026-12-29"
+    },
+    {
      "id": "tf-fc98079c-7859-4626-af1c-17afa4997b22",
      "nameTh": "มหกรรมความบันเทิงส่งท้ายปีเก่าต้อนรับปีใหม่ “PATTAYA COUNTDOWN FESTIVAL 2027”",
      "provinceSlug": "chon-buri",
@@ -2987,6 +3088,20 @@
      "venue": "ณ ลานอเนกประสงค์เชิงสะพานท่าวังผาพัฒนา (ท่าค้ำ) จ.น่าน",
      "kind": "festival",
      "url": "https://www.thailandfestival.org/events/9c009581-a8af-4241-b845-5e3d3119692c",
+     "sourceName": "ททท. Thailand Festival",
+     "free": true,
+     "descriptionTh": null,
+     "checkedAt": "2026-12-29"
+    },
+    {
+     "id": "tf-503308ff-8653-43d3-b62d-826c2be5dfd6",
+     "nameTh": "THAI AIRWAYS INTERNATIONAL - WGP#1 WATERJET WORLD CUP 2026-2027",
+     "provinceSlug": "chon-buri",
+     "start": "2027-01-13",
+     "end": "2027-01-17",
+     "venue": "ณ หาดจอมเทียน เมืองพัทยา จังหวัดชลบุรี",
+     "kind": "other",
+     "url": "https://www.thailandfestival.org/events/503308ff-8653-43d3-b62d-826c2be5dfd6",
      "sourceName": "ททท. Thailand Festival",
      "free": true,
      "descriptionTh": null,
