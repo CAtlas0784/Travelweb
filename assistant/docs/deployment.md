@@ -1,4 +1,4 @@
-# Deployment — local setup and Vercel
+# Deployment — local setup, Vercel and GitHub Pages
 
 ## 1. Local development
 
@@ -63,7 +63,35 @@ git push                      # Vercel rebuilds and serves the new snapshot
 This manual flow matches the yearly update cadence of the primary source. Automating it
 (GitHub Action or Vercel Cron) is documented in docs/FUTURE_FEATURES.md.
 
-## 4. Honest limits (do not assume unlimited capacity)
+## 4. GitHub Pages (static, no server)
+
+`.github/workflows/deploy-pages.yml` builds a static version of the same site, tests it in a
+real browser and publishes it at https://catlas0784.github.io/Travelweb/. It runs on every push
+to `main` that touches `assistant/`, after each data job, and by hand from the Actions tab.
+
+One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+To try it locally:
+
+```bash
+npm run build:pages    # writes out/
+npm run start:pages    # http://localhost:4000/Travelweb/
+npm run test:pages     # Playwright, against out/
+```
+
+How it differs from `npm run build`:
+
+- Files named `*.static.ts(x)` are used instead of `*.server.ts(x)` (`pageExtensions` in
+  next.config.ts). There are no `/api` routes.
+- Pages that depend on the URL query (`/explore`, `/search`, `/recommend`, `/plan`, `/stays`,
+  `/events`, `/events/markets`) share one `view.tsx` between both builds. On Pages it runs in the
+  browser over `/data/places.json` and `/data/stays.json`.
+- **The AI helper is off.** Its key must stay on a server; anything in a static build is public.
+  Never add `DEEPSEEK_API_KEY` to this workflow.
+- Plain `<form>`, `<a>` and `fetch()` need `sitePath()` (lib/site.ts) for the `/Travelweb` prefix;
+  `<Link>` adds it by itself.
+
+## 5. Honest limits (do not assume unlimited capacity)
 
 - **Vercel Hobby**: fair-use bandwidth/function invocations apply; the map's OSM tile
   requests come from visitors' browsers directly to tile.openstreetmap.org and are subject
@@ -77,7 +105,7 @@ This manual flow matches the yearly update cadence of the primary source. Automa
   refresh. Acceptable for a portfolio repository; GitHub LFS is an option if refreshes become
   frequent.
 
-## 5. Monitoring
+## 6. Monitoring
 
 - `GET /api/health` — deployment status: snapshot presence, place/province counts, build time.
 - `GET /api/sources` — the source registry as JSON (same data as `/about`).

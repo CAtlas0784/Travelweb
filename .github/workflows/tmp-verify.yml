@@ -50,3 +50,19 @@ jobs:
           find out -name '*.html' -size +300k | head; grep -rhoE '"/(plan|explore|places|api)[^"]*"' out/index.html | sort | uniq -c | sort -rn | head
       - run: npx playwright install --with-deps chromium && npm run test:pages
         if: always()
+      - name: Pictures
+        if: always()
+        run: |
+          (npm run start:pages &) ; sleep 2
+          cat > shot.mjs <<'X'
+          import { chromium } from '@playwright/test';
+          const b = await chromium.launch();
+          for (const [n, vp] of [['d', { width: 1280, height: 900 }], ['m', { width: 390, height: 844 }]]) {
+            const c = await b.newContext({ viewport: vp });
+            await Promise.all([['home', ''], ['explore', 'explore/?search=%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%95%E0%B8%81'], ['plan', 'plan/?province=chiang-mai&start=2027-01-08&end=2027-01-10&people=2&budget=9000&style=temple&style=mountain'], ['place', 'places/ayutthaya-historical-park/'], ['events', 'events/'], ['stays', 'stays/?province=krabi&max=1000'], ['map', 'map/'], ['recommend', 'recommend/']].map(async ([name, path]) => {
+              const p = await c.newPage(); await p.goto('http://localhost:4000/Travelweb/' + path); await p.waitForTimeout(6000);
+              await p.screenshot({ path: `shots/${n}-${name}.jpg`, type: 'jpeg', quality: 60 }); }));
+          }
+          await b.close();
+          X
+          mkdir -p shots && node shot.mjs && cd /tmp && git init -q shots && cd shots && cp $GITHUB_WORKSPACE/assistant/shots/* . && git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm shots && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/github-pages-shots

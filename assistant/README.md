@@ -106,6 +106,12 @@ npx tsc --noEmit    # strict typecheck
 npm run lint        # ESLint
 ```
 
+## Deploying to GitHub Pages
+
+Pushing to `main` publishes a static version at https://catlas0784.github.io/Travelweb/ through
+`.github/workflows/deploy-pages.yml`. Everything works there except the AI helper, which needs a
+server. Set **Settings → Pages → Source** to **GitHub Actions** once.
+
 ## Deploying to Vercel
 
 Import the repository into Vercel — no environment variables are required (the AI helper needs one). The snapshot ships
@@ -124,7 +130,7 @@ See [docs/deployment.md](docs/deployment.md) for the full guide and free-tier no
   for the original data-source verification evidence)
 - [docs/architecture.md](docs/architecture.md) — provider layer, snapshot store, rendering
 - [docs/data-sources.md](docs/data-sources.md) — sources, licensing, refresh process
-- [docs/deployment.md](docs/deployment.md) — local setup + Vercel
+- [docs/deployment.md](docs/deployment.md) — local setup, Vercel and GitHub Pages
 - [docs/FUTURE_FEATURES.md](docs/FUTURE_FEATURES.md) — accounts, database, live prices (documented, not implemented)
 
 ## Known limitations
