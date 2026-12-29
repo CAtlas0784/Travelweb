@@ -1,0 +1,61 @@
+name: tmp-verify27
+on:
+  push:
+    branches: [dec27-verify]
+permissions:
+  contents: read
+jobs:
+  main-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: assistant } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: assistant/package-lock.json }
+      - run: npm ci
+      - run: npm test
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: assistant } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: assistant/package-lock.json }
+      - run: npm ci
+      - run: npx next typegen && npx tsc --noEmit
+        if: always()
+      - run: npm run lint
+        if: always()
+      - run: npm test
+        if: always()
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: assistant } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: assistant/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium && npm run test:e2e
+  nightly-dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: assistant } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: assistant/package-lock.json }
+      - run: npm ci
+      - run: |
+          cp src/data/places.json.gz /tmp/before.gz
+          npm run data:check
+          npm run -s data:enrich -- --count
+          npm run -s data:enrich -- --by-name --count
+          node scripts/photo-stats.mjs /tmp/before.gz src/data/places.json.gz
+          npm run data:check
+          git diff --stat
