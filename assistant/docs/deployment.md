@@ -44,8 +44,7 @@ Notes that keep the deployment inside Hobby-tier limits:
 - **No database / no SQL / no secrets** — nothing to provision or rotate.
 - **No writable filesystem at runtime**: the snapshot is read-only and traced into the
   function bundle via `outputFileTracingIncludes` (next.config.ts).
-- **No background jobs**: dataset refresh is a manual commit (see below); Vercel Cron is not
-  required at the current yearly source cadence.
+- **No background jobs on Vercel**: a GitHub Action checks for new data and commits it (see below).
 - **Function behavior**: `/explore`, `/search`, `/places/[slug]`, `/provinces/[slug]` run as
   Node serverless functions; the gz snapshot decompresses once per cold start (~100–400 ms).
   Static pages (`/`, `/about`, `/categories`, `/regions`) serve from the CDN.
@@ -60,8 +59,7 @@ git commit src/data/*.json*   # commit the refreshed snapshot
 git push                      # Vercel rebuilds and serves the new snapshot
 ```
 
-This manual flow matches the yearly update cadence of the primary source. Automating it
-(GitHub Action or Vercel Cron) is documented in docs/FUTURE_FEATURES.md.
+A GitHub Action does this by itself when TAT publishes a new file (see README).
 
 ## 4. Honest limits (do not assume unlimited capacity)
 

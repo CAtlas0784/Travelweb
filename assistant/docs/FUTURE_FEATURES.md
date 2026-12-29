@@ -12,9 +12,6 @@ the integration boundary that already exists.
   is preserved in git history (`be872a7`) as a reference design.
 - **Admin dashboard** — place editing, import review, duplicate resolution. Requires storage
   plus an auth role; no UI shells are pre-created (rule: no decorative buttons).
-- **Scheduled synchronization** — a Vercel Cron job (or GitHub Action) re-running
-  `npm run data:refresh` on a schedule. Documented only: the free tier allows cron, but the
-  current refresh cadence (TAT publishes yearly) does not need it.
 
 ## User features
 - **Accounts** (registration, login, profiles) — Supabase Auth patterns from the previous

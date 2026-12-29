@@ -48,6 +48,8 @@ export interface PlaceRecord {
   wikipedia?: { lang: string; title: string; url: string; extract: string };
   /** Date (YYYY-MM-DD) the geo enrichment last ran for this record. */
   geoEnrichedAt?: string;
+  /** Date (YYYY-MM-DD) photos were last searched by name (`data:enrich -- --by-name`). */
+  photoSearchedAt?: string;
   // ----- Provenance (always present) -----
   /** Joins into the snapshot's `sources` array for name/license/attribution. */
   sourceSlug: string;
@@ -115,6 +117,8 @@ export interface GeoSnapshot {
 
 export interface PlacesSnapshot {
   generatedAt: string;
+  /** What TAT's catalog said about its file when it was last merged (scripts/check-places.ts). */
+  placesVersion?: string;
   sources: SourceInfo[];
   categories: CategoryRecord[];
   places: PlaceRecord[];

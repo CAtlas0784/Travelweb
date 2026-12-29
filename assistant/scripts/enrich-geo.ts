@@ -14,6 +14,8 @@
  *     is not enough. Maps/logos/flags/signs and non-jpeg/png files are skipped.
  *     Only free licenses are accepted.
  *   - Up to 3 photos per place; the credit string names author + license.
+ *   - With --by-name, places still without a photo are also searched on Commons by
+ *     name (most files there have no position). See commons-lib.photoIsHere.
  *
  * Resumable: progress is checkpointed into the snapshot every 200 places and
  * on Ctrl+C; places already enriched (or already attempted) are skipped.
@@ -22,6 +24,9 @@
  *   npm run data:enrich                    (all places)
  *   npm run data:enrich -- --sample 20     (dry run on 20 random places, no write)
  *   npm run data:enrich -- --max-minutes N (stop cleanly after N minutes)
+ *   npm run data:enrich -- --by-name       (also search by name; each place once)
+ *   npm run data:enrich -- --by-name --sample 100   (measure it, no write)
+ *   npm run data:enrich -- --count         (print how many places are left, no network)
  */
 
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
@@ -34,8 +39,10 @@ import {
   api,
   enTokens,
   fileInfos,
+  filesNamed,
   filesNear,
   norm,
+  photoIsHere,
   photoMentionsPlace,
   thDistinct,
   wikiApi,
@@ -50,6 +57,7 @@ const CONCURRENCY = 1;
 const CHECKPOINT_EVERY = 200;
 const MAX_PHOTOS = 3;
 const NEAR_CANDIDATES = 30;
+const NAME_CANDIDATES = 20;
 
 const BLACKLIST = /\b(map|logo|flag|seal|coat|sign|icon|chart|diagram|plan|emblem|svg|locator|banner|poster|screenshot)\b/i;
 
@@ -153,6 +161,18 @@ export async function enrichPlace(place: PlaceRecord): Promise<EnrichResult> {
   return { images: found, wiki };
 }
 
+/** Photos found by the place's Thai name, then its English one. */
+export async function photosByName(place: PlaceRecord): Promise<PlaceImage[]> {
+  // The English field sometimes says "ไม่มี" (none).
+  const english = /[a-z]/i.test(place.nameEn ?? '') && enTokens(place.nameEn).length > 0 ? place.nameEn : null;
+  for (const name of [place.nameTh, english]) {
+    if (!name || name.trim().length < 4) continue;
+    const files = (await filesNamed(name, NAME_CANDIDATES)).filter((f) => usable(f) && photoIsHere(f, place));
+    if (files.length > 0) return files.slice(0, MAX_PHOTOS).map((f) => toImage(f, place.nameTh));
+  }
+  return [];
+}
+
 function save(snapshot: PlacesSnapshot): void {
   // Never persist a photo that ended up on unrelated places.
   removeAmbiguousImages(snapshot.places);
@@ -170,6 +190,8 @@ async function main(): Promise<void> {
   const maxMinutes = budgetArg >= 0 ? Number(process.argv[budgetArg + 1]) || 0 : 0;
   const deadline = maxMinutes > 0 ? Date.now() + maxMinutes * 60_000 : Infinity;
 
+  const byName = process.argv.includes('--by-name');
+
   const snapshot = JSON.parse(gunzipSync(readFileSync(OUT_PATH)).toString('utf8')) as PlacesSnapshot;
   const hasCoords = (p: PlaceRecord) => p.latitude !== null && p.longitude !== null;
 
@@ -180,16 +202,24 @@ async function main(): Promise<void> {
     (p.phone || p.websiteUrl ? 0.2 : 0) +
     (p.nameEn ? 0.3 : 0);
   let pending = snapshot.places
-    .filter((p) => hasCoords(p) && !p.geoEnrichedAt)
+    .filter((p) => hasCoords(p) && (!p.geoEnrichedAt || (byName && p.images.length === 0 && !p.photoSearchedAt)))
     .sort((a, b) => completeness(b) - completeness(a));
+  if (process.argv.includes('--count')) {
+    console.log(pending.length);
+    return;
+  }
   if (sample > 0) {
     pending = [...pending].sort(() => Math.random() - 0.5).slice(0, sample);
   }
   console.log(`[enrich] places=${snapshot.places.length} to-process=${pending.length}${sample ? ' (dry run)' : ''}`);
+  // Nothing to look up: leave the file (and its date) alone, so there is nothing to commit.
+  if (pending.length === 0) return;
 
   let cursor = 0;
   let withPhoto = 0;
   let withWiki = 0;
+  let foundByName = 0;
+  let updated = 0;
   let failed = 0;
   let sincePersist = 0;
   const started = Date.now();
@@ -202,7 +232,16 @@ async function main(): Promise<void> {
     while (cursor < pending.length && !stopping && Date.now() < deadline) {
       const place = pending[cursor++];
       try {
-        const { images, wiki } = await enrichPlace(place);
+        const today = new Date().toISOString().slice(0, 10);
+        // Places already looked up by position only need the search by name.
+        const { images, wiki }: EnrichResult = place.geoEnrichedAt
+          ? { images: [], wiki: null }
+          : await enrichPlace(place);
+        if (byName && images.length === 0 && place.images.length === 0) {
+          images.push(...(await photosByName(place)));
+          if (images.length > 0) foundByName += 1;
+          place.photoSearchedAt = today;
+        }
         if (images.length > 0) {
           const existing = new Set(place.images.map((i) => i.url));
           for (const img of images) if (!existing.has(img.url)) place.images.push(img);
@@ -212,11 +251,12 @@ async function main(): Promise<void> {
           place.wikipedia = { lang: wiki.lang, title: wiki.title, url: wiki.url, extract: wiki.extract };
           withWiki += 1;
         }
-        place.geoEnrichedAt = new Date().toISOString().slice(0, 10);
+        place.geoEnrichedAt ??= today;
+        updated += 1;
         if (sample) {
           console.log(
             `${place.nameTh} | photos=${images.length} wiki=${wiki ? wiki.title : '-'}` +
-              (images[0] ? ` | ${(images[0].credit ?? '').slice(0, 90)}` : ''),
+              (images[0] ? ` | ${images[0].credit ?? ''} | ${images[0].url}` : ''),
           );
         }
       } catch (error) {
@@ -224,7 +264,7 @@ async function main(): Promise<void> {
         if (failed <= 5) console.warn(`[enrich] ${place.nameTh}: ${error instanceof Error ? error.message : error}`);
       }
       sincePersist += 1;
-      if (!sample && sincePersist >= CHECKPOINT_EVERY) {
+      if (!sample && updated > 0 && sincePersist >= CHECKPOINT_EVERY) {
         sincePersist = 0;
         save(snapshot);
         const rate = cursor / ((Date.now() - started) / 1000);
@@ -237,12 +277,12 @@ async function main(): Promise<void> {
 
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
 
-  if (!sample) {
+  if (!sample && updated > 0) {
     snapshot.stats = { ...snapshot.stats, imagesFetched: snapshot.places.filter((p) => p.images.length > 0).length };
     save(snapshot);
   }
   console.log(
-    `[enrich] processed=${cursor} photos=${withPhoto} wiki=${withWiki} failed=${failed} in ${Math.round((Date.now() - started) / 1000)}s`,
+    `[enrich] processed=${cursor} photos=${withPhoto} (by name ${foundByName}) wiki=${withWiki} failed=${failed} in ${Math.round((Date.now() - started) / 1000)}s`,
   );
 }
 

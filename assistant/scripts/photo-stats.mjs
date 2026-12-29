@@ -1,4 +1,4 @@
-// Prints "photos 1026 -> 1100 (+74) · summaries 648 -> 700 (+52) · processed 3000/8584"
+// Prints "places 8634 -> 8650 (+16) · photos 1026 -> 1100 (+74) · summaries 648 -> 700 (+52) · processed 3000/8584"
 // comparing two places snapshots (gz). Used by the enrich workflow summary and commit message.
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -14,6 +14,7 @@ const withCoords = count(after, (p) => p.latitude !== null);
 const done = count(after, (p) => p.latitude !== null && p.geoEnrichedAt);
 const sign = (n) => (n >= 0 ? `+${n}` : `${n}`);
 console.log(
-  `photos ${photos[0]} -> ${photos[1]} (${sign(photos[1] - photos[0])}) · ` +
+  `places ${before.length} -> ${after.length} (${sign(after.length - before.length)}) · ` +
+    `photos ${photos[0]} -> ${photos[1]} (${sign(photos[1] - photos[0])}) · ` +
     `summaries ${wiki[0]} -> ${wiki[1]} (${sign(wiki[1] - wiki[0])}) · processed ${done}/${withCoords}`,
 );

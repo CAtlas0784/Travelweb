@@ -59,8 +59,8 @@ committed normalizers.
 
 1. No scraping of non-open sites; only CKAN action APIs and raw GitHub dataset files are used.
 2. No authentication is bypassed; keyed sources stay paused until legitimately registered.
-3. Rate limits: refresh runs are manual (`npm run data:refresh`), effectively yearly — far
-   below any documented limit; request-time providers (future) must set timeouts and cache.
+3. Rate limits: the nightly check is one small catalog request; the file itself is downloaded
+   about once a year — far below any documented limit; request-time providers (future) must set timeouts and cache.
 4. Attribution is part of the data contract: `data_sources` rows carry license + attribution
    strings that the UI renders verbatim on place pages and `/about`.
 5. Missing data stays missing — no interpolation of hours, prices, coordinates, or names.
@@ -74,11 +74,14 @@ npm run data:refresh
 #   src/data/places.json.gz  (~3.5 MB, gzip -9)
 ```
 
-The script is failure-isolated per provider: if TAT is unreachable, the geo snapshot is still
-written and the places snapshot honestly reports `providerError` in its stats (the UI shows
-"no places yet" rather than stale or fabricated content). Commit the refreshed snapshots and
-redeploy to update the site; a scheduled refresh (Vercel Cron / GitHub Action) is documented
-in FUTURE_FEATURES.md, not required by the current cadence.
+Places are merged, not overwritten (`merge-places.ts`): photos, summaries and page addresses of
+known places are kept. If TAT is unreachable, or its file is empty or over 10% shorter than ours,
+the snapshot stays as it is. `.github/workflows/enrich-photos.yml` runs the same check every night
+(`npm run data:check`) and only downloads the file when the catalog says it changed.
+
+**When to expect an update:** probably June. The catalog said 2026-06-12, and TAT's stays and events
+files were last updated on 2026-06-07 and 2026-06-11. That is one year's evidence, not a published
+schedule; the newest place record in the file itself is dated 2025-06-20 (Thailand time).
 
 ## Stays and events (added December 2026)
 
