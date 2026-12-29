@@ -5,6 +5,7 @@
  */
 
 import geo from '../src/data/geo.json';
+import { haversineKm } from '../src/lib/geo/distance';
 import type { PlaceRecord } from '../src/lib/data-sources/types';
 
 // Province names and administrative words say WHERE a place is, not WHICH place it is.
@@ -89,6 +90,9 @@ export interface FileInfo {
   desc: string;
   /** Commons categories, object name — used only for the relevance test. */
   context: string;
+  /** Where the photo was taken, when the file says so. */
+  lat: number | null;
+  lng: number | null;
 }
 
 const FILE_PROPS = { prop: 'imageinfo', iiprop: 'url|mime|size|extmetadata', iiurlwidth: '800' };
@@ -110,6 +114,8 @@ function toFileInfos(body: Json): FileInfo[] {
         artist: stripHtml(meta.Artist?.value) || 'Wikimedia Commons contributor',
         desc: stripHtml(meta.ImageDescription?.value),
         context: `${stripHtml(meta.Categories?.value).replace(/\|/g, ' ')} ${stripHtml(meta.ObjectName?.value)}`,
+        lat: page.coordinates?.[0]?.lat ?? null,
+        lng: page.coordinates?.[0]?.lon ?? null,
       },
     ];
   });
@@ -176,4 +182,50 @@ export function photoMentionsPlace(f: FileInfo, place: Pick<PlaceRecord, 'nameTh
 
   const tokens = enTokens(place.nameEn).filter((t) => !EN_LOCATION_WORDS.has(t));
   return tokens.length > 0 && tokens.every((t) => text.includes(t));
+}
+
+/** Files whose own page contains this exact name, best match first — one request. */
+export async function filesNamed(name: string, limit: number): Promise<FileInfo[]> {
+  const body = await api(COMMONS, {
+    action: 'query',
+    generator: 'search',
+    gsrsearch: `"${name.replace(/"/g, ' ').trim()}"`,
+    gsrnamespace: '6',
+    gsrlimit: String(limit),
+    ...FILE_PROPS,
+    prop: 'imageinfo|coordinates',
+    colimit: 'max',
+  });
+  return toFileInfos(body);
+}
+
+const provinceBySlug = new Map(
+  (geo as { provinces: Array<{ slug: string; nameTh: string; nameEn: string }> }).provinces.map((p) => [p.slug, p]),
+);
+const SAME_PLACE_KM = 3;
+// Names many places share: the province alone does not tell which one the photo shows.
+const COMMON_NAMES = ['จุดชมวิว', 'ถนนคนเดิน', 'ตลาดน้ำ', 'ตลาดนัด', 'ศาลเจ้า', 'อนุสาวรีย์', 'สวนสาธารณะ', 'หอนาฬิกา', 'ท่าเรือ', 'สะพาน'];
+
+/**
+ * A photo found by NAME can show a place of the same name elsewhere (Thailand has many
+ * a "วัดโพธิ์ชัย"). So besides naming the place, the file must say where it was taken:
+ * by its position (within 3 km), or, without one, by naming the place's province.
+ */
+export function photoIsHere(
+  f: FileInfo,
+  place: Pick<PlaceRecord, 'nameTh' | 'nameEn' | 'latitude' | 'longitude' | 'provinceSlug'>,
+): boolean {
+  if (!photoMentionsPlace(f, place)) return false;
+  if (f.lat !== null && f.lng !== null && place.latitude !== null && place.longitude !== null) {
+    return haversineKm(f.lat, f.lng, place.latitude, place.longitude) <= SAME_PLACE_KM;
+  }
+  const province = provinceBySlug.get(place.provinceSlug ?? '');
+  if (!province) return false;
+  let rest = norm(place.nameTh);
+  for (const word of [...COMMON_NAMES, ...LOCATION_WORDS]) rest = rest.split(word).join(' ');
+  if (thDistinct(rest).length < 3) return false;
+  const text = norm(`${f.title} ${f.desc} ${f.context}`);
+  // Ayutthaya is rarely written with its full name.
+  const names = [province.nameTh, province.nameEn, province.nameTh.replace(/^พระนครศรี/, ''), province.nameEn.replace(/^Phra Nakhon Si /, '')];
+  return names.some((name) => text.includes(norm(name)));
 }

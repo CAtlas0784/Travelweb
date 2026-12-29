@@ -12,6 +12,7 @@ export interface CkanPackage {
   title?: string;
   license_id?: string;
   license_title?: string;
+  metadata_modified?: string | null;
   organization?: { name?: string; title?: string };
   resources?: CkanResource[];
 }

@@ -1,26 +1,32 @@
-name: Enrich places with photos
+name: Check for new places
 
-# Fills in real, freely-licensed photos and Wikipedia summaries for places
-# (assistant/scripts/enrich-geo.ts). The job is slow on purpose (Wikimedia
-# throttles clients), resumable, and commits the updated snapshot back so the
-# next deploy picks it up. Each run continues where the last one stopped.
+# Every night this asks TAT's open data catalog whether its place list changed
+# (assistant/scripts/check-places.ts). Normally it did not, and the run ends within
+# minutes without a commit. When there are new places they are merged in, and only those
+# get photos and Wikipedia summaries (assistant/scripts/enrich-geo.ts).
 #
-# Every night the schedule starts at 00:00 Thailand time and keeps working until
-# 12:00 Thailand time. A single GitHub job is capped at 6 h, so each run
-# re-dispatches the next one (about 3 runs per night) until noon or until every
-# place has been processed. A manual run with until_noon=false does one ~5 h pass.
+# The photo search is slow on purpose (Wikimedia throttles clients) and resumable. A
+# single GitHub job is capped at 6 h, so while places are left each run dispatches the
+# next one until 12:00 Thailand time, and the next night carries on.
 on:
   schedule:
-    # GitHub often starts scheduled jobs hours late, so several start times are
-    # listed (00:07-08:07 Thailand time). `concurrency` keeps one run at a time.
-    - cron: '7 17,19,21,23 * * *'
-    - cron: '7 1 * * *'
+    # GitHub often starts scheduled jobs hours late, hence two start times
+    # (00:07 and 04:07 Thailand time). `concurrency` keeps one run at a time.
+    - cron: '7 17,21 * * *'
   workflow_dispatch:
     inputs:
       until_noon:
         description: 'Keep chaining runs until 12:00 Thailand time'
         type: boolean
         default: true
+      by_name:
+        description: 'Also search photos by name for places that have none (each place once)'
+        type: boolean
+        default: false
+      sample:
+        description: 'Only measure: try this many random places and save nothing (0 = off)'
+        type: string
+        default: '0'
 
 permissions:
   contents: write
@@ -38,11 +44,15 @@ jobs:
       TZ: Asia/Bangkok
       # scheduled runs always chain until noon; manual runs follow the input
       UNTIL_NOON: ${{ github.event_name == 'schedule' || inputs.until_noon }}
+      BY_NAME: ${{ inputs.by_name && '--by-name' || '' }}
+      SAMPLE: ${{ inputs.sample || '0' }}
     defaults:
       run:
         working-directory: assistant
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # the latest version, not the one from when this run was queued
 
       - uses: actions/setup-node@v4
         with:
@@ -52,8 +62,29 @@ jobs:
 
       - run: npm ci
 
+      - name: Measure only (saves nothing)
+        if: ${{ env.SAMPLE != '0' }}
+        run: |
+          npm run data:enrich -- $BY_NAME --sample "$SAMPLE" | tee "$RUNNER_TEMP/sample.log"
+          { echo "### Sample"; echo '```'; cat "$RUNNER_TEMP/sample.log"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+      - name: Check TAT for new places
+        if: ${{ env.SAMPLE == '0' }}
+        run: npm run data:check | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # with pipefail, so a refused file fails the step
+
+      - name: Count the places without a lookup
+        id: pending
+        if: ${{ env.SAMPLE == '0' }}
+        run: |
+          COUNT=$(npm run -s data:enrich -- $BY_NAME --count)
+          echo "Places to look up: $COUNT" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+
       - name: Work out this run's time budget
         id: budget
+        if: ${{ env.SAMPLE == '0' && steps.pending.outputs.count != '0' }}
         run: |
           MINS=320
           if [ "$UNTIL_NOON" = "true" ]; then
@@ -70,13 +101,17 @@ jobs:
           echo "mins=$MINS" >> "$GITHUB_OUTPUT"
 
       - name: Enrich (stops itself before the time budget ends)
-        if: ${{ steps.budget.outputs.mins != '0' }}
-        run: npm run data:enrich -- --max-minutes "${{ steps.budget.outputs.mins }}"
+        if: ${{ steps.budget.outputs.mins && steps.budget.outputs.mins != '0' }}
+        run: npm run data:enrich -- $BY_NAME --max-minutes "${{ steps.budget.outputs.mins }}"
 
       - name: Commit updated snapshot
-        if: ${{ steps.budget.outputs.mins != '0' }}
+        if: ${{ env.SAMPLE == '0' }}
         working-directory: .
         run: |
+          if git diff --quiet -- assistant/src/data/places.json.gz; then
+            echo "Nothing new, nothing to commit." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git show HEAD:assistant/src/data/places.json.gz > "$RUNNER_TEMP/before.gz"
@@ -85,16 +120,12 @@ jobs:
           echo "$STATS" >> "$GITHUB_STEP_SUMMARY"
           echo "$STATS"
           git add assistant/src/data/places.json.gz
-          if git diff --cached --quiet; then
-            echo "No new photos or summaries this run."
-            exit 0
-          fi
-          git commit -m "data: enrich places with photos and summaries ($STATS)"
+          git commit -m "data: update places ($STATS)"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Chain the next run (until_noon mode)
-        if: ${{ env.UNTIL_NOON == 'true' && steps.budget.outputs.mins != '0' }}
+        if: ${{ env.UNTIL_NOON == 'true' && steps.budget.outputs.mins && steps.budget.outputs.mins != '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -102,13 +133,11 @@ jobs:
           NOON=$(date -d "today 12:00" +%s)
           if [ "$NOW" -ge "$NOON" ]; then NOON=$(date -d "tomorrow 12:00" +%s); fi
           LEFT=$(( (NOON - NOW) / 60 ))
-          PENDING=$(node -e "
-            const z=require('zlib'),fs=require('fs');
-            const d=JSON.parse(z.gunzipSync(fs.readFileSync('src/data/places.json.gz')));
-            console.log(d.places.filter(p=>p.latitude!==null&&!p.geoEnrichedAt).length)")
+          PENDING=$(npm run -s data:enrich -- $BY_NAME --count)
           echo "Minutes left until noon: $LEFT; places still to process: $PENDING"
-          if [ "$LEFT" -gt 20 ] && [ "$PENDING" -gt 0 ]; then
-            gh workflow run enrich-photos.yml --ref "${GITHUB_REF_NAME}" -f until_noon=true
+          # Places that keep failing must not restart the job over and over: chain only after progress.
+          if [ "$LEFT" -gt 20 ] && [ "$PENDING" -gt 0 ] && [ "$PENDING" -lt "${{ steps.pending.outputs.count }}" ]; then
+            gh workflow run enrich-photos.yml --ref "${GITHUB_REF_NAME}" -f until_noon=true -f by_name="${{ inputs.by_name || false }}"
           else
             echo "Stopping the chain."
           fi

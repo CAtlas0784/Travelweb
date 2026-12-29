@@ -24,9 +24,9 @@ import type {
 import { packageShow, pickResource, downloadResource, type CkanPackage } from '../adapters/ckan';
 import { parseLatLng, sanitizeUrl, slugifyLatin, stripHtml } from '../normalizers/text';
 
-const CKAN_BASE = 'https://datacatalog.tat.or.th';
-const DATASET_ID = 'tourist-attraction';
-export const TAT_DATASET_URL = `${CKAN_BASE}/dataset/${DATASET_ID}`;
+export const TAT_CKAN_BASE = 'https://datacatalog.tat.or.th';
+export const TAT_DATASET_ID = 'tourist-attraction';
+export const TAT_DATASET_URL = `${TAT_CKAN_BASE}/dataset/${TAT_DATASET_ID}`;
 
 export interface TatAttractionRecord {
   ATT_ID: string;
@@ -130,10 +130,10 @@ export function createTatCatalogProvider(options: TatProviderOptions): SourcePro
     kind: 'places',
 
     async load(): Promise<ProviderResult> {
-      const pkg: CkanPackage = await packageShow(CKAN_BASE, DATASET_ID);
+      const pkg: CkanPackage = await packageShow(TAT_CKAN_BASE, TAT_DATASET_ID);
       const resource = pickResource(pkg, 'json');
       if (!resource?.url) {
-        throw new Error(`TAT dataset ${DATASET_ID} has no JSON resource`);
+        throw new Error(`TAT dataset ${TAT_DATASET_ID} has no JSON resource`);
       }
 
       const text = await downloadResource(resource.url);

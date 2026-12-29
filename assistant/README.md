@@ -68,23 +68,30 @@ The committed snapshot (`src/data/*.json.gz`) is all the app needs — no enviro
 no services. To rebuild or enrich the snapshot:
 
 ```bash
-npm run data:refresh                 # download + normalize TAT + geography datasets (~2 min)
+npm run data:refresh                 # download geography + TAT places, keeping the photos found (~2 min)
+npm run data:check                   # the same for places, only if TAT's catalog changed (runs every night)
 npm run data:stays                   # rebuild accommodation (~1 min)
 npm run data:events                  # rebuild the events history (~1 min)
 npm run data:events:live             # read the live event sources (~3 min; the Action does this 4 times a day)
 npm run data:markets                 # rebuild walking streets and weekly markets
 npm run data:enrich                  # add Wikimedia photos + Wikipedia summaries (slow, resumable)
 npm run data:enrich -- --sample 20   # dry run on 20 random places, writes nothing
+npm run data:enrich -- --by-name     # also search photos by name for places that have none
 node --import tsx scripts/clean-images.ts   # drop photos shared by unrelated places
 node --import tsx scripts/prune-images.ts   # drop photos whose file does not name the place (slow, ~10 min)
 ```
 
-### Automated photo enrichment
+### Automatic check for new places
 
-`.github/workflows/enrich-photos.yml` runs `npm run data:enrich` on GitHub every night from
-00:00 to 12:00 Thailand time (GitHub caps one job at 6 hours, so each run starts the next; resumable) and commits the updated `places.json.gz` back, which triggers a
-Vercel deploy. Wikimedia throttles anonymous clients, so progress is slow by design; if a run
-finds nothing new it commits nothing. Disable it from the repository's Actions tab.
+`.github/workflows/enrich-photos.yml` ("Check for new places") asks TAT's catalog every night
+whether its place list changed. Normally it did not: the run ends in minutes and commits nothing.
+When there are new places they are merged in (`npm run data:check`), and only those get photos and
+summaries, between 00:00 and 12:00 Thailand time, over several nights if needed. Photos already
+found are kept. If TAT does not answer, or sends a file that looks incomplete, nothing is changed.
+
+Most Commons files have no position, so the nightly search by position misses them. To look for
+those by name, start the workflow by hand with `by_name`. Set `sample` to 100 first: it prints what
+it would find for 100 random places and saves nothing. Disable the job from the Actions tab.
 
 ## AI trip helper (optional)
 
