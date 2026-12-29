@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { getStaysNear } from '@/lib/data-sources/stays-store';
+import { getStaysAround } from '@/lib/data-sources/stays-store';
 import { AppError, errorResponse } from '@/lib/errors';
 import { parseJsonBody } from '@/lib/validation/schemas';
 
@@ -21,14 +21,8 @@ export async function POST(request: Request): Promise<Response> {
       throw new AppError('validation', 'Body must be JSON.');
     });
     const { lat, lng, maxPrice } = parseJsonBody(schema, body);
-    const query = { lat, lng, maxPrice: maxPrice || undefined, limit: 24 };
-    let radiusKm = 15;
-    let stays = getStaysNear({ ...query, radiusKm });
-    if (stays.length < 6) {
-      radiusKm = 50;
-      stays = getStaysNear({ ...query, radiusKm });
-    }
-    return Response.json({ radiusKm, stays }, { headers: { 'Cache-Control': 'no-store' } });
+    const result = getStaysAround({ lat, lng, maxPrice: maxPrice || undefined });
+    return Response.json(result, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return errorResponse(error);
   }

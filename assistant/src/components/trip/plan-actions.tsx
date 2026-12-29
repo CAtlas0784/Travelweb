@@ -5,6 +5,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Bookmark, Printer, Share2 } from 'lucide-react';
+import { sitePath } from '@/lib/site';
 
 const KEY = 'siamatlas:plans';
 interface SavedPlan {
@@ -38,7 +39,7 @@ export function PlanActions({ href, title }: { href: string; title: string }) {
   const [note, setNote] = React.useState('');
 
   async function share(): Promise<void> {
-    const url = new URL(href, window.location.origin).toString();
+    const url = new URL(sitePath(href), window.location.origin).toString();
     try {
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
         await navigator.share({ title, url });

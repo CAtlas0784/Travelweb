@@ -1,21 +1,11 @@
-import type { Metadata } from 'next';
 import { Search } from 'lucide-react';
 import { getProvinceBySlug, listPlaces } from '@/lib/data-sources/store';
 import { PlaceCard } from '@/components/places/place-card';
 import { Card } from '@/components/ui/primitives';
 import { slugParamSchema } from '@/lib/validation/schemas';
+import { sitePath } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Search',
-  description: 'Search verified places across Thailand by keyword.',
-};
-
-interface SearchPageProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
-
-export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const params = await searchParams;
+export function SearchView({ params }: { params: Record<string, string | string[] | undefined> }) {
   const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
 
   let results: ReturnType<typeof listPlaces> | null = null;
@@ -50,7 +40,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         Keyword search across place names (Thai and English) from all active sources.
       </p>
 
-      <form action="/search" method="get" className="mt-6 flex max-w-xl gap-2">
+      <form action={sitePath('/search')} method="get" className="mt-6 flex max-w-xl gap-2">
         <input
           name="q"
           defaultValue={rawQuery ?? ''}

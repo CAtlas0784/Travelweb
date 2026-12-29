@@ -11,36 +11,28 @@ import { TripForm } from '@/components/trip/trip-form';
 import { formatThaiRange, todayInThailand } from '@/lib/dates';
 import { getUpcomingEvents } from '@/lib/data-sources/events-store';
 import { getProvinceList } from '@/lib/data-sources/store';
+import { STATIC_SITE } from '@/lib/site';
 import { buildPlan } from '@/lib/trip/planner';
-import { defaultDates, parseTrip, tripHref } from '@/lib/trip/request';
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+import { defaultDates, parseTrip, tripHref, type TripRequest } from '@/lib/trip/request';
 
 const provinceNames = new Map(getProvinceList().map((p) => [p.slug, p.nameTh]));
 const provinceSlugs = new Set(provinceNames.keys());
 const provincesSorted = [...getProvinceList()].sort((a, b) => a.nameTh.localeCompare(b.nameTh, 'th'));
 
-export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
-  const trip = parseTrip(await searchParams, provinceSlugs);
-  if (!trip) {
-    return {
-      title: 'วางแผนทริปทั่วไทยตามงบ',
-      description: 'บอกจังหวัด วัน งบ และสไตล์ ได้แผนเที่ยวรายวันพร้อมที่พัก งานเทศกาลที่ตรงวัน และงบรวมในหน้าเดียว',
-    };
-  }
-  const title = `ทริป${provinceNames.get(trip.province)} ${formatThaiRange(trip.start, trip.end)}`;
-  // Shared plans are personal: good previews in chat apps, kept out of search.
-  return {
-    title,
-    description: `แผนเที่ยวรายวันสำหรับ ${trip.people} คน พร้อมที่พักและงบรวม`,
-    robots: { index: false },
-    openGraph: { title, description: 'เปิดดูแผนรายวัน แผนที่ และงบรวมบน SiamAtlas' },
-  };
-}
+export const planMetadata: Metadata = {
+  title: 'วางแผนทริปทั่วไทยตามงบ',
+  description: 'บอกจังหวัด วัน งบ และสไตล์ ได้แผนเที่ยวรายวันพร้อมที่พัก งานเทศกาลที่ตรงวัน และงบรวมในหน้าเดียว',
+};
 
-export default async function PlanPage({ searchParams }: { searchParams: SearchParams }) {
+export const planTitle = (trip: TripRequest) => `ทริป${provinceNames.get(trip.province)} ${formatThaiRange(trip.start, trip.end)}`;
+
+/** The trip a /plan query asks for; null until it names a real province. */
+export const tripFrom = (params: Record<string, string | string[] | undefined>, today?: string) =>
+  parseTrip(params, provinceSlugs, today);
+
+export function PlanView({ params }: { params: Record<string, string | string[] | undefined> }) {
   const today = todayInThailand();
-  const trip = parseTrip(await searchParams, provinceSlugs, today);
+  const trip = tripFrom(params, today);
 
   if (!trip) {
     return (
@@ -51,7 +43,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
           <p className="mb-6 mt-1 max-w-2xl text-[16px] leading-relaxed text-fg-muted">
             บอกจังหวัด วัน งบ และสไตล์ที่ชอบ แล้วรับแผนรายวันพร้อมที่พัก งานที่ตรงวัน และงบรวม
           </p>
-          <DemoUnlock />
+          {!STATIC_SITE && <DemoUnlock />}
           <TripForm provinces={provincesSorted} trip={null} dates={defaultDates(today)} today={today} />
           <SavedPlans />
           <section className="mt-10 max-w-2xl">
@@ -68,7 +60,7 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
   }
 
   const plan = buildPlan(trip);
-  const title = `ทริป${provinceNames.get(trip.province)} ${formatThaiRange(trip.start, trip.end)}`;
+  const title = planTitle(trip);
   const { stay } = plan;
 
   return (
@@ -101,11 +93,14 @@ export default async function PlanPage({ searchParams }: { searchParams: SearchP
               stay={stay && stay.lat !== null && stay.lng !== null ? { name: stay.nameTh, lat: stay.lat, lng: stay.lng } : null}
             />
           </div>
-          <AiHelper
-            key={tripHref(plan.trip)}
-            href={tripHref(plan.trip)}
-            placeNames={Object.fromEntries(plan.days.flatMap((d) => d.stops.map((s) => [s.place.slug, s.place.nameTh])))}
-          />
+          {/* The AI needs a server to keep its key secret, so the static site goes without. */}
+          {!STATIC_SITE && (
+            <AiHelper
+              key={tripHref(plan.trip)}
+              href={tripHref(plan.trip)}
+              placeNames={Object.fromEntries(plan.days.flatMap((d) => d.stops.map((s) => [s.place.slug, s.place.nameTh])))}
+            />
+          )}
           {plan.days.map((day, index) => (
             <PlanDayCard key={day.date} plan={plan} dayIndex={index} />
           ))}

@@ -11,6 +11,7 @@ import { Menu, X } from 'lucide-react';
 import { LogoMark } from '@/components/brand/logo-mark';
 import { Hills } from '@/components/scenery/scenery';
 import { cn } from '@/lib/utils';
+import { STATIC_SITE } from '@/lib/site';
 
 const NAV_ITEMS = [
   { href: '/plan', label: 'วางแผนทริป' },
@@ -129,11 +130,13 @@ export function SiteFooter() {
         <div>
           <p className="font-display text-[14px] font-bold tracking-wide text-orange-strong">โครงการ</p>
           <ul className="mt-3 space-y-2 text-sm text-surface-2">
-            <li>
-              <Link href="/api/health" className="underline-offset-4 hover:text-white hover:underline">
-                สถานะระบบ
-              </Link>
-            </li>
+            {!STATIC_SITE && (
+              <li>
+                <Link href="/api/health" className="underline-offset-4 hover:text-white hover:underline">
+                  สถานะระบบ
+                </Link>
+              </li>
+            )}
             <li>
               <Link href="/regions" className="underline-offset-4 hover:text-white hover:underline">
                 ที่เที่ยวตามภูมิภาค
@@ -151,7 +154,7 @@ export function SiteFooter() {
       <div className="border-t border-white/25 px-4 py-4 text-center text-[11.5px] leading-relaxed text-surface-2 sm:px-6">
         แผนที่ระบุตำแหน่ง ใช้ข้อมูล © OpenStreetMap contributors · ภาพดาวเทียม Imagery © Esri, Maxar · ขอบเขตประเทศจาก Natural Earth 50m (public domain)
         <br />
-        ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่ต้องสมัครสมาชิก · AI ใช้ช่วยเรียงแผนทริปเท่านั้น ไม่ได้แต่งข้อมูลสถานที่
+        ชื่อโครงการชั่วคราว &ldquo;SiamAtlas&rdquo; · สร้างด้วย Next.js และข้อมูลเปิด · ไม่ต้องสมัครสมาชิก{!STATIC_SITE && ' · AI ใช้ช่วยเรียงแผนทริปเท่านั้น ไม่ได้แต่งข้อมูลสถานที่'}
       </div>
     </footer>
   );

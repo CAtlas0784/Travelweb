@@ -10,9 +10,6 @@
  * implement the same exported functions (see docs/FUTURE_FEATURES.md).
  */
 
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { join } from 'node:path';
 import { haversineKm } from '@/lib/geo/distance';
 import geoSnapshotJson from '@/data/geo.json';
 import type {
@@ -27,24 +24,55 @@ import type {
 } from './types';
 import { DATA_SOURCE_REGISTRY } from './registry';
 import { dedupePlaces } from './dedupe';
+import { readSnapshotFile } from './snapshot-file';
 
 const geoSnapshot = geoSnapshotJson as unknown as GeoSnapshot;
 
 let placesSnapshotCache: PlacesSnapshot | null = null;
 
 function loadPlacesSnapshot(): PlacesSnapshot {
-  if (!placesSnapshotCache) {
-    const path = join(process.cwd(), 'src', 'data', 'places.json.gz');
-    const compressed = readFileSync(path);
-    const raw = JSON.parse(gunzipSync(compressed).toString('utf8')) as PlacesSnapshot;
-    // Hide records that list the same place twice (kept reachable by their own URL).
-    const { kept, dropped } = dedupePlaces(raw.places, completeness);
-    droppedBySlug = new Map(
-      raw.places.filter((p) => dropped.has(p.id)).map((p) => [p.slug, p] as const),
-    );
-    placesSnapshotCache = { ...raw, places: kept };
-  }
+  return placesSnapshotCache ?? setPlacesSnapshot(readSnapshotFile<PlacesSnapshot>('places.json.gz'));
+}
+
+/** Makes `raw` the dataset every query answers from (called directly in the browser). */
+export function setPlacesSnapshot(raw: PlacesSnapshot): PlacesSnapshot {
+  // Hide records that list the same place twice (kept reachable by their own URL).
+  const { kept, dropped } = dedupePlaces(raw.places, completeness);
+  droppedBySlug = new Map(
+    raw.places.filter((p) => dropped.has(p.id)).map((p) => [p.slug, p] as const),
+  );
+  indexesCache = null;
+  placesSnapshotCache = { ...raw, places: kept };
   return placesSnapshotCache;
+}
+
+/** Slugs of every openable place page, hidden duplicates included. */
+export function getAllPlaceSlugs(): string[] {
+  return [...getIndexes().bySlug.keys()];
+}
+
+const BROWSER_TEXT = 400; // what the recommender reads of a description
+const clip = (text: string | null) => text?.slice(0, BROWSER_TEXT) ?? null;
+
+/**
+ * The dataset for the GitHub Pages build's visitors: everything lists, search,
+ * recommendations and the planner use, without what only place pages show.
+ */
+export function getBrowserSnapshot(): PlacesSnapshot {
+  const snapshot = loadPlacesSnapshot();
+  return {
+    ...snapshot,
+    places: [...snapshot.places, ...droppedBySlug.values()].map((p) => ({
+      ...p,
+      descriptionTh: clip(p.descriptionTh),
+      descriptionEn: p.descriptionTh ? null : clip(p.descriptionEn),
+      subdistrictNameTh: null,
+      addressTh: null,
+      images: p.images.slice(0, 1),
+      wikipedia: p.wikipedia && { ...p.wikipedia, extract: p.wikipedia.extract.slice(0, BROWSER_TEXT) },
+      geoEnrichedAt: undefined,
+    })),
+  };
 }
 
 /** Duplicate records removed from lists but still openable at /places/<slug>. */

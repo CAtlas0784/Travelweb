@@ -24,6 +24,7 @@ import {
 import { thumb } from '@/lib/images';
 import { prefersReducedMotion } from '@/components/motion/motion';
 import { useClouds } from '@/components/motion/cloud-transition';
+import { STATIC_SITE, sitePath } from '@/lib/site';
 
 interface MapPlace {
   slug: string;
@@ -180,7 +181,7 @@ export function HeroMap() {
     if (!activeSlug) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      fetch(`/api/places/${encodeURIComponent(activeSlug)}`, { signal: controller.signal })
+      fetch(sitePath(STATIC_SITE ? `/data/blurbs/${activeSlug}.json` : `/api/places/${encodeURIComponent(activeSlug)}`), { signal: controller.signal })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           const text: string = (d?.wikipedia?.extract ?? d?.descriptionTh ?? d?.descriptionEn ?? '').trim();
@@ -196,7 +197,7 @@ export function HeroMap() {
 
   React.useEffect(() => {
     let cancelled = false;
-    fetch('/api/map-points')
+    fetch(sitePath(STATIC_SITE ? '/data/map-points.json' : '/api/map-points'))
       .then((r) => {
         if (!r.ok) throw new Error(String(r.status));
         return r.json() as Promise<{ points: MapPlace[] }>;

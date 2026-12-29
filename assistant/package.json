@@ -5,6 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "start:pages": "node scripts/serve-pages.mjs",
+    "test:pages": "playwright test -c playwright.pages.config.ts",
     "start": "next start",
     "lint": "eslint",
     "data:refresh": "node --import tsx scripts/build-dataset.ts",

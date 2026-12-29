@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getSnapshotMeta, getAllSources } from '@/lib/data-sources/store';
 import { Card, Badge, Separator } from '@/components/ui/primitives';
+import { STATIC_SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'เกี่ยวกับเว็บและแหล่งข้อมูล',
@@ -39,6 +40,7 @@ export default async function AboutPage() {
           <p className="mt-2 text-sm leading-relaxed text-fg-muted">
             ผู้ช่วย AI (DeepSeek) จัดเรียงแผนจากสถานที่จริงในเว็บเท่านั้น ส่วนงบระบบคิดเอง
             เราส่งเฉพาะรายละเอียดทริปกับข้อความที่คุณพิมพ์ ไม่ส่งตำแหน่งของคุณ
+            {STATIC_SITE && ' เว็บบน GitHub Pages ปิดผู้ช่วยนี้ไว้ เพราะไม่มีเซิร์ฟเวอร์ให้เก็บคีย์'}
           </p>
         </Card>
         <Card className="p-5">

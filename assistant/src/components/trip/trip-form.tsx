@@ -2,6 +2,7 @@ import { ThemeIcon } from '@/components/ui/topic-icon';
 import { THEMES } from '@/lib/recommend';
 import type { ProvinceRecord } from '@/lib/data-sources/types';
 import type { TripRequest } from '@/lib/trip/request';
+import { sitePath } from '@/lib/site';
 
 const field = 'mt-1 h-11 w-full rounded-xl border border-border bg-surface-2 px-3 text-[15px] text-fg';
 const label = 'block text-[13.5px] font-medium text-fg';
@@ -20,7 +21,7 @@ export function TripForm({
 }) {
   return (
     <form
-      action="/plan"
+      action={sitePath('/plan')}
       method="get"
       className="rounded-3xl bg-white p-5 shadow-[0_8px_22px_rgba(80,50,30,0.12)] sm:p-6 print:hidden"
     >

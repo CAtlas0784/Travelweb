@@ -1,24 +1,14 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { NearMe } from '@/components/stays/near-me';
 import { StayCard } from '@/components/stays/stay-card';
 import { SkyDecor } from '@/components/scenery/scenery';
 import { countStays, listStays } from '@/lib/data-sources/stays-store';
 import { getProvinceList } from '@/lib/data-sources/store';
-
-export const metadata: Metadata = {
-  title: 'หาที่พักใกล้ฉัน ทั่วไทย ตามงบ',
-  description: 'โรงแรม รีสอร์ท โฮมสเตย์ทั่วไทย กรองตามจังหวัดและงบต่อคืน หรือหาที่พักใกล้ตำแหน่งของคุณ พร้อมเบอร์โทร',
-};
+import { sitePath } from '@/lib/site';
 
 const PRICES = [500, 1000, 1500, 2500, 5000];
 
-export default async function StaysPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ province?: string; max?: string; page?: string }>;
-}) {
-  const params = await searchParams;
+export function StaysView({ params }: { params: { province?: string; max?: string; page?: string } }) {
   const provinces = [...getProvinceList()].sort((a, b) => a.nameTh.localeCompare(b.nameTh, 'th'));
   const names = new Map(provinces.map((p) => [p.slug, p.nameTh]));
   const province = params.province && names.has(params.province) ? params.province : undefined;
@@ -46,7 +36,7 @@ export default async function StaysPage({
         </p>
         <NearMe maxPrice={max} />
 
-        <form action="/stays" method="get" className="mt-8 flex flex-wrap items-end gap-3">
+        <form action={sitePath('/stays')} method="get" className="mt-8 flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1 text-[13px] font-medium text-fg">
             จังหวัด
             <select name="province" defaultValue={province ?? ''} className={field}>

@@ -8,6 +8,7 @@ import { entryFeeText } from '@/lib/trip/fees';
 import { swapFor, type TripPlan } from '@/lib/trip/planner';
 import { tripHref } from '@/lib/trip/request';
 import { DAY_COLORS } from './day-colors';
+import { sitePath } from '@/lib/site';
 
 /** One day: numbered stops with swap/remove links (plain links — no client JS). */
 export function PlanDayCard({ plan, dayIndex }: { plan: TripPlan; dayIndex: number }) {
@@ -102,7 +103,7 @@ export function PlanDayCard({ plan, dayIndex }: { plan: TripPlan; dayIndex: numb
           <ul className="mt-1 space-y-1">
             {day.markets.map((market) => (
               <li key={market.id} className="text-[14px] text-fg">
-                <a href={market.href} className="font-medium underline decoration-fg/30 underline-offset-2 hover:text-accent">
+                <a href={sitePath(market.href)} className="font-medium underline decoration-fg/30 underline-offset-2 hover:text-accent">
                   {market.nameTh}
                 </a>
                 <span className="text-fg-muted">

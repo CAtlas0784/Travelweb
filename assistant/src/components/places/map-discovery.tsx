@@ -12,6 +12,7 @@ import Link from 'next/link';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Card, Badge, Skeleton } from '@/components/ui/primitives';
+import { STATIC_SITE } from '@/lib/site';
 
 interface MapPlace {
   id: string;
@@ -26,6 +27,27 @@ interface MapPlace {
 // Default view: center of Thailand.
 const THAILAND_CENTER: [number, number] = [15.1, 101.0];
 const DEFAULT_ZOOM = 6;
+
+async function findPlaces(search: string): Promise<MapPlace[]> {
+  if (STATIC_SITE) {
+    const [{ loadPlaces }, { listPlaces }] = await Promise.all([
+      import('@/lib/browser-data'),
+      import('@/lib/data-sources/store'),
+    ]);
+    await loadPlaces();
+    return listPlaces({ search, sort: 'newest', pageSize: 48 }).places;
+  }
+  const params = new URLSearchParams({ pageSize: '48', sort: 'newest' });
+  if (search) params.set('search', search);
+  const response = await fetch(`/api/places?${params.toString()}`);
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as
+      | { error?: { message?: string } }
+      | null;
+    throw new Error(body?.error?.message ?? `Request failed (${response.status})`);
+  }
+  return ((await response.json()) as { places: MapPlace[] }).places;
+}
 
 function FlyToBounds({ bounds }: { bounds: [[number, number], [number, number]] | null }) {
   const map = useMap();
@@ -45,17 +67,8 @@ export function MapDiscovery() {
     setPlaces(null);
     setError(null);
     try {
-      const params = new URLSearchParams({ pageSize: '48', sort: 'newest' });
-      if (search.trim()) params.set('search', search.trim());
-      const response = await fetch(`/api/places?${params.toString()}`);
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as
-          | { error?: { message?: string } }
-          | null;
-        throw new Error(body?.error?.message ?? `Request failed (${response.status})`);
-      }
-      const data = (await response.json()) as { places: MapPlace[] };
-      const geo = data.places.filter((p) => p.latitude !== null && p.longitude !== null);
+      const found = await findPlaces(search.trim());
+      const geo = found.filter((p) => p.latitude !== null && p.longitude !== null);
       setPlaces(geo);
       if (geo.length > 0) {
         const lats = geo.map((p) => p.latitude!);

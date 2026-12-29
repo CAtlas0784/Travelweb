@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EventsTabs } from '@/components/events/events-tabs';
 import { MarketCard } from '@/components/events/market-card';
@@ -6,20 +5,11 @@ import { SkyDecor } from '@/components/scenery/scenery';
 import { getProvinceList } from '@/lib/data-sources/store';
 import { isOpenAt, thaiClock } from '@/lib/markets/hours';
 import { marketsOn } from '@/lib/markets/store';
-
-export const metadata: Metadata = {
-  title: 'ถนนคนเดินและตลาดนัดที่เปิดวันนี้ ทั่วไทย',
-  description: 'ดูว่าวันนี้มีถนนคนเดิน ตลาดนัด ตลาดน้ำ และไนท์มาร์เก็ตที่ไหนเปิดอยู่บ้าง แยกตามวันและจังหวัด',
-};
+import { sitePath } from '@/lib/site';
 
 const NAMES = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสฯ', 'ศุกร์', 'เสาร์'];
 
-export default async function MarketsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ day?: string; province?: string }>;
-}) {
-  const params = await searchParams;
+export function MarketsView({ params }: { params: { day?: string; province?: string } }) {
   const provinces = [...getProvinceList()].sort((a, b) => a.nameTh.localeCompare(b.nameTh, 'th'));
   const names = new Map(provinces.map((p) => [p.slug, p.nameTh]));
   const province = params.province && names.has(params.province) ? params.province : undefined;
@@ -66,7 +56,7 @@ export default async function MarketsPage({
               {n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : NAMES[(clock.day + n) % 7]}
             </Link>
           ))}
-          <form action="/events/markets" method="get" className="flex items-center gap-2 lg:ml-auto">
+          <form action={sitePath('/events/markets')} method="get" className="flex items-center gap-2 lg:ml-auto">
             {ahead > 0 && <input type="hidden" name="day" value={ahead} />}
             <label htmlFor="mk-province" className="sr-only">
               จังหวัด

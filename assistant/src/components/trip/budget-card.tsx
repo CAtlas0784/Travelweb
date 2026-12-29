@@ -1,5 +1,6 @@
 import type { BudgetLine, TripBudget } from '@/lib/trip/budget';
 import { tripHref, type TripRequest } from '@/lib/trip/request';
+import { sitePath } from '@/lib/site';
 
 const COLOR: Record<BudgetLine['key'], string> = {
   stay: '#cf4424',
@@ -61,7 +62,7 @@ export function BudgetCard({ budget, trip }: { budget: TripBudget; trip: TripReq
 
       <details className="mt-4 print:hidden">
         <summary className="cursor-pointer text-[14px] font-medium text-accent">ปรับตัวเลขให้ตรงกับทริปคุณ</summary>
-        <form action="/plan" method="get" className="mt-3 space-y-2.5">
+        <form action={sitePath('/plan')} method="get" className="mt-3 space-y-2.5">
           {keep.map(([k, v]) => (
             <input key={k} type="hidden" name={k} value={v} />
           ))}

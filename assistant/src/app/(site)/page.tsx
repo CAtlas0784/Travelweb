@@ -16,6 +16,7 @@ import { THEMES } from '@/lib/recommend';
 import { PlaceCard } from '@/components/places/place-card';
 import { HeroMapView } from '@/components/places/hero-map-view';
 import { SkyDecor } from '@/components/scenery/scenery';
+import { sitePath } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: { absolute: 'SiamAtlas วางแผนเที่ยวไทยตามงบ ครบในหน้าเดียว' },
@@ -89,7 +90,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            <form action="/explore" method="get" className="rise rise-3 mt-4" role="search">
+            <form action={sitePath('/explore')} method="get" className="rise rise-3 mt-4" role="search">
               <div className="flex items-center gap-2 rounded-full border-2 border-white bg-white p-1.5 shadow-[0_8px_20px_rgba(80,50,30,0.16)]">
                 <label htmlFor="home-search" className="sr-only">
                   ค้นหาสถานที่ จังหวัด หรือหมวดหมู่

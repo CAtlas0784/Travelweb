@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import {
@@ -12,15 +11,6 @@ import { ExploreFilters, type FilterOptions } from '@/components/places/explore-
 import { Card } from '@/components/ui/primitives';
 import { Button } from '@/components/ui/button';
 import { parseSearchParams, placeListQuerySchema } from '@/lib/validation/schemas';
-
-export const metadata: Metadata = {
-  title: 'Explore places',
-  description: 'Search and filter places across Thailand — attractions, food, stays, and activities.',
-};
-
-interface ExplorePageProps {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}
 
 function loadFilterOptions(): FilterOptions {
   const categories = getCategoryTree();
@@ -44,8 +34,7 @@ function buildPageHref(params: Record<string, string | string[] | undefined>, pa
   return `/explore?${usp.toString()}`;
 }
 
-export default async function ExplorePage({ searchParams }: ExplorePageProps) {
-  const params = await searchParams;
+export function ExploreView({ params }: { params: Record<string, string | string[] | undefined> }) {
   let filters: FilterOptions | null = null;
   let listing: ReturnType<typeof listPlaces> | null = null;
   let setupError: string | null = null;

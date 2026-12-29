@@ -1,16 +1,11 @@
 import { ThemeIcon } from '@/components/ui/topic-icon';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Sparkles } from 'lucide-react';
 import { PlaceCard } from '@/components/places/place-card';
 import { SkyDecor } from '@/components/scenery/scenery';
 import { THEMES, recommend } from '@/lib/recommend';
 import { getFeaturedPlaces, getProvinceList } from '@/lib/data-sources/store';
-
-export const metadata: Metadata = {
-  title: 'ให้เราแนะนำที่เที่ยว',
-  description: 'บอกว่าชอบแบบไหน ไปแถวไหน แล้วรับรายการสถานที่จริงที่ตรงใจ พร้อมเหตุผลที่แนะนำ',
-};
+import { sitePath } from '@/lib/site';
 
 const REGION_CHIPS = [
   { label: 'ภาคเหนือ', q: 'ภาคเหนือ' },
@@ -23,12 +18,8 @@ const REGION_CHIPS = [
 
 const EXAMPLES = ['ทะเลเงียบ ๆ ภาคใต้', 'น้ำตก เชียงใหม่', 'ไปกับครอบครัว เด็กเล็ก', 'วัดเก่า ประวัติศาสตร์ อยุธยา'];
 
-export default async function RecommendPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ q?: string }>;
-}) {
-  const { q } = await searchParams;
+export function RecommendView({ params }: { params: { q?: string } }) {
+  const { q } = params;
   const query = (q ?? '').trim().slice(0, 200);
   const result = query ? recommend(query, 9) : null;
   const picks = !result ? getFeaturedPlaces(6, 1) : [];
@@ -59,7 +50,7 @@ export default async function RecommendPage({
             เราจะเลือกสถานที่จริงที่ตรงใจ และบอกเหตุผลให้ทุกที่ (ใช้การจับคู่ความชอบกับข้อมูลจริง
             ไม่ใช่ AI ที่แต่งข้อความเอง)
           </p>
-          <form action="/recommend" method="get" className="mt-4" role="search">
+          <form action={sitePath('/recommend')} method="get" className="mt-4" role="search">
             <div className="flex items-center gap-2 rounded-full border-2 border-fg/10 bg-surface-2 p-1.5">
               <label htmlFor="rec-q" className="sr-only">
                 บอกสไตล์ที่ชอบหรือที่ที่อยากไป

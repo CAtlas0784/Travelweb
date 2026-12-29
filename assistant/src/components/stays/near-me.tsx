@@ -4,11 +4,39 @@ import * as React from 'react';
 import { LocateFixed } from 'lucide-react';
 import { StayCard } from './stay-card';
 import type { StayRecord } from '@/lib/data-sources/types';
+import { STATIC_SITE } from '@/lib/site';
 
 type State =
   | { status: 'idle' | 'locating' }
   | { status: 'error'; message: string }
-  | { status: 'done'; radiusKm: number; stays: Array<StayRecord & { distanceKm: number }> };
+  | ({ status: 'done' } & Found);
+
+interface Found {
+  radiusKm: number;
+  stays: Array<StayRecord & { distanceKm: number }>;
+}
+
+/** Null when the position is outside Thailand. */
+async function findStays(query: { lat: number; lng: number; maxPrice?: number }): Promise<Found | null> {
+  if (STATIC_SITE) {
+    // Same limits as /api/stays/near; here the position never leaves the device.
+    if (query.lat < 5 || query.lat > 21 || query.lng < 97 || query.lng > 106) return null;
+    const [{ loadStays }, { getStaysAround }] = await Promise.all([
+      import('@/lib/browser-data'),
+      import('@/lib/data-sources/stays-store'),
+    ]);
+    await loadStays();
+    return getStaysAround(query);
+  }
+  const response = await fetch('/api/stays/near', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(query),
+  });
+  if (response.status === 400) return null;
+  if (!response.ok) throw new Error(String(response.status));
+  return (await response.json()) as Found;
+}
 
 /** Asks for the location only when the button is pressed. */
 export function NearMe({ maxPrice }: { maxPrice?: number }) {
@@ -23,22 +51,17 @@ export function NearMe({ maxPrice }: { maxPrice?: number }) {
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         try {
-          const response = await fetch('/api/stays/near', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            // Two decimals ≈ 1 km: enough to search, not enough to pinpoint a home.
-            body: JSON.stringify({
-              lat: Math.round(coords.latitude * 100) / 100,
-              lng: Math.round(coords.longitude * 100) / 100,
-              maxPrice,
-            }),
+          // Two decimals ≈ 1 km: enough to search, not enough to pinpoint a home.
+          const found = await findStays({
+            lat: Math.round(coords.latitude * 100) / 100,
+            lng: Math.round(coords.longitude * 100) / 100,
+            maxPrice,
           });
-          if (response.status === 400) {
+          if (!found) {
             setState({ status: 'error', message: 'ตำแหน่งของคุณอยู่นอกประเทศไทย เลือกจังหวัดที่จะไปด้านล่างแทนได้เลย' });
             return;
           }
-          if (!response.ok) throw new Error(String(response.status));
-          setState({ status: 'done', ...(await response.json()) });
+          setState({ status: 'done', ...found });
         } catch {
           setState({ status: 'error', message: 'ค้นหาไม่สำเร็จ ลองกดอีกครั้ง' });
         }

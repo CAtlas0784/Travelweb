@@ -1,4 +1,3 @@
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EventCard, KIND_LABEL, RecurringRow } from '@/components/events/event-card';
 import { EventIcon } from '@/components/ui/topic-icon';
@@ -9,18 +8,9 @@ import { eventsCheckedAt, getRecurringEvents, getUpcomingEvents } from '@/lib/da
 import { getProvinceList } from '@/lib/data-sources/store';
 import type { EventKind } from '@/lib/data-sources/types';
 import { clockText } from '@/lib/markets/hours';
+import { sitePath } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'งานเทศกาลที่กำลังจะมา ทั่วไทย',
-  description: 'งานเทศกาล เคานต์ดาวน์ งานดอกไม้ และงานวิ่งที่กำลังจะมา นับถอยหลังวัน พร้อมที่มาของทุกงาน และจัดทริปไปงานได้ทันที',
-};
-
-export default async function EventsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ month?: string; province?: string; kind?: string }>;
-}) {
-  const params = await searchParams;
+export function EventsView({ params }: { params: { month?: string; province?: string; kind?: string } }) {
   const provinces = [...getProvinceList()].sort((a, b) => a.nameTh.localeCompare(b.nameTh, 'th'));
   const names = new Map(provinces.map((p) => [p.slug, p.nameTh]));
   const province = params.province && names.has(params.province) ? params.province : undefined;
@@ -66,7 +56,7 @@ export default async function EventsPage({
               {THAI_MONTHS[m - 1]}
             </Link>
           ))}
-          <form action="/events" method="get" className="flex items-center gap-2 sm:ml-auto">
+          <form action={sitePath('/events')} method="get" className="flex items-center gap-2 sm:ml-auto">
             {kind && <input type="hidden" name="kind" value={kind} />}
             {month && <input type="hidden" name="month" value={month} />}
             <label htmlFor="ev-province" className="sr-only">

@@ -1,10 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { getAllPlaces, getProvinceList } from '@/lib/data-sources/store';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, STATIC_SITE } from '@/lib/site';
+
+export const dynamic = 'force-static'; // needed by the GitHub Pages build
 
 /** Main pages, every province, and the places worth landing on (photo + text). */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const url = (path: string) => `${SITE_URL}${path}`;
+  const url = (path: string) => `${SITE_URL}${path}${STATIC_SITE && path !== '/' ? '/' : ''}`;
   const rich = getAllPlaces().filter(
     (p) => p.images.length > 0 && (p.wikipedia?.extract ?? p.descriptionTh ?? '').length >= 120,
   );

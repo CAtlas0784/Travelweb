@@ -1,20 +1,23 @@
 /** Read layer for the accommodation snapshot (loaded once per process). */
 
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { join } from 'node:path';
 import { haversineKm } from '@/lib/geo/distance';
+import { readSnapshotFile } from './snapshot-file';
 import type { StayRecord } from './types';
 
 let cache: { all: StayRecord[]; byId: Map<string, StayRecord> } | null = null;
 
 function load() {
-  if (!cache) {
-    const raw = readFileSync(join(process.cwd(), 'src', 'data', 'stays.json.gz'));
-    const all = (JSON.parse(gunzipSync(raw).toString('utf8')) as { stays: StayRecord[] }).stays;
-    cache = { all, byId: new Map(all.map((s) => [s.id, s])) };
-  }
+  return cache ?? setStays(readSnapshotFile<{ stays: StayRecord[] }>('stays.json.gz').stays);
+}
+
+/** Makes `all` the list every query answers from (called directly in the browser). */
+export function setStays(all: StayRecord[]) {
+  cache = { all, byId: new Map(all.map((s) => [s.id, s])) };
   return cache;
+}
+
+export function getAllStays(): readonly StayRecord[] {
+  return load().all;
 }
 
 export interface NearbyStay extends StayRecord {
@@ -47,6 +50,16 @@ export function getStaysNear(query: {
     if (distanceKm <= radiusKm) out.push({ ...stay, distanceKm: Math.round(distanceKm * 10) / 10 });
   }
   return out.sort((a, b) => a.distanceKm - b.distanceKm).slice(0, limit);
+}
+
+/** "Near me": within 15 km, or 50 km where that finds only a few. */
+export function getStaysAround(query: { lat: number; lng: number; maxPrice?: number }): {
+  radiusKm: number;
+  stays: NearbyStay[];
+} {
+  const near = getStaysNear({ ...query, radiusKm: 15, limit: 24 });
+  if (near.length >= 6) return { radiusKm: 15, stays: near };
+  return { radiusKm: 50, stays: getStaysNear({ ...query, radiusKm: 50, limit: 24 }) };
 }
 
 export function listStays(query: {
