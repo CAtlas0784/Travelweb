@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-30T02:51:28.833Z",
+   "checkedAt": "2026-12-30T12:02:51.087Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1159,7 +1159,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-30T02:52:18.068Z",
+   "checkedAt": "2026-12-30T12:03:39.828Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1540,6 +1540,21 @@
      "checkedAt": "2026-12-30"
     },
     {
+     "id": "ep-134751",
+     "nameTh": "Muay Thai Panthamit at World Siam Stadium in Bangkok",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-04",
+     "end": "2027-01-04",
+     "venue": "World Siam Stadium",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/134751",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 1000,
+     "checkedAt": "2026-12-30"
+    },
+    {
      "id": "ep-177471",
      "nameTh": "МУМИЙ ТРОЛЛЬ на Пхукете | 4 ЯНВАРЯ",
      "provinceSlug": "phuket",
@@ -1643,6 +1658,21 @@
      "checkedAt": "2026-12-30"
     },
     {
+     "id": "ep-150895",
+     "nameTh": "Muaythai Super Champ @World Siam Stadium in Bangkok",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-09",
+     "end": "2027-01-09",
+     "venue": "World Siam Stadium",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/150895",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 1000,
+     "checkedAt": "2026-12-30"
+    },
+    {
      "id": "ep-179591",
      "nameTh": "Bangkok Rooftops January Pool Party at Centara Grand",
      "provinceSlug": "bangkok",
@@ -1670,21 +1700,6 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 3500,
-     "checkedAt": "2026-12-30"
-    },
-    {
-     "id": "ep-134685",
-     "nameTh": "Thai Fight League at World Siam Stadium in Bangkok",
-     "provinceSlug": "bangkok",
-     "start": "2027-01-10",
-     "end": "2027-01-10",
-     "venue": "World Siam Stadium",
-     "kind": "other",
-     "url": "https://www.eventpop.me/e/134685",
-     "sourceName": "Eventpop",
-     "free": null,
-     "descriptionTh": null,
-     "priceFrom": 1000,
      "checkedAt": "2026-12-30"
     },
     {
@@ -1730,6 +1745,21 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 1100,
+     "checkedAt": "2026-12-30"
+    },
+    {
+     "id": "ep-134685",
+     "nameTh": "Thai Fight League at World Siam Stadium in Bangkok",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-17",
+     "end": "2027-01-17",
+     "venue": "World Siam Stadium",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/134685",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 1000,
      "checkedAt": "2026-12-30"
     },
     {
@@ -2273,7 +2303,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-30T02:59:59.404Z",
+   "checkedAt": "2026-12-30T12:10:24.751Z",
    "events": [
     {
      "id": "prd-571815",
@@ -2458,6 +2488,34 @@
      "checkedAt": "2026-12-30"
     },
     {
+     "id": "prd-573263",
+     "nameTh": "ตลาดย้อนยุค ของดีผาขาว",
+     "start": "2026-12-28",
+     "end": "2026-12-30",
+     "venue": "แหล่งท่องเที่ยวลำห้วยกุดแห่ หมู่ที่ 4 บ้านท่าสวนยา ตำบลโนนปอแดง อำเภอผาขาว จังหวัดเลย ภายใ",
+     "free": null,
+     "provinceSlug": "loei",
+     "kind": "festival",
+     "url": "https://loei.prd.go.th/th/content/category/detail/id/57/iid/573263",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-30"
+    },
+    {
+     "id": "prd-573427",
+     "nameTh": "งานเทศกาลชิมกาแฟสด ท่องเที่ยวตำบลห้วยห้อม ครั้งที่ 14 ประจำปี พ.ศ. 2569",
+     "start": "2026-12-28",
+     "end": "2026-12-30",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "mae-hong-son",
+     "kind": "food",
+     "url": "https://maehongson.prd.go.th/th/content/category/detail/id/9/iid/573427",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-30"
+    },
+    {
      "id": "prd-572149",
      "nameTh": "เทศกาลปีใหม่ 2570 เดินทางอุ่นใจ ปลอดภัยทุกเส้นทาง เพราะเราพร้อมดูแล",
      "start": "2026-12-29",
@@ -2495,6 +2553,20 @@
      "provinceSlug": "kalasin",
      "kind": "festival",
      "url": "https://kalasin.prd.go.th/th/content/category/detail/id/33/iid/572888",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-30"
+    },
+    {
+     "id": "prd-573350",
+     "nameTh": "เทศกาลปีใหม่ ปี 2570",
+     "start": "2026-12-29",
+     "end": "2027-01-04",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "mae-hong-son",
+     "kind": "festival",
+     "url": "https://maehongson.prd.go.th/th/content/category/detail/id/9/iid/573350",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-30"
@@ -2565,6 +2637,34 @@
      "provinceSlug": "krabi",
      "kind": "festival",
      "url": "https://krabi.prd.go.th/th/content/category/detail/id/57/iid/572316",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-30"
+    },
+    {
+     "id": "prd-573455",
+     "nameTh": "ประเพณีท้องถิ่น",
+     "start": "2026-12-30",
+     "end": "2027-01-04",
+     "venue": "วัดดาวดึงส์ ตำบลไทรโยค อำเภอไทรโยค จังหวัดกาญจนบุรี ทั้งนี้ วัดดาวดึงส์ นับเป็นศาสนสถานที่",
+     "free": null,
+     "provinceSlug": "kanchanaburi",
+     "kind": "festival",
+     "url": "https://kanchanaburi.prd.go.th/th/content/category/detail/id/57/iid/573455",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2026-12-30"
+    },
+    {
+     "id": "prd-573405",
+     "nameTh": "เทศกาล เช็กความพร้อมเรือท่องเที่ยว กำชับผู้ประกอบการห้ามประมาท อุปกรณ์ต้องครบ",
+     "start": "2026-12-31",
+     "end": "2027-01-01",
+     "venue": null,
+     "free": null,
+     "provinceSlug": "krabi",
+     "kind": "festival",
+     "url": "https://krabi.prd.go.th/th/content/category/detail/id/57/iid/573405",
      "sourceName": "ประชาสัมพันธ์จังหวัด",
      "descriptionTh": null,
      "checkedAt": "2026-12-30"
@@ -2656,7 +2756,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-30T02:50:16.057Z",
+   "checkedAt": "2026-12-30T12:01:40.436Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
