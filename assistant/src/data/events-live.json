@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-29T22:19:10.531Z",
+   "checkedAt": "2026-12-30T02:51:28.833Z",
    "events": [
     {
      "id": "ate-50072",
@@ -1159,7 +1159,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-29T22:19:59.097Z",
+   "checkedAt": "2026-12-30T02:52:18.068Z",
    "events": [
     {
      "id": "ep-186597",
@@ -1227,7 +1227,7 @@
      "kind": "other",
      "url": "https://www.eventpop.me/e/186391",
      "sourceName": "Eventpop",
-     "free": true,
+     "free": null,
      "descriptionTh": null,
      "checkedAt": "2026-12-30"
     },
@@ -1287,21 +1287,6 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 2390,
-     "checkedAt": "2026-12-30"
-    },
-    {
-     "id": "ep-181648",
-     "nameTh": "DECEMBER 29TH, 2026 Waterfall Festival 2 DAYS BEFORE NEW YEAR!",
-     "provinceSlug": "surat-thani",
-     "start": "2026-12-29",
-     "end": "2026-12-30",
-     "venue": "Waterfall Festival",
-     "kind": "music",
-     "url": "https://www.eventpop.me/e/181648",
-     "sourceName": "Eventpop",
-     "free": null,
-     "descriptionTh": null,
-     "priceFrom": 950,
      "checkedAt": "2026-12-30"
     },
     {
@@ -1404,7 +1389,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 12500,
+     "priceFrom": 15000,
      "checkedAt": "2026-12-30"
     },
     {
@@ -1585,6 +1570,21 @@
      "checkedAt": "2026-12-30"
     },
     {
+     "id": "ep-128468",
+     "nameTh": "SRC Siam Real Combat Muaythai at World Siam Stadium in Bangkok",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-05",
+     "end": "2027-01-05",
+     "venue": "World Siam Stadium",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/128468",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 1000,
+     "checkedAt": "2026-12-30"
+    },
+    {
      "id": "ep-186392",
      "nameTh": "6 JANUARY 2027 SOLA LUNA FESTIVAL KOH PHANGAN",
      "provinceSlug": "surat-thani",
@@ -1623,7 +1623,7 @@
      "kind": "other",
      "url": "https://www.eventpop.me/e/187859",
      "sourceName": "Eventpop",
-     "free": null,
+     "free": true,
      "descriptionTh": null,
      "checkedAt": "2026-12-30"
     },
@@ -1670,6 +1670,21 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 3500,
+     "checkedAt": "2026-12-30"
+    },
+    {
+     "id": "ep-134685",
+     "nameTh": "Thai Fight League at World Siam Stadium in Bangkok",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-10",
+     "end": "2027-01-10",
+     "venue": "World Siam Stadium",
+     "kind": "other",
+     "url": "https://www.eventpop.me/e/134685",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 1000,
      "checkedAt": "2026-12-30"
     },
     {
@@ -2258,7 +2273,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-29T22:25:46.919Z",
+   "checkedAt": "2026-12-30T02:59:59.404Z",
    "events": [
     {
      "id": "prd-571815",
@@ -2641,7 +2656,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-29T22:17:59.227Z",
+   "checkedAt": "2026-12-30T02:50:16.057Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
