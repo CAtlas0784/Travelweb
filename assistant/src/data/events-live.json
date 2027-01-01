@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2026-12-31T22:01:00.908Z",
+   "checkedAt": "2027-01-01T02:56:54.673Z",
    "events": [
     {
      "id": "ate-90044",
@@ -1103,7 +1103,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2026-12-31T22:01:45.933Z",
+   "checkedAt": "2027-01-01T02:57:39.034Z",
    "events": [
     {
      "id": "ep-186494",
@@ -1935,7 +1935,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 1590,
+     "priceFrom": 9999,
      "checkedAt": "2027-01-01"
     },
     {
@@ -2369,7 +2369,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2026-12-31T21:59:50.721Z",
+   "checkedAt": "2027-01-01T02:55:44.393Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
