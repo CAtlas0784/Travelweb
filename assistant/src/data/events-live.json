@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2027-01-01T02:56:54.673Z",
+   "checkedAt": "2027-01-01T13:00:45.501Z",
    "events": [
     {
      "id": "ate-90044",
@@ -1103,7 +1103,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2027-01-01T02:57:39.034Z",
+   "checkedAt": "2027-01-01T13:01:26.821Z",
    "events": [
     {
      "id": "ep-186494",
@@ -1146,21 +1146,6 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 1090,
-     "checkedAt": "2027-01-01"
-    },
-    {
-     "id": "ep-186193",
-     "nameTh": "White Hour New Tear's Eve 2027 @Nan Arun Hotel",
-     "provinceSlug": "nan",
-     "start": "2026-12-31",
-     "end": "2027-01-01",
-     "venue": "Nan Arun Hotel",
-     "kind": "other",
-     "url": "https://www.eventpop.me/e/186193",
-     "sourceName": "Eventpop",
-     "free": null,
-     "descriptionTh": null,
-     "priceFrom": 299,
      "checkedAt": "2027-01-01"
     },
     {
@@ -1935,7 +1920,7 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 9999,
+     "priceFrom": 1890,
      "checkedAt": "2027-01-01"
     },
     {
@@ -1986,7 +1971,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2026-12-31T22:08:17.239Z",
+   "checkedAt": "2027-01-01T13:07:12.697Z",
    "events": [
     {
      "id": "prd-571815",
@@ -2269,6 +2254,20 @@
      "checkedAt": "2027-01-01"
     },
     {
+     "id": "prd-573801",
+     "nameTh": "Lopburi Festival 2027",
+     "start": "2026-12-30",
+     "end": "2027-01-01",
+     "venue": "จังหวัดลพบุรี ระหว่างวันที่ 30 ธันวาคม 2569 – 1 มกราคม 2570",
+     "free": null,
+     "provinceSlug": "lop-buri",
+     "kind": "festival",
+     "url": "https://lopburi.prd.go.th/th/content/category/detail/id/57/iid/573801",
+     "sourceName": "ประชาสัมพันธ์จังหวัด",
+     "descriptionTh": null,
+     "checkedAt": "2027-01-01"
+    },
+    {
      "id": "prd-573405",
      "nameTh": "เทศกาล เช็กความพร้อมเรือท่องเที่ยว กำชับผู้ประกอบการห้ามประมาท อุปกรณ์ต้องครบ",
      "start": "2026-12-31",
@@ -2369,7 +2368,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2027-01-01T02:55:44.393Z",
+   "checkedAt": "2027-01-01T12:59:39.498Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
