@@ -286,7 +286,7 @@
    ]
   },
   "allthaievent": {
-   "checkedAt": "2027-01-02T02:48:45.949Z",
+   "checkedAt": "2027-01-02T11:40:24.390Z",
    "events": [
     {
      "id": "ate-90044",
@@ -1075,7 +1075,7 @@
    ]
   },
   "eventpop": {
-   "checkedAt": "2027-01-02T02:49:26.652Z",
+   "checkedAt": "2027-01-02T11:41:05.353Z",
    "events": [
     {
      "id": "ep-186494",
@@ -1118,20 +1118,6 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 1090,
-     "checkedAt": "2027-01-02"
-    },
-    {
-     "id": "ep-186599",
-     "nameTh": "ช่างชุ่ยFEST : เคาท์ดาวน์ 2027",
-     "provinceSlug": "bangkok",
-     "start": "2026-12-31",
-     "end": "2027-01-02",
-     "venue": "ChangChui Creative Park",
-     "kind": "countdown",
-     "url": "https://www.eventpop.me/e/186599",
-     "sourceName": "Eventpop",
-     "free": true,
-     "descriptionTh": null,
      "checkedAt": "2027-01-02"
     },
     {
@@ -1191,7 +1177,6 @@
      "sourceName": "Eventpop",
      "free": null,
      "descriptionTh": null,
-     "priceFrom": 2000,
      "checkedAt": "2027-01-02"
     },
     {
@@ -1370,6 +1355,21 @@
      "free": null,
      "descriptionTh": null,
      "priceFrom": 1300,
+     "checkedAt": "2027-01-02"
+    },
+    {
+     "id": "ep-187991",
+     "nameTh": "AFROFLOAT – AFRO BOAT PARTY 2027",
+     "provinceSlug": "bangkok",
+     "start": "2027-01-16",
+     "end": "2027-01-16",
+     "venue": "Bangkok Island Pier",
+     "kind": "music",
+     "url": "https://www.eventpop.me/e/187991",
+     "sourceName": "Eventpop",
+     "free": null,
+     "descriptionTh": null,
+     "priceFrom": 600,
      "checkedAt": "2027-01-02"
     },
     {
@@ -1928,7 +1928,7 @@
    ]
   },
   "provinces": {
-   "checkedAt": "2027-01-02T02:54:34.145Z",
+   "checkedAt": "2027-01-02T11:47:40.627Z",
    "events": [
     {
      "id": "prd-571815",
@@ -2213,7 +2213,7 @@
    ]
   },
   "tatfestival": {
-   "checkedAt": "2027-01-02T02:47:38.581Z",
+   "checkedAt": "2027-01-02T11:39:16.726Z",
    "events": [
     {
      "id": "tf-1f544f93-e5a7-40ab-a52e-9581cae173f0",
